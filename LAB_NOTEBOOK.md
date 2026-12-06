@@ -267,3 +267,37 @@
    - `AC == 1` singletons (`137,694` SNVs across 929 unrelated individuals) preserve all four signals (`H4a T_3 = 15.14, p = 0.00170`; `H4b T9 = 37.80, p = 1.891e-5`; `H5a Z = +2.84, p = 0.00448`; `H5b Z = +2.26, p = 0.02354`), confirming independence from both 1000G individuals and common-allele gBGC/selection.
    - Common variants (`AF >= 0.05`, `36,855` SNVs) retain attenuated `H4a` (`8.66`), `H4b` (`19.90`), and `H5b` (`+2.18`), while `H5a` attenuates to `-0.61` (`p = 0.5412`, `CG vs CA` `Z = -2.08`), consistent with gBGC/selection dilution at high allele frequency and smaller `N`.
 4. **Scientific Conclusion:** Closes both major Family 2 caveats (`1000G` shared individuals and standing-polymorphism/gBGC confounding) in pre-registered, zero-peeking confirmatory runs (`deCODE 2025` **4/4 PASS**; `HGDP 929 chr21` **4/4 PASS**).
+
+
+---
+
+## Entry 010 — Track `P3-B`: Unburned Donor-Resolved Somatic WGS (`POG570`) + Multi-Lineage OK-Seq RFD + Matched RNA-seq (**4 / 5 PASS**) — 2026-12-06
+
+- **Pre-Registration:** Committed and pushed prior to execution in [`splits/P3B_POG570_PREREG.md`](splits/P3B_POG570_PREREG.md) (`9de1751`, chromosome-streaming memory-optimization amendment `2f88b66`, `scripts/p3b_pog570_somatic_confirmatory.py` `SHA256: 2f115a0da2e404d53225bf707f756d9c375fe3d8839cfbf61ad9c5448be26c02`).
+- **Execution (One-Shot):** `python -u scripts/p3b_pog570_somatic_confirmatory.py --confirm-prereg 2>&1 | tee results/p3b_pog570_somatic_confirmatory.log` (`448.31s`).
+- **QC & Attribution (`hg19`, `569` donors):** `8,142,477` raw rows -> `3,404,015` `hg19` ref matches vs **`0` ref mismatches** (`4,032,160` repeat-masked, `69,415` `min_dist < 10 bp` dropped). Per-donor COSMIC v3 NNLS retained **`199 / 569`** donors (`369` excluded for true sequencing-artifact `SBS43,45..60 > 5%` [excluding `SBS44`], `1` `< 0.70` accuracy), yielding **`296,955`** Bayes-attributed APOBEC SNVs (`C>T = 153,156`, `C>G = 126,593`, `C>A = 17,206`).
+
+### Primary Confirmatory Results (`Family P3B-1`, Holm-Bonferroni $\alpha = 0.05$ across 5 tests — **4 / 5 PASS**)
+
+| Test | Contrast & Inference | Result | Holm `p` | Verdict |
+|---|---|---|---|---|
+| **H1a** | `SBS13 C>G vs SBS13 C>A` `(+2,+3)`, donor×tri, CR1+$t_{47}$ | `K_inf = 48` (`K_eff = 17.66`, `36/48 > 0`), $\hat\gamma = +0.1418 \pm 0.0364$ (`CI [+0.0685, +0.2150]`, `t_47 = 3.891`, MC `p = 0.001999`) | **`0.0003132`** | **PASS** |
+| **H1b** | `SBS13 C>A vs SBS2 C>T` `(+2,+3)`, one-sided $\gamma < +0.25$ | `K_inf = 46` (`K_eff = 17.39`, `26/46 > 0`), $\hat\gamma = +0.0669 \pm 0.0328$ (`CI [+0.0008, +0.1330]`, `p_2s = 0.04755`) | **`1.959e-6`** | **PASS** |
+| **H2a** | `SBS13 vs SBS2` `(+2,+3)` `T_cond(RC_odd_3df \| even)`, unclustered $\chi^2_3$ | `T = 334.99` (`177` donor×tri strata) | **`1.059e-71`** | **PASS** |
+| **H2b** | `SBS13 vs SBS2` `(+2,+3)` `T_cond(off_6df \| diag)`, unclustered $\chi^2_6$ | `T = 383.09` (`177` donor×tri strata) | **`6.025e-79`** | **PASS** |
+| **H3_constitutive** | `>= 3/4` OK-Seq (`IMR90`/`GM06990`/`K562`/`HeLa_S3`), TOST $\|\Delta\gamma\| < 0.30$ | `110` donors, `lag/lead = 0.992×` (`58,137` vs `58,597`), $\Delta\gamma = +0.2093 \pm 0.0787$ (`se_jack = 0.0787`, `CI [+0.0551, +0.3635]`, `p_zero = 0.007813`) | `0.1245` | **FAIL** |
+
+### Secondary / Mechanistic Findings & Honest Disclosures
+1. **Why `H3_constitutive` Missed & Individual-Lineage OK-Seq RFD:**
+   - All 4 individual lineages show consistent positive lag-minus-lead $\Delta\gamma$ (`+0.11` to `+0.22`) and near-1:1 `lag/lead` ratios (`0.979×–0.998×`, far lower than PCAWG/nonPCAWG `1.49×–1.54×` due to lower APOBEC purity / broader background in `POG570`):
+     - `IMR90` (normal diploid fibroblast): $\Delta\gamma = +0.1093 \pm 0.0537$ (`p_tost = 1.933e-4`, `p_zero = 0.04188`)
+     - `HeLa_S3`: $\Delta\gamma = +0.1175 \pm 0.0456$ (`p_tost = 3.118e-5`, `p_zero = 0.00993`)
+     - `K562`: $\Delta\gamma = +0.1872 \pm 0.0539$ (`p_tost = 0.01816`, `p_zero = 5.147e-4`)
+     - `GM06990`: $\Delta\gamma = +0.2162 \pm 0.0542$ (`p_tost = 0.06093`, `p_zero = 6.563e-5`)
+   - Requiring `>= 3/4` constitutive agreement cuts SNVs (`~58k/58k` vs `~90k/91k`), inflating `se_jack` to `0.0787`, while the positive shift (`+0.2093`, `p_zero = 0.0078`) pushes the upper CI to `+0.3635` past the `±0.30` TOST margin.
+2. **Diagnosing `H1a` Magnitude Attenuation (`0.93 -> 0.82 -> 0.64 -> 0.14`) & `YTCA`/`RTCA`:**
+   - In `POG570`, `H1a` direction replicates cleanly (`36/48` positive, `p_holm = 3.13e-4`), but magnitude drops to `+0.1418` (`Breast` `+0.1398` [`22` donors], `Non-Breast` `+0.1441` [`26` donors]).
+   - Crucially, restricting strictly to canonical APOBEC tetranucleotides doubles `H1a` (`YTCA` $\hat\gamma = +0.2829 \pm 0.0559$, `t_45 = 5.059`, `p_1s = 3.784e-6`; `RTCA` $\hat\gamma = +0.2737 \pm 0.0770$, `t_44 = 3.553`, `p_1s = 4.615e-4`), with **null `YTCA vs RTCA` `dd`** (`gamma_dd = +0.0156 ± 0.0400, Z = +0.39, p = 0.6964`), confirming `A3A` and `A3B` share the exact same `(+2,+3)` `RC-odd` switch and that dilution in non-canonical `TCN` background explains much of `POG570`'s lower `H1a` amplitude.
+   - **Zero-NNLS Pure-`TCN` Fallback (`145` donors, `1,004,222` `TCN` SNVs):** Confirms all directional/subspace findings without COSMIC NNLS (`H1a` $\hat\gamma = +0.1009 \pm 0.0198, p = 5.272e-7$; `H1b` $\hat\gamma = +0.1097 \pm 0.0242, p_{\text{upper}} = 1.952e-8$; `H2a` `355.14`, `H2b` `387.13`).
+3. **Matched Tumor RNA-seq (`94` donors with `>= 50` APOBEC SNVs; `48` `H1a`-informative):**
+   - `UNG`, `REV3L`, `APOBEC3A`, `APOBEC3B` steady-state tumor mRNA TPM do not significantly modulate `H1a` $\hat\gamma_k$ or routing (`UNG` `rho = +0.0033`, `REV3L` `rho = +0.0489`). Only modest unadjusted correlations appear (`PRIMPOL` `rho = -0.2936, p = 0.00408`; `SMUG1` `rho = -0.2805, p = 0.00617`; `POLH` `rho_gamma = -0.3577, p = 0.01256`; `REV1` `rho_gamma = -0.2910, p = 0.04476`; `log2(A3A/A3B)` median-split `dd` `Z = -2.17, p = 0.0297`, `T_cond_RC_odd = 3.47, p = 0.3245`).

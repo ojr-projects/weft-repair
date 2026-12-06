@@ -1,0 +1,7 @@
+[POG570] Parsed raw rows=8,142,477, donors=569 (13.8s)
+[POG570] Retained donors=199/569, APOBEC SNVs=296,955 (C>T=153,156, C>G=126,593, C>A=17,206)
+
+=== TRACK P3-B CONFIRMATORY SUMMARY (POG570) ===
+Decisions: {"H1a": true, "H1b": true, "H2a": true, "H2b": true, "H3_constitutive": false}
+Holm p:    {'H1a_CG_vs_CA_1s_t': 0.0003132, 'H1b_CA_vs_CT_lt025_t': 1.959e-06, 'H2a_cond_RC_odd_3df': 1.059e-71, 'H2b_cond_off_6df': 6.025e-79, 'H3_constitutive_RFD_TOST_030': 0.1245}
+[SAVED] /home/oliver/code/weft-repair/results/p3b_pog570_somatic_confirmatory.json (448.31s)
