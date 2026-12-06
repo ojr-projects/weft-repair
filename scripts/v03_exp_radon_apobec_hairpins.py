@@ -29,8 +29,8 @@ import numpy as np
 from scipy.stats import norm
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parents[2]
-sys.path.insert(0, str(REPO_ROOT / "workspaces" / "07_weft_radon" / "scripts"))
+RADON_SCRIPTS = Path(os.environ.get("WEFT_RADON_SCRIPTS", "/home/oliver/code/weft-hillclimb/workspaces/07_weft_radon/scripts"))
+sys.path.insert(0, str(RADON_SCRIPTS))
 
 from radon_v01_gate import (  # noqa: E402
     A, C, G, U,
@@ -39,7 +39,8 @@ from radon_v01_gate import (  # noqa: E402
     run_radon_operators,
 )
 
-PCAWG_DISC = Path("/home/oliver/code/WEFT/data/pcawg/cohorts/discovery")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+PCAWG_DISC = WEFT_ROOT / "data/pcawg/cohorts/discovery"
 SBS2_GZ = PCAWG_DISC / "SBS2.tsv.gz"
 SBS13_GZ = PCAWG_DISC / "SBS13.tsv.gz"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v03_exp_radon_apobec_hairpins.json"

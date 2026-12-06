@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weft-repair"
+version = "1.0.0"
+description = "Symmetry-decomposed higher-order sequence epistasis separating DNA lesion mechanics from post-lesion repair"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+io = [
+    "pandas>=2.0",
+    "pyBigWig>=0.3",
+]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+weft-repair-verify = "weft_repair.cli:verify_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

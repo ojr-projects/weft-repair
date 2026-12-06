@@ -48,12 +48,14 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 
-PCAWG_DIR = Path("/home/oliver/code/WEFT/data/pcawg")
-SPLIT_TSV = Path("/home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+SCRATCH_DIR = Path(os.environ.get("WEFT_SCRATCH_DIR", str(SCRIPT_DIR.parent / "scratch")))
+PCAWG_DIR = WEFT_ROOT / "data/pcawg"
+SPLIT_TSV = WEFT_ROOT / "benchmarks/splits/pcawg_donor_split_v1.tsv"
 MAF_GZ = PCAWG_DIR / "final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"
 PROB_CSV = PCAWG_DIR / "SigProfilier_PCAWG_WGS_probabilities_SBS.csv"
 TEMPLATE_JSON = SCRIPT_DIR.parent / "results" / "v01_frozen_dev_sbs2_sbs13_template.json"
-RFD_DIR = Path("/home/oliver/code/weft-hillclimb/scratch/03_weft_repair/okseq_rfd")
+RFD_DIR = SCRATCH_DIR / "okseq_rfd"
 HELA_BW = RFD_DIR / "HeLa_S3_RFD.bw"
 GM_BW = RFD_DIR / "GM06990_RFD.bw"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02_pcawg_dev_rfd_and_expr.json"

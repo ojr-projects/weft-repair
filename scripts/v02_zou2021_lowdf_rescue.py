@@ -39,9 +39,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 
-PCAWG_DISC = Path("/home/oliver/code/WEFT/data/pcawg/cohorts/discovery")
-HG19_FA_GZ = Path("/home/oliver/code/WEFT/data/pcawg/hg19.fa.gz")
-ZOU_SUBS = Path("/home/oliver/code/weft-hillclimb/scratch/03_weft_repair/zou2021/ymn3ykkmyx-3/MutationData/denovo_subs_43genes.txt")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+SCRATCH_DIR = Path(os.environ.get("WEFT_SCRATCH_DIR", str(SCRIPT_DIR.parent / "scratch")))
+PCAWG_DISC = WEFT_ROOT / "data/pcawg/cohorts/discovery"
+HG19_FA_GZ = WEFT_ROOT / "data/pcawg/hg19.fa.gz"
+ZOU_SUBS = SCRATCH_DIR / "zou2021/ymn3ykkmyx-3/MutationData/denovo_subs_43genes.txt"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02_zou2021_lowdf_rescue.json"
 
 EXPECTED_ZOU_SHA = "6531b537b8043baf037b7f3f6877858a583544838b667b566cbd788f51619039"

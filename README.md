@@ -66,6 +66,8 @@ python3 scripts/verify_vault_final_parity.py
 
 ## 4. Repository Layout
 
+- `src/weft_repair/` — Installable Python package (`phys.py`, `inference.py`, `paths.py`, `cli.py`).
+- `tests/` — Unit, algebraic-invariant, inference, and parity test suite.
 - `scripts/` — Core symmetry engine (`weft_phys.py`), frozen confirmatory runners (`v03_val_dev_confirmatory.py`, `v04_vault_final_confirmatory.py`), `DEV` & exploratory KO scripts (`v01_*`, `v02_*`, `v03_exp_*`, `v04_validate_*`), and parity verifiers (`verify_vault_final_parity.py`, `verify_audit1_pass2_parity.py`).
 - `results/` — Unedited confirmatory outputs (`v03_val_dev_confirmatory.{json,log}`, `v04_vault_final_confirmatory.{json,log}`), frozen `DEV` template (`v01_frozen_dev_sbs2_sbs13_template.json`), and `DEV`/exploratory JSONs.
 - `splits/SPLIT_PROTOCOL.md` — Dated pre-registration, SHA256 locks, and vault seal provenance.
@@ -73,3 +75,23 @@ python3 scripts/verify_vault_final_parity.py
 - `docs/track_brief/03_weft_repair.md` — Original track brief.
 - `STATUS.md` & `LAB_NOTEBOOK.md` — Full chronological research log (Entries 001–008).
 - `scratch/` *(gitignored)* — Local staging directory for external OK-Seq / Petljak / Zou datasets.
+
+---
+
+## 5. Installation, Verification & Environment Overrides
+
+Install the package in editable mode (offline-safe, preserving all frozen confirmatory scripts):
+```bash
+pip install --no-build-isolation --no-deps -e .
+```
+
+Run the unit & parity test suite and CLI verifier:
+```bash
+python -m unittest discover -s tests -v
+weft-repair-verify
+```
+
+Unfrozen `DEV` and exploratory scripts accept optional environment overrides when external reference cohorts live outside the default locations:
+- `WEFT_ROOT` *(default: `/home/oliver/code/WEFT`)* — External PCAWG / 1000G / `hg19` reference data root.
+- `WEFT_SCRATCH_DIR` *(default: `./scratch`)* — Local Petljak / Zou / OK-Seq dataset directory.
+- `WEFT_RADON_SCRIPTS` *(exploratory `v03_exp_radon_apobec_hairpins.py` only)* — Path to `07_weft_radon/scripts`.

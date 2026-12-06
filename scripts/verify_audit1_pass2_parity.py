@@ -13,11 +13,11 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-RES = ROOT / "workspaces" / "03_weft_repair" / "results"
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results"
 HANDOFF = ROOT / "docs" / "audit" / "HANDOFF_03_WEFT_REPAIR_AUDIT_1_PASS3.md"
 HANDOFF_A2 = ROOT / "docs" / "audit" / "HANDOFF_03_WEFT_REPAIR_AUDIT_2.md"
-STATUS = ROOT / "workspaces" / "03_weft_repair" / "STATUS.md"
+STATUS = ROOT / "STATUS.md"
 
 
 def load_j(name: str) -> dict:

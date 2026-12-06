@@ -41,12 +41,13 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 
-PCAWG_DIR = Path("/home/oliver/code/WEFT/data/pcawg")
-SPLIT_TSV = Path("/home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+PCAWG_DIR = WEFT_ROOT / "data/pcawg"
+SPLIT_TSV = WEFT_ROOT / "benchmarks/splits/pcawg_donor_split_v1.tsv"
 MAF_GZ = PCAWG_DIR / "final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"
 PROB_CSV = PCAWG_DIR / "SigProfilier_PCAWG_WGS_probabilities_SBS.csv"
 SIG_CSV = PCAWG_DIR / "PCAWG_sigProfiler_SBS_signatures_in_samples.csv"
-CHR22_BENCH = Path("/home/oliver/code/WEFT/data/germline/chr22_a3_bench.tsv.gz")
+CHR22_BENCH = WEFT_ROOT / "data/germline/chr22_a3_bench.tsv.gz"
 TEMPLATE_JSON = SCRIPT_DIR.parent / "results" / "v01_frozen_dev_sbs2_sbs13_template.json"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02b_dev_cg_generalization.json"
 

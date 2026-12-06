@@ -34,8 +34,9 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 import v03_val_dev_confirmatory as v03
 
-PCAWG_DIR = Path("/home/oliver/code/WEFT/data/pcawg")
-SPLIT_TSV = Path("/home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+PCAWG_DIR = WEFT_ROOT / "data/pcawg"
+SPLIT_TSV = WEFT_ROOT / "benchmarks/splits/pcawg_donor_split_v1.tsv"
 MAF_GZ = PCAWG_DIR / "final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"
 PROB_CSV = PCAWG_DIR / "SigProfilier_PCAWG_WGS_probabilities_SBS.csv"
 SIG_CSV = PCAWG_DIR / "PCAWG_sigProfiler_SBS_signatures_in_samples.csv"

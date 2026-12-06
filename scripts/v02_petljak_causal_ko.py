@@ -59,10 +59,12 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 
-SCRATCH_PET = Path("/home/oliver/code/weft-hillclimb/scratch/03_weft_repair/petljak2022")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+SCRATCH_DIR = Path(os.environ.get("WEFT_SCRATCH_DIR", str(SCRIPT_DIR.parent / "scratch")))
+SCRATCH_PET = SCRATCH_DIR / "petljak2022"
 TABLE_S1_XLSX = SCRATCH_PET / "41586_2022_4972_MOESM3_ESM.xlsx"
 TABLE_S8_TXT = SCRATCH_PET / "41586_2022_4972_MOESM10_ESM" / "Table_S8_SBS.txt"
-HG19_FA_GZ = Path("/home/oliver/code/WEFT/data/pcawg/hg19.fa.gz")
+HG19_FA_GZ = WEFT_ROOT / "data/pcawg/hg19.fa.gz"
 TEMPLATE_JSON = SCRIPT_DIR.parent / "results" / "v01_frozen_dev_sbs2_sbs13_template.json"
 OUT_JSON = SCRIPT_DIR.parent / "results" / "v02_petljak_causal_ko.json"
 

@@ -59,8 +59,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import weft_phys as wp
 
-PCAWG_DIR = Path("/home/oliver/code/WEFT/data/pcawg")
-SPLIT_TSV = Path("/home/oliver/code/WEFT/benchmarks/splits/pcawg_donor_split_v1.tsv")
+WEFT_ROOT = Path(os.environ.get("WEFT_ROOT", "/home/oliver/code/WEFT"))
+PCAWG_DIR = WEFT_ROOT / "data/pcawg"
+SPLIT_TSV = WEFT_ROOT / "benchmarks/splits/pcawg_donor_split_v1.tsv"
 SBS2_DEV = PCAWG_DIR / "cohorts" / "discovery" / "SBS2.tsv.gz"
 SBS13_DEV = PCAWG_DIR / "cohorts" / "discovery" / "SBS13.tsv.gz"
 MAF_GZ = PCAWG_DIR / "final_consensus_passonly.snv_mnv_indel.icgc.public.maf.gz"
