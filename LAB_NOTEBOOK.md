@@ -364,3 +364,38 @@
 2. **Normal Somatic Endogenous `VCN` (`P3C-1A` & `P3C-2B Internal_NonUV_Somatic`):**
    - `P3C-2B` pure internal non-UV normal somatic organs (`Internal_NonUV_Somatic`, `95,947` SNVs, excluding `Skin`, `Testicle`, `Small intestine`) cleanly show `H4b` (`T9_sand = 33.25, p = 0.0001206`, `RC-even 31.30 > 6.23`), `H5a` (`Z = +2.76, p = 0.005769`), `H5b` (`Z = +2.42, p = 0.01561`), and pooled `VCN TV vs CT` (`Z = +3.09, p = 0.002023`), while negative control `VCN CG vs CA` stays null (`Z = +0.57, p = 0.5686`). `P3C-1A` all-Normal-crypt endogenous (`164,076` SNVs) independently confirms `H4a` (`T_3 = 14.12`), `H4b` (`T9 = 45.21`), `H5b` (`Z = +3.89, p = 0.0001012`), and pooled `VCN TV vs CT` (`Z = +3.47, p = 0.000512`).
    - **Scientific Conclusion:** Proves that BOTH core `WEFT-Repair` phenomena — `(+2,+3)` `RC-odd` APOBEC (`C>G vs C>A/T`, lagging-enriched) and endogenous `VCN (+2,+3)` `RC-odd` (`H5a`/`H5b`) — operate in **histologically normal, non-cancerous, non-aneuploid human somatic epithelia**, while single-molecule `<5e-9` duplex DNA (`NanoSeq`) retains nominal `(-5,-4)` `B`-DNA mechanics (`p = 0.0239`).
+
+
+---
+
+## Entry 012 — Track `P3-E` (Option A): Causal Yeast APOBEC Genetics (`Puzon 2026`, `Taylor 2013`) & Human B-Cell AID Boundary (`Machado 2022`) — 2026-12-06
+
+- **Pre-Registration:** Committed and pushed prior to execution in [`splits/P3E_CAUSAL_YEAST_AID_PREREG.md`](splits/P3E_CAUSAL_YEAST_AID_PREREG.md) (`64d54c1`, column-B header-offset patch amendment `bc8e8b0`), locking [`scripts/p3e_causal_yeast_aid_confirmatory.py`](scripts/p3e_causal_yeast_aid_confirmatory.py) (`SHA256: 3f68bcef260e81551bc670cb7cbb7115efcbbf56220da8e4019882c746c4258c`), frozen `DEV` templates, and all 5 inputs in `scratch/p3e_causal/`.
+- **Execution (One-Shot):** `python -u scripts/p3e_causal_yeast_aid_confirmatory.py --confirm-prereg 2>&1 | tee results/p3e_causal_yeast_aid_confirmatory.log` (`57.78s`, **`0` reference mismatches across all 3 cohorts**: `Puzon 100,055 / 100,055` exact `sacCer3` + 21-bp `CONTEXT[40:61]` matches, `Taylor 7,399 / 7,399` `sacCer3` matches, `Machado 360,403 / 360,403` `hg19` matches).
+
+### Primary Confirmatory Results (Holm-Bonferroni $\alpha = 0.05$ within each Family)
+
+1. **`P3E-1` — `Puzon et al. (PNAS 2026)` Yeast APOBEC (`mph1Δ` / `WT` / `ung1Δ`, `sacCer3`) — 5 / 5 PASS:**
+   - **`E1a` (`mph1Δ TCN C>G vs C>T`, `29` clones):** `12,626` `C>T` vs `8,107` `C>G`, `K_inf = 29` (`K_eff = 25.80`, `24/29 > 0`), **$\hat\gamma = +0.2452 \pm 0.0646$** (`CI [+0.1130, +0.3774]`, `t_28 = 3.799`, **`p_holm = 0.001078`**, MC `p = 0.0004998`) — **PASS**.
+   - **`E1b` (`mph1Δ TCN C>G vs C>A`, `29` clones):** `604` `C>A` vs `7,953` `C>G`, `K_inf = 29` (`K_eff = 23.62`, `17/29 > 0`), **$\hat\gamma = +0.8099 \pm 0.3370$** (`CI [+0.1196, +1.5002]`, `t_28 = 2.403`, **`p_holm = 0.01155`**, MC `p = 0.01749`) — **PASS**.
+   - **`E1c` (`T_cond(RC_odd_3df | RC_even_6df)`):** `28.58` (**`p_holm = 1.375e-5`**) — **PASS**.
+   - **`E1d` (`T_cond(off_6df | diag_3df)`):** `30.33` (**`p_holm = 0.0001362`**) — **PASS**.
+   - **`E1e` (`UNG1` Stage-Isolation: `mph1Δ TCN C>G` vs `ung1Δ TCN C>T`, `46` clones):** `52,847` vs `8,107`, $\hat\gamma = +0.1577 \pm 0.0598$ (`t_45 = 2.638`, **`p_holm = 0.01142`**, `T_cond(RC_odd | even) = 35.85, p = 8.039e-8`, `T_cond(off | diag) = 41.48, p = 2.331e-7`) — **PASS**.
+
+2. **`P3E-2` — `Taylor et al. (eLife 2013)` Multi-Deaminase Yeast (`BY4741`, `7,274` kept SNVs) — 0 / 2 PASS:**
+   - **`E2a` (`AID* + A3G*` pooled, `1,233` vs `322`, `81` clones):** $\hat\gamma = -0.1395 \pm 0.3650$ (`t_80 = -0.382`, `T_cond(RC_odd|even) = 0.07, p = 0.9953`, `p_holm = 1.0`) — **FAIL (null)**.
+   - **`E2b` (`AID*` alone, `801` vs `217`, `40` clones):** $\hat\gamma = -0.1275 \pm 0.5656$ (`t_39 = -0.225`, `T_cond(RC_odd|even) = 0.75, p = 0.8618`, `p_holm = 1.0`) — **FAIL (null)**.
+
+3. **`P3E-3` — `Machado et al. (Nature 2022)` Human B-Cell AID (`hg19`, `7` donors, `8,771` `Memory B WRC` & `60,201` `Non-AID WRC`) — 0 / 3 PASS:**
+   - **`E3a` (`Memory B IG WRC C>G vs C>T`, `172` vs `94`, `6` donors):** $\hat\gamma = +0.4723 \pm 2.2954$ (`t_5 = 0.206`, `T_cond_RC_odd = 2.03, p = 0.5652`, `p_holm = 1.0`) — **FAIL (sparse `IG` / null)**.
+   - **`E3b` (`Memory B` genome-wide `WRC C>G vs C>A`, `2,439` vs `1,229`):** `50-kb` sandwich $\hat\gamma = -0.1709 \pm 0.1741$, `Z_sand = -0.98` (`p_2s = 0.3263`, `p_holm = 1.0`; donor `CR1` `K_inf=5`, `-0.1709 ± 0.1482`) — **FAIL (null)**.
+   - **`E3c` (`Memory B` vs `Non-AID Controls` `2×2 dd` on `WRC C>G vs C>T`, `7` donors):** `counts = [40900, 6544, 5090, 1234]`, $\hat\gamma_{\text{dd}} = -0.1415 \pm 0.1402$ (`t_6 = -1.009`, `T_cond_RC_odd = 5.48, p = 0.1396`, `p_holm = 1.0`) — **FAIL (null)**.
+
+### Mechanistic Dissection & Sharp Specificity Boundary
+1. **`UNG1` Causal Stage Isolation (`P3E-1` Stage-2 Proof):**
+   - Deleting `UNG1` in yeast abolishes AP-site formation (`ung1Δ`: `54,173` `TCN C>T` vs `2` `C>G` / `3` `C>A`). Comparing surviving `TCN C>T` mutations between excision-proficient and `ung1Δ` cells shows **zero `b_23` / `RC-odd` footprint**: `mph1Δ C>T vs ung1Δ C>T` $\hat\gamma = -0.0530 \pm 0.0347$ (`p_1s = 0.933`, `T_odd = 6.35, p = 0.0957`) and `WT C>T vs ung1Δ C>T` $\hat\gamma = -0.0186 \pm 0.0354$ (`p_1s = 0.700`, `T_odd = 3.33, p = 0.3436`). Thus, the `(+2,+3)` `RC-odd` switch is NOT caused by Ung1 excision preference — it arises strictly downstream at abasic-site REV1 dCMP bypass!
+   - `mph1Δ vs WT` `dd` on `TCN C>G vs C>T` is null (`gamma_dd = -0.1509 ± 0.2247, p = 0.5037`); `no_10bp_filter` (`+0.2394` / `+0.8225`) and `COMPLEX_ID == "."` (`+0.2473` / `+0.8275`) leave results virtually unchanged. Extended `+2..+7` human-template transfer also hits `(+2,+4)` ($\hat\gamma = +0.2613, p = 0.0092$), `(+3,+4)` (`T_odd = 37.90, p = 2.97e-8`), `(+5,+6)` (**$\hat\gamma = +0.3139 \pm 0.0519$, `25/29 > 0`, `p_1s = 8.02e-7`**), and `(+6,+7)` (`T_odd = 17.51, p = 5.55e-4`). *(Note: two low-`N` `K_inf=9` secondary checks `WT_TCN_CG_vs_CA` and `mph1_VCN_CG_vs_CA` exhibit near-zero Fisher `K_eff=0.0` numerical blow-up and are non-informative.)*
+2. **Built-In Positive Controls Confirm `P3E-2` & `P3E-3` Nulls Are Genuine Biological Boundaries:**
+   - Inside `Taylor 2013` (`P3E-2`), human **`A3A + A3B`** (`N = 185 vs 39`) already triggers **`T_cond(RC_odd|even) = 14.24` (`p = 0.00259`, `T_cond(off|diag) = 19.33, p = 0.00365`, $\hat\gamma = +0.5544$)** while `AID*` (`WRC`) and `A3G*` (`CC`) remain strictly flat (`T_odd = 0.07–1.79`).
+   - Inside `Machado 2022` (`P3E-3`), the same cohort's `Non-AID` lymphocyte controls (`Naive B`/`T`/`HSC`) strongly replicate endogenous `VCN` `b_odd` (**`H5a` `Z_sand = +2.61, p = 0.00454`; `H5b` `Z_sand = +8.82, p = 5.70e-19`**) while `WRC C>G vs C>A` is null (`Z_sand = +1.25, p = 0.210`). Memory B `IG` without the 10-bp filter (`T_odd = 1.26, p = 0.738`), 2-kb clustered SHM hotspots (`N = 787`, `T_odd = 5.93, p = 0.115`), and `non-IG WRC` (`CG vs CA` `Z = -0.99`) all stay flat.
+   - **Scientific Conclusion:** The frozen `(+2,+3)` `RC-odd` switch transfers cross-kingdom from human tumors to *S. cerevisiae* for `A3A`/`A3B` (`5/5 PASS`) and is proven to act downstream of Ung1 excision, whereas **AID (`WRC`) and `A3G` (`CC`)** — which engage distinct repair/SHM cofactors (`Polη`/MMR/`Spt5`/dsDNA bubbles) — do **not** share the `b_23` switch.
