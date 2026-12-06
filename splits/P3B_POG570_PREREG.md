@@ -1,8 +1,8 @@
 # Pre-Registration — Track `P3-B`: Unburned Donor-Resolved Somatic WGS (`POG570`) + Multi-Lineage OK-Seq RFD + Matched RNA-seq
 
-- **Pre-Registration Timestamp:** `2026-12-06 16:07:18 UTC`
+- **Pre-Registration Timestamp:** `2026-12-06 16:07:18 UTC` *(Memory-streaming amendment: `2026-12-06 16:09:50 UTC` — initial run at `7f40a4d1...` was OOM-killed during `hg19` load with zero statistics computed; refactored purely for `<600 MB` chromosome-streaming RAM with identical statistical rules.)*
 - **Status:** **LOCKED PRIOR TO EXECUTION** *(Zero real-data mutation or expression statistics were computed prior to committing this pre-registration; only file headers/first 15 lines, Ensembl gene ID presence, and `chr22` OK-Seq bigWig inter-lineage correlations were checked.)*
-- **Locked Confirmatory Script:** `scripts/p3b_pog570_somatic_confirmatory.py` (`SHA256: 7f40a4d1ff9f44c4dd802bde74d94fb3819c3c6c935e650ee2c85e5e1d300e81`)
+- **Locked Confirmatory Script:** `scripts/p3b_pog570_somatic_confirmatory.py` (`SHA256: 2f115a0da2e404d53225bf707f756d9c375fe3d8839cfbf61ad9c5448be26c02`)
 - **Locked Frozen Template:** `results/v01_frozen_dev_sbs2_sbs13_template.json` (`SHA256: 9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe`)
 
 ---

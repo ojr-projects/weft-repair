@@ -30,6 +30,7 @@ import sys
 import time
 import zipfile
 import xml.etree.ElementTree as ET
+from array import array
 from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -138,39 +139,47 @@ def load_cosmic_v3(path: Path) -> Tuple[List[str], Dict[str, int], np.ndarray]:
     return sig_names, ch_to_idx, W
 
 
-def load_hg19_chroms_and_v21() -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray]]:
-    """Load hg19 autosomes + chrX and compute 21-bp uppercase repeat-mask validity."""
-    t0 = time.time()
+def iter_hg19_chroms_and_v21():
+    """Stream hg19 autosomes + chrX one chromosome at a time with 21-bp uppercase mask."""
     wp_paths.guard_forbidden_tokens(HG19_FA_GZ, FORBIDDEN_TOKENS)
-    chroms: Dict[str, np.ndarray] = {}
-    cur: Optional[str] = None
-    chunks: List[bytes] = []
     proc = subprocess.Popen(["gzip", "-dc", str(HG19_FA_GZ)], stdout=subprocess.PIPE, bufsize=1 << 20)
     assert proc.stdout is not None
-    for raw_line in proc.stdout:
-        if raw_line.startswith(b">"):
-            if cur is not None and cur in VALID_CHROMS:
-                chroms[cur] = LUT_UPPER[np.frombuffer(b"".join(chunks), dtype=np.uint8)]
-            cur = raw_line[1:].split()[0].decode("ascii")
-            chunks = []
-            continue
-        if cur in VALID_CHROMS:
-            chunks.append(raw_line.rstrip(b"\r\n"))
-    if cur is not None and cur in VALID_CHROMS and chunks and cur not in chroms:
-        chroms[cur] = LUT_UPPER[np.frombuffer(b"".join(chunks), dtype=np.uint8)]
-    proc.wait()
+    cur: Optional[str] = None
+    chunks: List[bytes] = []
+    seen = 0
 
-    v21: Dict[str, np.ndarray] = {}
-    for ch, arr in chroms.items():
+    def _emit(ch_name: str, seq_chunks: List[bytes]):
+        arr = LUT_UPPER[np.frombuffer(b"".join(seq_chunks), dtype=np.uint8)]
         ok = (arr < 4).astype(np.int32)
         cs = np.empty(len(arr) + 1, dtype=np.int32)
         cs[0] = 0
         np.cumsum(ok, out=cs[1:])
         m = np.zeros(len(arr), dtype=bool)
-        m[10 : len(arr) - 10] = (cs[21:] - cs[:-21]) == 21
-        v21[ch] = m
-    print(f"[hg19] Loaded {len(chroms)} chroms & 21-bp uppercase mask ({time.time()-t0:.1f}s)", flush=True)
-    return chroms, v21
+        if len(arr) > 21:
+            m[10 : len(arr) - 10] = (cs[21:] - cs[:-21]) == 21
+        return ch_name, arr, m
+
+    for raw_line in proc.stdout:
+        if raw_line.startswith(b">"):
+            if cur is not None and cur in VALID_CHROMS:
+                yield _emit(cur, chunks)
+                seen += 1
+                if seen == len(VALID_CHROMS):
+                    cur = None
+                    chunks = []
+                    break
+            cur = raw_line[1:].split()[0].decode("ascii")
+            chunks = []
+            continue
+        if cur in VALID_CHROMS:
+            chunks.append(raw_line.rstrip(b"\r\n"))
+    if cur is not None and cur in VALID_CHROMS and chunks:
+        yield _emit(cur, chunks)
+    try:
+        proc.terminate()
+    except OSError:
+        pass
+    proc.wait()
 
 
 def load_demographics_xlsx(path: Path) -> Dict[str, Dict[str, str]]:
@@ -589,125 +598,242 @@ def _nnls_bayes_attribute(
 
 
 def run_pog570_confirmatory(b_23: np.ndarray) -> dict:
-    """Execute full Track P3-B analysis on POG570 + multi-lineage OK-Seq RFD."""
+    """Execute full Track P3-B analysis on POG570 + multi-lineage OK-Seq RFD (<600 MB peak RAM)."""
     t0 = time.time()
     sig_names, ch_to_idx, W_mat = load_cosmic_v3(COSMIC_V3_TXT)
-    chroms19, v21_19 = load_hg19_chroms_and_v21()
     demo = load_demographics_xlsx(POG_DEMO_XLSX)
     expr = load_tpm_expression(POG_TPM_GZ)
 
-    # Stream POG570_small_mutations.txt.gz once to collect valid, ref-matched, deduplicated SNVs
+    # Precompute vectorized 96-channel + mut_code + is_tcn lookup tables indexed by (ref_u8, alt_u8, b_l, b_r)
+    # Shapes: (4, 4, 4, 4) -> ch96_lut (uint8), mc_lut (int8, -1 if not C>T/G/A),
+    #                      tri_lut (uint8), ref_is_c_lut (bool), is_tcn_lut (bool)
+    ch96_lut = np.zeros((4, 4, 4, 4), dtype=np.uint8)
+    mc_lut = np.full((4, 4, 4, 4), -1, dtype=np.int8)
+    tri_lut = np.zeros((4, 4, 4, 4), dtype=np.uint8)
+    ref_is_c_lut = np.zeros((4, 4, 4, 4), dtype=bool)
+    is_tcn_lut = np.zeros((4, 4, 4, 4), dtype=bool)
+    for r_i, rb in enumerate(BASE_CHARS):
+        for a_i, ab in enumerate(BASE_CHARS):
+            if r_i == a_i:
+                continue
+            for bl in range(4):
+                for br in range(4):
+                    if rb in ("C", "T"):
+                        ric = (rb == "C")
+                        pyr_m = f"{rb}>{ab}"
+                        key96 = f"{BASE_CHARS[bl]}[{pyr_m}]{BASE_CHARS[br]}"
+                        tl, tr = bl, br
+                    else:
+                        ric = (rb == "G")
+                        pyr_m = f"{COMP_BASE[rb]}>{COMP_BASE[ab]}"
+                        key96 = f"{BASE_CHARS[3 - br]}[{pyr_m}]{BASE_CHARS[3 - bl]}"
+                        tl, tr = 3 - br, 3 - bl
+                    ch96_lut[r_i, a_i, bl, br] = ch_to_idx[key96]
+                    mc_lut[r_i, a_i, bl, br] = MUT_CODE.get(pyr_m, -1)
+                    tri_lut[r_i, a_i, bl, br] = tl * 4 + tr
+                    ref_is_c_lut[r_i, a_i, bl, br] = ric
+                    is_tcn_lut[r_i, a_i, bl, br] = (rb in ("C", "G")) and (tl == 3)
+
+    # 1. Stream POG570_small_mutations.txt.gz into compact stdlib arrays (~10 bytes/SNV)
     qc_snv = defaultdict(int)
-    raw_by_dc: Dict[Tuple[str, str], List[Tuple[int, str, str, int]]] = defaultdict(list)
-    seen_dpa = set()
-    with gzip.open(POG_MUTS_GZ, "rt", encoding="utf-8") as f:
-        hdr = {col: idx for idx, col in enumerate(f.readline().rstrip("\r\n").split("\t"))}
-        i_ch, i_pos, i_ref, i_alt, i_pid = hdr["chrom"], hdr["pos"], hdr["ref"], hdr["alt"], hdr["patient_id"]
-        for line in f:
-            qc_snv["n_raw_rows"] += 1
-            ps = line.rstrip("\r\n").split("\t")
-            ref, alt = ps[i_ref], ps[i_alt]
-            if len(ref) != 1 or len(alt) != 1 or ref == alt:
-                continue
-            if ref not in "ACGT" or alt not in "ACGT":
-                continue
-            ch_raw = ps[i_ch]
-            ch = ch_raw if ch_raw.startswith("chr") else f"chr{ch_raw}"
-            arr = chroms19.get(ch)
-            if arr is None:
-                continue
-            pos0 = int(ps[i_pos]) - 1
-            if pos0 < 10 or pos0 >= len(arr) - 10:
-                continue
-            b0 = int(arr[pos0])
-            if b0 >= 4 or not v21_19[ch][pos0]:
-                qc_snv["n_repeat_masked_skip"] += 1
-                continue
-            if BASE_CHARS[b0] != ref:
-                qc_snv["n_ref_mismatch"] += 1
-                continue
-            qc_snv["n_ref_ok"] += 1
-            pid = ps[i_pid].strip()
-            skey = (pid, ch, pos0, alt)
-            if skey in seen_dpa:
-                continue
-            seen_dpa.add(skey)
-            raw_by_dc[(pid, ch)].append((pos0, ref, alt, b0))
+    pid_to_idx: Dict[str, int] = {}
+    idx_to_pid: List[str] = []
+    pos_buf: Dict[str, array] = {ch: array("i") for ch in VALID_CHROMS}
+    pid_buf: Dict[str, array] = {ch: array("i") for ch in VALID_CHROMS}
+    ref_buf: Dict[str, array] = {ch: array("B") for ch in VALID_CHROMS}
+    alt_buf: Dict[str, array] = {ch: array("B") for ch in VALID_CHROMS}
+    base_map = {"A": 0, "C": 1, "G": 2, "T": 3}
+
+    p_gz = subprocess.Popen(["gzip", "-dc", str(POG_MUTS_GZ)], stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
+    assert p_gz.stdout is not None
+    hdr = {col: idx for idx, col in enumerate(p_gz.stdout.readline().rstrip("\r\n").split("\t"))}
+    i_ch, i_pos, i_ref, i_alt, i_pid = hdr["chrom"], hdr["pos"], hdr["ref"], hdr["alt"], hdr["patient_id"]
+    for line in p_gz.stdout:
+        qc_snv["n_raw_rows"] += 1
+        ps = line.rstrip("\r\n").split("\t")
+        ref, alt = ps[i_ref], ps[i_alt]
+        if len(ref) != 1 or len(alt) != 1 or ref == alt:
+            continue
+        ri = base_map.get(ref)
+        ai = base_map.get(alt)
+        if ri is None or ai is None:
+            continue
+        ch_raw = ps[i_ch]
+        ch = ch_raw if ch_raw.startswith("chr") else f"chr{ch_raw}"
+        if ch not in VALID_CHROMS:
+            continue
+        pid = ps[i_pid].strip()
+        pidx = pid_to_idx.get(pid)
+        if pidx is None:
+            pidx = len(idx_to_pid)
+            pid_to_idx[pid] = pidx
+            idx_to_pid.append(pid)
+        pos_buf[ch].append(int(ps[i_pos]) - 1)
+        pid_buf[ch].append(pidx)
+        ref_buf[ch].append(ri)
+        alt_buf[ch].append(ai)
+    p_gz.wait()
+    print(f"[POG570] Parsed raw rows={qc_snv['n_raw_rows']:,}, donors={len(idx_to_pid)} ({time.time()-t0:.1f}s)", flush=True)
+
+    # 2. Pass 1 over hg19.fa.gz (1 chrom at a time): ref-match, valid21, dedup, min_dist>=10, c96 spectra
+    n_donors = len(idx_to_pid)
+    c96_mat = np.zeros((n_donors, 96), dtype=np.float64)
+    tcn_cnt = np.zeros(n_donors, dtype=np.int64)
+    tot_cnt = np.zeros(n_donors, dtype=np.int64)
+    kept_ch: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+
+    for ch, arr, valid21 in iter_hg19_chroms_and_v21():
+        if len(pos_buf[ch]) == 0:
+            continue
+        pos_a = np.frombuffer(pos_buf[ch], dtype=np.int32).copy()
+        pid_a = np.frombuffer(pid_buf[ch], dtype=np.int32).copy()
+        ref_a = np.frombuffer(ref_buf[ch], dtype=np.uint8).copy()
+        alt_a = np.frombuffer(alt_buf[ch], dtype=np.uint8).copy()
+        pos_buf[ch] = array("i")
+        pid_buf[ch] = array("i")
+        ref_buf[ch] = array("B")
+        alt_buf[ch] = array("B")
+
+        L = len(arr)
+        in_bnd = (pos_a >= 10) & (pos_a < L - 10)
+        pos_a, pid_a, ref_a, alt_a = pos_a[in_bnd], pid_a[in_bnd], ref_a[in_bnd], alt_a[in_bnd]
+        if len(pos_a) == 0:
+            continue
+
+        b0 = arr[pos_a]
+        is_rmask = (b0 >= 4) | (~valid21[pos_a])
+        qc_snv["n_repeat_masked_skip"] += int(np.sum(is_rmask))
+        ok_m = ~is_rmask
+        pos_a, pid_a, ref_a, alt_a, b0 = pos_a[ok_m], pid_a[ok_m], ref_a[ok_m], alt_a[ok_m], b0[ok_m]
+        if len(pos_a) == 0:
+            continue
+
+        ref_ok = (b0 == ref_a)
+        qc_snv["n_ref_ok"] += int(np.sum(ref_ok))
+        qc_snv["n_ref_mismatch"] += int(np.sum(~ref_ok))
+        pos_a, pid_a, ref_a, alt_a = pos_a[ref_ok], pid_a[ref_ok], ref_a[ref_ok], alt_a[ref_ok]
+        if len(pos_a) == 0:
+            continue
+
+        # Sort by (pid_a, pos_a, alt_a) -> deduplicate -> enforce min_dist >= 10 bp
+        order = np.lexsort((alt_a, pos_a, pid_a))
+        pos_a, pid_a, ref_a, alt_a = pos_a[order], pid_a[order], ref_a[order], alt_a[order]
+        if len(pos_a) >= 2:
+            dup = np.zeros(len(pos_a), dtype=bool)
+            dup[1:] = (pid_a[1:] == pid_a[:-1]) & (pos_a[1:] == pos_a[:-1]) & (alt_a[1:] == alt_a[:-1])
+            keep_u = ~dup
+            pos_a, pid_a, ref_a, alt_a = pos_a[keep_u], pid_a[keep_u], ref_a[keep_u], alt_a[keep_u]
+        if len(pos_a) >= 2:
+            close = (pid_a[1:] == pid_a[:-1]) & ((pos_a[1:] - pos_a[:-1]) < 10)
+            bad = np.zeros(len(pos_a), dtype=bool)
+            bad[:-1] |= close
+            bad[1:] |= close
+            qc_snv["n_dropped_mindist_lt10"] += int(np.sum(bad))
+            pos_a, pid_a, ref_a, alt_a = pos_a[~bad], pid_a[~bad], ref_a[~bad], alt_a[~bad]
+        if len(pos_a) == 0:
+            continue
+
+        bl = arr[pos_a - 1]
+        br = arr[pos_a + 1]
+        ch96 = ch96_lut[ref_a, alt_a, bl, br]
+        mc = mc_lut[ref_a, alt_a, bl, br]
+        tri16 = tri_lut[ref_a, alt_a, bl, br]
+        ric = ref_is_c_lut[ref_a, alt_a, bl, br]
+        tcn_f = is_tcn_lut[ref_a, alt_a, bl, br]
+
+        np.add.at(c96_mat, (pid_a, ch96), 1.0)
+        tot_cnt += np.bincount(pid_a, minlength=n_donors)
+        if np.any(tcn_f):
+            tcn_cnt += np.bincount(pid_a[tcn_f], minlength=n_donors)
+
+        is_c_mut = mc >= 0
+        if np.any(is_c_mut):
+            kept_ch[ch] = (
+                pos_a[is_c_mut],
+                pid_a[is_c_mut],
+                ch96[is_c_mut],
+                mc[is_c_mut],
+                tri16[is_c_mut],
+                ric[is_c_mut],
+                tcn_f[is_c_mut],
+            )
 
     tot_ref = qc_snv["n_ref_ok"] + qc_snv["n_ref_mismatch"]
     if tot_ref == 0 or (qc_snv["n_ref_mismatch"] / tot_ref) > 0.02:
         raise RuntimeError(f"HG19 REF MISMATCH GATE FAILED: {dict(qc_snv)}")
 
-    # Enforce same-donor min_dist >= 10 bp & build per-donor 96-channel spectra + TCN flags
-    donor_c96: Dict[str, np.ndarray] = defaultdict(lambda: np.zeros(96, dtype=np.float64))
-    donor_tcn_counts: Dict[str, Tuple[int, int]] = defaultdict(lambda: (0, 0))  # (n_tcn, n_tot)
-    kept_recs: List[Tuple[str, str, int, bool, int, int, int, np.ndarray, bool]] = []
-    # Tuple: (donor, chrom, pos0, ref_is_c, ch96_idx, mut_code, tri16, w20, is_tcn)
-
-    for (pid, ch), items in raw_by_dc.items():
-        if len(items) >= 2:
-            items.sort(key=lambda x: x[0])
-            bad = np.zeros(len(items), dtype=bool)
-            for j in range(len(items) - 1):
-                if items[j + 1][0] - items[j][0] < 10:
-                    bad[j] = True
-                    bad[j + 1] = True
-            qc_snv["n_dropped_mindist_lt10"] += int(np.sum(bad))
-            items = [it for j, it in enumerate(items) if not bad[j]]
-        if not items:
-            continue
-        arr = chroms19[ch]
-        n_tcn_d = 0
-        n_tot_d = 0
-        for pos0, ref, alt, b0 in items:
-            b_l, b_r = int(arr[pos0 - 1]), int(arr[pos0 + 1])
-            if ref in ("C", "T"):
-                ref_is_c = (ref == "C")
-                pyr_m = f"{ref}>{alt}"
-                c96_key = f"{BASE_CHARS[b_l]}[{pyr_m}]{BASE_CHARS[b_r]}"
-                w20 = arr[pos0 + OFFS_REL]
-                tri_l, tri_r = b_l, b_r
-            else:
-                ref_is_c = (ref == "G")
-                pyr_m = f"{COMP_BASE[ref]}>{COMP_BASE[alt]}"
-                c96_key = f"{BASE_CHARS[3 - b_r]}[{pyr_m}]{BASE_CHARS[3 - b_l]}"
-                w20 = COMP_LUT[arr[pos0 + OFFS_REL][::-1]]
-                tri_l, tri_r = 3 - b_r, 3 - b_l
-            ch96_i = ch_to_idx[c96_key]
-            donor_c96[pid][ch96_i] += 1.0
-            n_tot_d += 1
-            is_tcn = (ref in ("C", "G")) and (tri_l == 3)
-            if is_tcn:
-                n_tcn_d += 1
-            if pyr_m in MUT_CODE:
-                kept_recs.append((pid, ch, pos0, ref_is_c, ch96_i, MUT_CODE[pyr_m], tri_l * 4 + tri_r, w20, is_tcn))
-        prev_tcn, prev_tot = donor_tcn_counts[pid]
-        donor_tcn_counts[pid] = (prev_tcn + n_tcn_d, prev_tot + n_tot_d)
-
+    donor_c96 = {idx_to_pid[i]: c96_mat[i] for i in range(n_donors) if tot_cnt[i] > 0}
+    donor_tcn_counts = {idx_to_pid[i]: (int(tcn_cnt[i]), int(tot_cnt[i])) for i in range(n_donors) if tot_cnt[i] > 0}
     clean_donors, bayes_lookup, qc_nnls = _nnls_bayes_attribute(donor_c96, sig_names, W_mat)
 
-    # Filter APOBEC-attributed SNVs for primary Family P3B-1
-    ap_recs = []
-    for rec in kept_recs:
-        pid, ch, pos0, ref_is_c, ch96_i, mc, tri16, w20, is_tcn = rec
-        if pid not in clean_donors:
-            continue
-        sig_id = bayes_lookup.get((pid, ch96_i))
-        if sig_id is None:
-            continue
-        if (sig_id == 0 and mc != 0) or (sig_id == 1 and mc not in (1, 2)):
-            continue
-        ap_recs.append((pid, ch, pos0, ref_is_c, sig_id, mc, tri16, w20))
+    tcn_donors = {
+        d for d, (nt, ntot) in donor_tcn_counts.items()
+        if nt >= 500 and (nt / max(ntot, 1)) >= 0.25
+    }
+    clean_pidx = np.zeros(n_donors, dtype=bool)
+    for d in clean_donors:
+        clean_pidx[pid_to_idx[d]] = True
+    tcn_pidx = np.zeros(n_donors, dtype=bool)
+    for d in tcn_donors:
+        tcn_pidx[pid_to_idx[d]] = True
 
-    N_ap = len(ap_recs)
-    donor_arr = np.array([r[0] for r in ap_recs], dtype=object)
-    chr_l = [r[1] for r in ap_recs]
-    pos_arr = np.array([r[2] for r in ap_recs], dtype=np.int64)
-    ref_is_C = np.array([r[3] for r in ap_recs], dtype=bool)
-    sig_arr = np.array([r[4] for r in ap_recs], dtype=np.int8)
-    mc_arr = np.array([r[5] for r in ap_recs], dtype=np.int8)
-    tri_arr = np.array([r[6] for r in ap_recs], dtype=np.int32)
-    arr20 = np.vstack([r[7] for r in ap_recs]) if N_ap > 0 else np.zeros((0, 20), dtype=np.uint8)
+    # Build fast lookup matrix sig_attr[pidx, ch96] in {-1, 0, 1}
+    sig_attr = np.full((n_donors, 96), -1, dtype=np.int8)
+    for (d_id, ch96_i), s_id in bayes_lookup.items():
+        sig_attr[pid_to_idx[d_id], ch96_i] = s_id
+
+    # 3. Pass 2 over hg19.fa.gz: extract 20-bp flank windows ONLY for attributed APOBEC + TCN fallback SNVs
+    ap_pids, ap_chrs, ap_pos, ap_ric, ap_sig, ap_mc, ap_tri, ap_w20 = [], [], [], [], [], [], [], []
+    tcn_pids, tcn_mc, tcn_tri, tcn_w20 = [], [], [], []
+
+    for ch, arr, _ in iter_hg19_chroms_and_v21():
+        if ch not in kept_ch:
+            continue
+        pos_a, pid_a, ch96, mc, tri16, ric, tcn_f = kept_ch[ch]
+        sig_v = sig_attr[pid_a, ch96]
+        is_ap = clean_pidx[pid_a] & (((sig_v == 0) & (mc == 0)) | ((sig_v == 1) & ((mc == 1) | (mc == 2))))
+        is_tf = tcn_pidx[pid_a] & tcn_f
+        need = is_ap | is_tf
+        if not np.any(need):
+            continue
+        pos_n = pos_a[need]
+        ric_n = ric[need]
+        w20_n = arr[pos_n[:, None] + OFFS_REL[None, :]]
+        neg = ~ric_n
+        if np.any(neg):
+            w20_n[neg] = COMP_LUT[w20_n[neg, ::-1]]
+
+        sub_ap = is_ap[need]
+        if np.any(sub_ap):
+            for idx_k in np.flatnonzero(sub_ap):
+                ap_pids.append(idx_to_pid[int(pid_a[need][idx_k])])
+            ap_chrs.extend([ch] * int(np.sum(sub_ap)))
+            ap_pos.append(pos_n[sub_ap].astype(np.int64))
+            ap_ric.append(ric_n[sub_ap])
+            ap_sig.append(sig_v[need][sub_ap])
+            ap_mc.append(mc[need][sub_ap])
+            ap_tri.append(tri16[need][sub_ap].astype(np.int32))
+            ap_w20.append(w20_n[sub_ap])
+
+        sub_tf = is_tf[need]
+        if np.any(sub_tf):
+            for idx_k in np.flatnonzero(sub_tf):
+                tcn_pids.append(idx_to_pid[int(pid_a[need][idx_k])])
+            tcn_mc.append(mc[need][sub_tf])
+            tcn_tri.append(tri16[need][sub_tf].astype(np.int32))
+            tcn_w20.append(w20_n[sub_tf])
+
+    kept_ch.clear()
+
+    N_ap = len(ap_pids)
+    donor_arr = np.array(ap_pids, dtype=object)
+    chr_l = ap_chrs
+    pos_arr = np.concatenate(ap_pos) if ap_pos else np.zeros(0, dtype=np.int64)
+    ref_is_C = np.concatenate(ap_ric) if ap_ric else np.zeros(0, dtype=bool)
+    sig_arr = np.concatenate(ap_sig) if ap_sig else np.zeros(0, dtype=np.int8)
+    mc_arr = np.concatenate(ap_mc) if ap_mc else np.zeros(0, dtype=np.int8)
+    tri_arr = np.concatenate(ap_tri) if ap_tri else np.zeros(0, dtype=np.int32)
+    arr20 = np.vstack(ap_w20) if ap_w20 else np.zeros((0, 20), dtype=np.uint8)
 
     m_ct = (sig_arr == 0) & (mc_arr == 0)
     m_cg = (sig_arr == 1) & (mc_arr == 1)
@@ -763,12 +889,12 @@ def run_pog570_confirmatory(b_23: np.ndarray) -> dict:
     ct_by_d = defaultdict(int)
     cg_by_d = defaultdict(int)
     ca_by_d = defaultdict(int)
-    for pid, _, _, _, _, mc, _, _ in ap_recs:
-        if mc == 0:
+    for pid, mc_val in zip(ap_pids, mc_arr):
+        if mc_val == 0:
             ct_by_d[pid] += 1
-        elif mc == 1:
+        elif mc_val == 1:
             cg_by_d[pid] += 1
-        elif mc == 2:
+        elif mc_val == 2:
             ca_by_d[pid] += 1
 
     apobec_expr_donors = [
@@ -851,23 +977,14 @@ def run_pog570_confirmatory(b_23: np.ndarray) -> dict:
     }
 
     # Secondary 4: Zero-NNLS Pure-TCN Fallback (donors with >=500 TCN SNVs & TCN_frac >= 0.25)
-    tcn_donors = {
-        d for d, (nt, ntot) in donor_tcn_counts.items()
-        if nt >= 500 and (nt / max(ntot, 1)) >= 0.25
-    }
-    tcn_recs = [
-        (pid, mc, tri16, w20)
-        for pid, _, _, _, _, mc, tri16, w20, is_tcn in kept_recs
-        if is_tcn and pid in tcn_donors
-    ]
-    if tcn_recs:
-        t_dn = np.array([r[0] for r in tcn_recs], dtype=object)
-        t_mc = np.array([r[1] for r in tcn_recs], dtype=np.int8)
-        t_tri = np.array([r[2] for r in tcn_recs], dtype=np.int32)
-        t_a20 = np.vstack([r[3] for r in tcn_recs])
+    if tcn_pids:
+        t_dn = np.array(tcn_pids, dtype=object)
+        t_mc = np.concatenate(tcn_mc)
+        t_tri = np.concatenate(tcn_tri)
+        t_a20 = np.vstack(tcn_w20)
         pure_tcn_fallback = {
             "n_tcn_donors": len(tcn_donors),
-            "n_tcn_snvs": len(tcn_recs),
+            "n_tcn_snvs": len(tcn_pids),
             "H1a_CG_vs_CA": _eval_h1_pair(t_a20, t_tri, t_dn, t_mc == 2, t_mc == 1, b_23),
             "H1b_CA_vs_CT": _eval_h1_pair(t_a20, t_tri, t_dn, t_mc == 0, t_mc == 2, b_23),
             "H2_unclustered": _eval_h2_unclustered(t_a20, t_tri, t_dn, t_mc == 0, (t_mc == 1) | (t_mc == 2)),
