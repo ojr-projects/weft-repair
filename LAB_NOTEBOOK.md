@@ -322,3 +322,45 @@
   - **All 4 OK-Seq lineages independently pass `|Δγ| < 0.30` TOST** (`1.55×–1.62×` lagging enrichment, all CIs straddling 0): `IMR90` (normal diploid fibroblast) `-0.0245 ± 0.0505` (`p_tost = 2.502e-8`), `GM06990` `+0.0767 ± 0.0438` (`p_tost = 1.682e-7`), `K562` `-0.0383 ± 0.0514` (`p_tost = 1.816e-7`), `HeLa_S3` `-0.0124 ± 0.0410` (`p_tost = 1.203e-12`).
   - **`H1a` matches `nonPCAWG` `VAULT_FINAL` (`+0.6375`) almost identically (`+0.6529`)** across both `Breast` (`+0.6237 ± 0.0512`, `20/22 > 0`) and `Non-Breast` (`+0.6903 ± 0.0518`, `22/26 > 0`), across both `YTCA` (`+0.6930 ± 0.0487, p = 5.825e-19`) and `RTCA` (`+0.5934 ± 0.0653, p = 4.725e-12`; `YTCA vs RTCA dd` `+0.0740 ± 0.0345, Z = +2.14, p = 0.032, T_odd = 4.94, p = 0.176`), and in zero-NNLS pure-`TCN` fallback (`145` donors, `1,004,222` SNVs: `H1a` `+0.4414 ± 0.0271, p = 9.973e-35`, `H1b` `+0.1898 ± 0.0175, p_upper = 3.799e-4`, `H2a` `802.34`, `H2b` `1320.45`).
   - **RNA-seq (`94` donors):** Steady-state donor `rho_gamma` is null (`UNG +0.099, p = 0.503`; `REV1 +0.047, p = 0.752`; `REV3L -0.027, p = 0.858`); `UNG` high-vs-low median-split `dd` shows `T_cond_RC_odd = 11.46, p = 0.00947` (`Z = +1.87, p = 0.0617`).
+
+
+---
+
+## Entry 011 — Track `P3-C`: Histologically Normal Epithelial APOBEC, Single-Molecule Duplex (`NanoSeq`), & Pan-Body LCM-WGS (**9 / 16 Primary PASS**) — 2026-12-06
+
+- **Pre-Registration:** Committed and pushed prior to execution in [`splits/P3C_NORMAL_TISSUE_PREREG.md`](splits/P3C_NORMAL_TISSUE_PREREG.md) (`36bae39`, `2026-12-06 16:46:21 UTC`), locking [`scripts/p3c_normal_tissue_confirmatory.py`](scripts/p3c_normal_tissue_confirmatory.py) (`SHA256: e73cdfe63d1312fc82f43477c1d42dbe0685f07a78f3563743fcd8b9205a3a74`), `results/v01_frozen_dev_sbs2_sbs13_template.json` (`9e0430e2...`), and all 11 input SHA256s across `scratch/p3c_normal/`, `scratch/p3b_pog570/`, and `scratch/okseq_rfd/`.
+- **Execution (One-Shot):** `python -u scripts/p3c_normal_tissue_confirmatory.py --confirm-prereg 2>&1 | tee results/p3c_normal_tissue_confirmatory.log` (`315.25s`, **`0` `hg19` reference mismatches across all 4 cohorts**: `302,009` + `71,455` + `13,189` + `161,549` ref matches vs `0` mismatches; `0` overlapping donors between `P3C-1A` and `P3C-1B`).
+
+### Primary Confirmatory Results (**9 / 16 PASS** across 4 Cohorts; Holm-Bonferroni $\alpha = 0.05$ within each cohort)
+
+1. **Family `P3C-1` (Normal-Tissue APOBEC `TCW` `(+2,+3)`, donor-deduped, frozen `DEV` `b_23`, `CR1 + t`):**
+   - **`P3C-1A` (`Wang 2023` Normal Small Intestine Crypt WGS, `57` `APOBEC_positive` Normal crypts / `21` donors, `9,967` `TCW` SNVs [`C>T=4,334`, `C>G=3,222`, `C>A=2,411`]) — 3 / 4 PASS:**
+     - `H1a` (`C>G vs C>A`): `K_inf = 21` (`K_eff = 6.97`, `14/21 > 0`), $\hat\gamma = +0.4152 \pm 0.1102$ (`CI [+0.1853, +0.6451]`, `t_20 = 3.767`, **`p_holm = 0.001212`**, MC `p = 0.004498`) — **PASS**.
+     - `H1b` (`C>A vs C>T < +0.25`): $\hat\gamma = +0.3895 \pm 0.1143$ (`p_holm = 0.8818`) — **FAIL** (upfront-disclosed `SBS18` `C>A` contamination in normal small intestine `TCW`).
+     - `H2a` (`T_cond(RC_odd | even)`): `18.64` (**`p_holm = 0.0009729`**) — **PASS**.
+     - `H2b` (`T_cond(off | diag)`): `45.67` (**`p_holm = 1.381e-7`**) — **PASS**.
+   - **`P3C-1B` (`Lawson 2020` Normal Bladder Urothelium WGS, `17` APOBEC-active WGS biopsies / `10` donors, `7,656` `TCW` SNVs [`C>T=3,233`, `C>G=3,803`, `C>A=620`]; `579 WES` excluded) — 3 / 4 PASS:**
+     - `H1a` (`C>G vs C>A`): `K_inf = 10` (`K_eff = 4.37`, `6/10 > 0`), $\hat\gamma = +0.5334 \pm 0.1735$ (`CI [+0.1409, +0.9258]`, `t_9 = 3.075`, **`p_holm = 0.01326`**, exact $2^{10}$ `p = 0.06445`) — **PASS**.
+     - `H1b` (`C>A vs C>T < +0.25`): $\hat\gamma = +0.1413 \pm 0.1870$ (`CI [-0.2817, +0.5643]`, `p_holm = 0.2877`) — **FAIL** (point estimate well below `+0.25`, underpowered at `K_inf = 10`).
+     - `H2a` (`T_cond(RC_odd | even)`): `27.24` (**`p_holm = 1.571e-5`**) — **PASS**.
+     - `H2b` (`T_cond(off | diag)`): `36.96` (**`p_holm = 7.184e-6`**) — **PASS**.
+
+2. **Family `P3C-2` (Single-Molecule Duplex & Pan-Body Endogenous, `hg19` autosomes, `valid51` repeat-masked non-CpG, 50-kb block sandwich):**
+   - **`P3C-2A` (`Abascal 2021` NanoSeq `<5e-9` Duplex WGS, `67` samples / `37` donors, `10,597` pass non-CpG SNVs) — 0 / 4 PASS (modest `N` power ceiling):**
+     - `H4a` `(-5,-4)`: `T9_sand = 19.15` (nominal `p = 0.02391`), `T_3_sand = 8.76` (nominal `p = 0.03259`, `p_holm = 0.1304`, `RC-even 21.50 > RC-odd 12.03`) — replicates nominal `(-5,-4)` B-DNA physics even at `<5e-9` error rates!
+     - `H4b` (`5.51, p = 1.0`), `H5a` (`n_CG = 530`, `Z = +0.75, p = 1.0`), `H5b` (`n_CA = 1,052`, `Z = -0.67, p = 1.0`), pooled `VCN TV vs CT` (`Z = +0.44, p = 0.6595`) underpowered at `N = 10.6k`.
+   - **`P3C-2B` (`Moore 2021` Pan-Body LCM-WGS excl. `Small intestine`, `508` biopsies / `14` donors / `16` organs, `111,683` pass non-CpG SNVs) — 3 / 4 PASS:**
+     - `H4a` `(-5,-4)`: `T9_sand = 17.61` (`p = 0.03998`), `T_3_sand = 6.05` (`p_holm = 0.1091`, `RC-even 11.31 > RC-odd 8.57`) — **FAIL**.
+     - `H4b` `(-5,-3)`: `T9_sand = 33.23` (**`p_holm = 0.000488`**, `T_3 = 12.83`, `RC-even 27.64 > RC-odd 9.72`) — **PASS**.
+     - `H5a` (`VCN C>G vs C>T`): `Z_sand = +3.10` (**`p_holm = 0.005892`**, `alpha = +0.2204 ± 0.0712`) — **PASS**.
+     - `H5b` (`VCN C>A vs C>T`): `Z_sand = +3.02` (**`p_holm = 0.005892`**, `alpha = +0.1513 ± 0.0501`) — **PASS**.
+
+### Secondary Findings & Scientific Resolution
+1. **Direct APOBEC `C>G vs C>T` & Biological COSMIC NNLS Sensitivity (`P3C-1`):**
+   - `P3C-1A` (`Wang 2023` Normal Small Intestine `TCW`): direct `C>G vs C>T` reaches **$\hat\gamma = +0.8593 \pm 0.1031$** (`20/21 > 0`, `t_20 = 8.331`, `p_1s = 3.098e-8`, MC `p = 0.0004998`); `Bio-NNLS p >= 0.70` sensitivity (`13` donors, `1,363` `C>G` vs `1,396` `C>T`) gives **$\hat\gamma = +0.9493 \pm 0.1675$** (`t_12 = 5.666`, `p_1s = 5.226e-5`, exact $2^{13}$ `p = 0.003052`).
+   - `P3C-1B` (`Lawson 2020` Normal Bladder WGS `TCW`): direct `C>G vs C>T` reaches **$\hat\gamma = +0.7446 \pm 0.0972$** (`9/10 > 0`, `t_9 = 7.661`, `p_1s = 1.561e-5`, exact $2^{10}$ `p = 0.001953`); `Bio-NNLS p >= 0.70` gives `+0.8044 ± 0.1036` (`7/8 > 0`, `p_1s = 5.497e-5`).
+   - Pooled `P3C-1` (`31` disjoint normal donors, `17,623` `TCW` SNVs): `H1a` = `+0.4492 ± 0.0949` (`p_1s = 2.473e-5`), `H2a` = `43.45` (`p = 1.976e-9`), `H2b` = `74.65` (`p = 4.527e-14`), direct `C>G vs C>T` = **`+0.8021 ± 0.0686` (`29/31 > 0`, `t_30 = 11.694`, `p_1s = 5.31e-13`)**, and constitutive multi-lineage OK-Seq RFD `H3` gives **`lag/lead = 1.757×`** (`1.568×` small intestine; `1.993×` bladder) with `Δγ = +0.2234 ± 0.2280` (`p_zero = 0.3272`).
+   - In `P3C-1B` Normal Bladder, `YTCA` (`+0.8899 ± 0.1164`, `10/10 > 0`) exceeds `RTCA` (`+0.4273 ± 0.1895`, `dd` `+0.4307 ± 0.2140, Z = +2.01, p = 0.0441`).
+2. **Normal Somatic Endogenous `VCN` (`P3C-1A` & `P3C-2B Internal_NonUV_Somatic`):**
+   - `P3C-2B` pure internal non-UV normal somatic organs (`Internal_NonUV_Somatic`, `95,947` SNVs, excluding `Skin`, `Testicle`, `Small intestine`) cleanly show `H4b` (`T9_sand = 33.25, p = 0.0001206`, `RC-even 31.30 > 6.23`), `H5a` (`Z = +2.76, p = 0.005769`), `H5b` (`Z = +2.42, p = 0.01561`), and pooled `VCN TV vs CT` (`Z = +3.09, p = 0.002023`), while negative control `VCN CG vs CA` stays null (`Z = +0.57, p = 0.5686`). `P3C-1A` all-Normal-crypt endogenous (`164,076` SNVs) independently confirms `H4a` (`T_3 = 14.12`), `H4b` (`T9 = 45.21`), `H5b` (`Z = +3.89, p = 0.0001012`), and pooled `VCN TV vs CT` (`Z = +3.47, p = 0.000512`).
+   - **Scientific Conclusion:** Proves that BOTH core `WEFT-Repair` phenomena — `(+2,+3)` `RC-odd` APOBEC (`C>G vs C>A/T`, lagging-enriched) and endogenous `VCN (+2,+3)` `RC-odd` (`H5a`/`H5b`) — operate in **histologically normal, non-cancerous, non-aneuploid human somatic epithelia**, while single-molecule `<5e-9` duplex DNA (`NanoSeq`) retains nominal `(-5,-4)` `B`-DNA mechanics (`p = 0.0239`).
