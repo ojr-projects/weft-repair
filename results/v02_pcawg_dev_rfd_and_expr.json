@@ -1,0 +1,137 @@
+{
+  "split_seal": "PCAWG discovery (DEV) ONLY; validation (VAL_DEV) and nonPCAWG (VAULT_FINAL) untouched.",
+  "runtime_sec": 72.78,
+  "n_dev_canonical_apobec_snvs": 99935,
+  "rfd_leading_vs_lagging": {
+    "empirical_lagging_enrichment_HeLa_ge025": {
+      "lag_sign_empirical": 1,
+      "n_rfd_ori_ge_pos025": 36421,
+      "n_rfd_ori_le_neg025": 24466,
+      "okseq_convention_note": "In Petryk/CL-CHEN OK-Seq, RFD=(C-W)/(C+W)>0 indicates rightward forks where the + strand is lagging-strand template (Haradhvala 2016: APOBEC C>T/G enriched on lagging template -> lag_sign=+1 matches physical OK-Seq convention).",
+      "n_lagging_total": 36421,
+      "n_leading_total": 24466,
+      "lag_to_lead_ratio": 1.489,
+      "lag_CG_frac": 0.3953,
+      "lead_CG_frac": 0.3856
+    },
+    "HeLa_RFD_ge025": {
+      "lagging_CG_vs_CT": {
+        "n_a": 20350,
+        "n_b": 14399,
+        "T9": 300.91,
+        "Z_1df_insample_dev_template": 17.058,
+        "Z_1df": 17.058,
+        "gamma_1df": 0.7422,
+        "se_1df": 0.0435,
+        "cos_dev": 0.9507,
+        "frac_rc_odd": 0.593,
+        "frac_rc_even": 0.413,
+        "T_cond_rc_odd_given_even": 176.59,
+        "p_cond_rc_odd_given_even": 4.812e-38
+      },
+      "leading_CG_vs_CT": {
+        "n_a": 13934,
+        "n_b": 9433,
+        "T9": 143.2,
+        "Z_1df_insample_dev_template": 11.82,
+        "Z_1df": 11.82,
+        "gamma_1df": 0.6445,
+        "se_1df": 0.0545,
+        "cos_dev": 0.9824,
+        "frac_rc_odd": 0.538,
+        "frac_rc_even": 0.407,
+        "T_cond_rc_odd_given_even": 84.91,
+        "p_cond_rc_odd_given_even": 2.716e-18
+      },
+      "lag_vs_lead_CG_vs_CT_dd": {
+        "T9_dd_lag_minus_lead": 6.61,
+        "p_9df_dd": 0.6777,
+        "Z_1df_lag_minus_lead": 1.426,
+        "gamma_lag_minus_lead": 0.1006,
+        "se_dd": 0.0705,
+        "ci95_gamma_lag_minus_lead": [
+          -0.0376,
+          0.2388
+        ],
+        "p_1df_2sided": 0.1538
+      },
+      "lagging_CG_vs_CA": {
+        "n_a": 1672,
+        "n_b": 14399,
+        "T9": 104.19,
+        "Z_1df_insample_dev_template": 9.651,
+        "Z_1df": 9.651,
+        "gamma_1df": 0.9149,
+        "se_1df": 0.0948,
+        "cos_dev": 0.9292,
+        "frac_rc_odd": 0.692,
+        "frac_rc_even": 0.423,
+        "T_cond_rc_odd_given_even": 60.11,
+        "p_cond_rc_odd_given_even": 5.577e-13
+      },
+      "leading_CG_vs_CA": {
+        "n_a": 1099,
+        "n_b": 9433,
+        "T9": 84.01,
+        "Z_1df_insample_dev_template": 8.98,
+        "Z_1df": 8.98,
+        "gamma_1df": 1.0849,
+        "se_1df": 0.1208,
+        "cos_dev": 0.9607,
+        "frac_rc_odd": 0.617,
+        "frac_rc_even": 0.549,
+        "T_cond_rc_odd_given_even": 37.92,
+        "p_cond_rc_odd_given_even": 2.939e-08
+      }
+    },
+    "Consensus_HeLa_and_GM_ge025": {
+      "n_lagging": 23342,
+      "n_leading": 12757,
+      "lag_to_lead_ratio": 1.83,
+      "lagging_CG_vs_CT": {
+        "n_a": 12902,
+        "n_b": 9316,
+        "T9": 185.01,
+        "Z_1df_insample_dev_template": 13.211,
+        "Z_1df": 13.211,
+        "gamma_1df": 0.7173,
+        "se_1df": 0.0543,
+        "cos_dev": 0.9216,
+        "frac_rc_odd": 0.59,
+        "frac_rc_even": 0.431,
+        "T_cond_rc_odd_given_even": 105.23,
+        "p_cond_rc_odd_given_even": 1.163e-22
+      },
+      "leading_CG_vs_CT": {
+        "n_a": 7191,
+        "n_b": 5001,
+        "T9": 72.57,
+        "Z_1df_insample_dev_template": 8.278,
+        "Z_1df": 8.278,
+        "gamma_1df": 0.626,
+        "se_1df": 0.0756,
+        "cos_dev": 0.9628,
+        "frac_rc_odd": 0.449,
+        "frac_rc_even": 0.488,
+        "T_cond_rc_odd_given_even": 37.18,
+        "p_cond_rc_odd_given_even": 4.225e-08
+      },
+      "lag_vs_lead_CG_vs_CT_dd": {
+        "T9_dd_lag_minus_lead": 7.53,
+        "p_9df_dd": 0.5821,
+        "Z_1df_lag_minus_lead": 0.983,
+        "gamma_lag_minus_lead": 0.0928,
+        "se_dd": 0.0944,
+        "ci95_gamma_lag_minus_lead": [
+          -0.0922,
+          0.2777
+        ],
+        "p_1df_2sided": 0.3256
+      }
+    }
+  },
+  "xena_expression_meta": {
+    "status": "omitted_offline_per_T03_S11_n11_underpowered_and_OJR_waiver_T03_S10"
+  },
+  "expression_stratification_dev": {}
+}
