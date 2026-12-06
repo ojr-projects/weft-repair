@@ -238,3 +238,32 @@
     - *(Secondary non-confirmatory `VCN C>G vs C>A`: `Z_sand = +0.27, p = 0.7886` — not significant, no pre-registered equivalence margin.)*
 - **`T03-S31` Disclosures Completed:** (1) exact one-shot run without `--out-path` + unedited JSON/log committed; (2) `nonPCAWG` cluster unit is **sample** (multi-sample donor multiplicity not separately parsed to avoid re-opening `nonPCAWG`); (3) `ARTIFACT_SIGS = SBS43..60` conservatively includes MMR `SBS44`; (4) pre-unseal bridge used EM-inferred $W$ (`DEV` in-sample `0.9655`, `VAL_DEV` out-of-sample `0.9464`) while `VAULT_FINAL` used real COSMIC v3 CSV (`511dc55b...`), all `qc_counts` reported (Bayes key count not separately serialized by `v04`); (5) `SPLIT_PROTOCOL.md` §6 updated to cite Claude Fable's `scratchpad/smoke_v04.py`.
 - **Decision:** Freeze and submit [`docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_3.md`](../../docs/audit/HANDOFF_03_WEFT_REPAIR_AUDIT_3.md) to Claude Fable for final **`AUDIT 3`** confirmation & promotion clearance!
+
+
+---
+
+## Entry 009 — Track `P3-A`: Selection-Free Human Trio DNMs & Independent-Individual Germline (`deCODE 2025`, `CEPH 2019`, `HGDP 929 chr21`) — 2026-12-06
+
+- **Pre-Registration:** Committed and pushed prior to execution in [`splits/P3A_GERMLINE_PREREG.md`](splits/P3A_GERMLINE_PREREG.md) (commit `df56b39`, `2026-12-06 15:53:11 UTC`), locking `scripts/p3a_germline_dnm_hgdp_confirmatory.py` (`SHA256: ee8c00cb7146b891f82d16a619ed1bd0ffebee3444a3f11c908f595f4b3517aa`), `results/v01_frozen_dev_sbs2_sbs13_template.json` (`9e0430e2...`), and all 5 input SHA256s in `scratch/p3a_germline/`.
+- **Execution (One-Shot):** `python -u scripts/p3a_germline_dnm_hgdp_confirmatory.py --confirm-prereg 2>&1 | tee results/p3a_germline_dnm_hgdp_confirmatory.log` (`441.81s`, zero reference mismatches across all three cohorts).
+
+### Primary Confirmatory Results (**8 / 12 PASS** across 3 Families; Holm-Bonferroni $\alpha = 0.05$ within each family)
+
+| Family | Cohort (Build, `N` non-CpG SNVs, `n_ref_mismatch`) | `H4a` `(-5,-4)` `T_3_sand` (`RC-even > odd`, `p_holm`) | `H4b` `(-5,-3)` `T9_sand` (`RC-even > odd`, `p_holm`) | `H5a` `VCN C>G vs C>T` `Z_sand` (`p_holm`) | `H5b` `VCN C>A vs C>T` `Z_sand` (`p_holm`) | Family Verdict |
+|---|---|---|---|---|---|---|
+| **`P3A-1`** | `deCODE 2025` DNMs (`GRCh38`, `206,639`, `0` mis) | `34.64` (`52.02 > 13.00`, **`5.812e-7`**) | `43.30` (`42.82 > 3.53`, **`5.697e-6`**) | `+2.73` (**`0.00635`**) | `+4.50` (**`1.383e-5`**) | **4 / 4 PASS** |
+| **`P3A-2`** | `CEPH 2019` DNMs (`hg19`, `9,372`, `0` mis) | `1.43` (`7.98 > 3.24`, `1.0`) | `3.70` (`4.24 > 1.89`, `1.0`) | `+1.52` (`0.3849`) | `+1.82` (`0.276`) | **0 / 4 PASS** |
+| **`P3A-3`** | `HGDP 929 chr21` (`GRCh38`, `310,079`, `0` mis) | `27.07` (`31.62 > 3.26`, **`1.136e-5`**) | `59.34` (`42.48 > 18.31`, **`7.172e-9`**) | `+4.34` (**`1.446e-5`**) | `+4.75` (**`6.096e-6`**) | **4 / 4 PASS** |
+
+### Pre-Registered Secondary Findings & Honest Caveats
+1. **`deCODE 2025` Parent-of-Origin & Mechanisms:**
+   - Both `maternal` (`20,269` SNVs) and `paternal` (`80,490` SNVs) DNMs show positive `VCN (+2,+3)` `RC-odd` scores (`H5a`: `+0.79` mat / `+1.74` pat; `H5b`: `+2.32, p = 0.0202` mat / `+3.78, p = 1.575e-4` pat), and the direct `mother vs father` 2×2 factorial `dd` is null (`CG vs CT` `T9_dd = 5.02, p = 0.8325, Z_dd = +0.60`; `CA vs CT` `T9_dd = 3.54, p = 0.9389, Z_dd = +0.57`), indicating shared maternal/paternal post-lesion `RC-odd` epistasis.
+   - `non-oNCO` (`180,605` SNVs) cleanly retains `H5a` (`Z = +2.29, p = 0.0220`) and `H5b` (`Z = +3.83, p = 1.286e-4`); `oNCO ±5 kb` (`26,034` SNVs) is consistent in sign (`Z = +1.37` / `+1.62`, pooled transversions `Z = +1.90, p = 0.0571`).
+   - Removing the `min_dist >= 10 bp` proband filter leaves results virtually unchanged (`209,379` SNVs; `H5a Z = +2.57`, `H5b Z = +4.60`).
+   - *Technical disclosure:* `proband_cluster_cr1` is degenerate (`K_eff ~ 3e-14`) because individual probands carry only ~20 autosomal DNMs across 16 trinucleotide strata, making per-proband 16-stratum conditional Fisher information numerically tiny (`< 1e-12`); the 50-kb block sandwich remains the valid primary inference.
+2. **`CEPH 2019` Power & Pooled Transversion Check:**
+   - With `9,372` usable DNMs (22× smaller than `deCODE 2025`), `CEPH 2019` is underpowered for the 4-test Holm family (`0/4`), though all 4 point estimates match direction (`RC-even > RC-odd` on `H4a`/`H4b`, `H5a Z = +1.52`, `H5b Z = +1.82`), and pre-registered pooled transversions `VCN (C>G + C>A) vs C>T` reach `Z_sand = +2.88` (`p = 0.003961`).
+3. **`HGDP 929 chr21` Singleton (`AC == 1`) vs. Common (`AF >= 0.05`):**
+   - `AC == 1` singletons (`137,694` SNVs across 929 unrelated individuals) preserve all four signals (`H4a T_3 = 15.14, p = 0.00170`; `H4b T9 = 37.80, p = 1.891e-5`; `H5a Z = +2.84, p = 0.00448`; `H5b Z = +2.26, p = 0.02354`), confirming independence from both 1000G individuals and common-allele gBGC/selection.
+   - Common variants (`AF >= 0.05`, `36,855` SNVs) retain attenuated `H4a` (`8.66`), `H4b` (`19.90`), and `H5b` (`+2.18`), while `H5a` attenuates to `-0.61` (`p = 0.5412`, `CG vs CA` `Z = -2.08`), consistent with gBGC/selection dilution at high allele frequency and smaller `N`.
+4. **Scientific Conclusion:** Closes both major Family 2 caveats (`1000G` shared individuals and standing-polymorphism/gBGC confounding) in pre-registered, zero-peeking confirmatory runs (`deCODE 2025` **4/4 PASS**; `HGDP 929 chr21` **4/4 PASS**).

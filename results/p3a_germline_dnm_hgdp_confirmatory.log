@@ -1,0 +1,9 @@
+[P3A hg38 inputs] deCODE raw=677,239 (min_dist dropped=9,464); HGDP chr21 PASS=889,239 (137.8s)
+[P3A hg38 done] (298.8s)
+[P3A CEPH hg19 done] (139.7s)
+
+=== TRACK P3-A CONFIRMATORY SUMMARY ===
+P3A-1 (deCODE 2025): {"H4a": true, "H4b": true, "H5a": true, "H5b": true} | Holm p: {'H4a_m5m4_dG_Roll_Twist_3df_sand': 5.812e-07, 'H4b_m5m3_T9_sand': 5.697e-06, 'H5a_VCN_CG_vs_CT_Zodd_sand_2s': 0.00635, 'H5b_VCN_CA_vs_CT_Zodd_sand_2s': 1.383e-05}
+P3A-2 (CEPH 2019):   {"H4a": false, "H4b": false, "H5a": false, "H5b": false} | Holm p: {'H4a_m5m4_dG_Roll_Twist_3df_sand': 1.0, 'H4b_m5m3_T9_sand': 1.0, 'H5a_VCN_CG_vs_CT_Zodd_sand_2s': 0.3849, 'H5b_VCN_CA_vs_CT_Zodd_sand_2s': 0.276}
+P3A-3 (HGDP chr21):  {"H4a": true, "H4b": true, "H5a": true, "H5b": true} | Holm p: {'H4a_m5m4_dG_Roll_Twist_3df_sand': 1.136e-05, 'H4b_m5m3_T9_sand': 7.172e-09, 'H5a_VCN_CG_vs_CT_Zodd_sand_2s': 1.446e-05, 'H5b_VCN_CA_vs_CT_Zodd_sand_2s': 6.096e-06}
+[SAVED] /home/oliver/code/weft-repair/results/p3a_germline_dnm_hgdp_confirmatory.json (441.81s)
