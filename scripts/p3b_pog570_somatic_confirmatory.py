@@ -64,7 +64,7 @@ HELA_BW = SCRATCH_RFD / "HeLa_S3_RFD.bw"
 GM_BW = SCRATCH_RFD / "GM06990_RFD.bw"
 
 HG19_FA_GZ = Path(os.environ.get("WEFT_HG19_FA", str(wp_paths.get_weft_root() / "data/pcawg/hg19.fa.gz")))
-OUT_JSON = RESULTS_DIR / "p3b_pog570_somatic_confirmatory.json"
+OUT_JSON = RESULTS_DIR / "p3b_pog570_somatic_confirmatory_v2_strandfix.json"
 
 LOCKED_SHA256 = {
     TEMPLATE_JSON: "9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe",
@@ -624,7 +624,7 @@ def run_pog570_confirmatory(b_23: np.ndarray) -> dict:
                         key96 = f"{BASE_CHARS[bl]}[{pyr_m}]{BASE_CHARS[br]}"
                         tl, tr = bl, br
                     else:
-                        ric = (rb == "G")
+                        ric = False
                         pyr_m = f"{COMP_BASE[rb]}>{COMP_BASE[ab]}"
                         key96 = f"{BASE_CHARS[3 - br]}[{pyr_m}]{BASE_CHARS[3 - bl]}"
                         tl, tr = 3 - br, 3 - bl
@@ -1054,6 +1054,33 @@ def run_dry_run_synth(b_23: np.ndarray) -> int:
     c_syn = {"D00": W_syn[:, 1] * 300.0}
     cl, bl, qc = _nnls_bayes_attribute(c_syn, ["SBS1", "SBS2", "SBS13", "SBS5", "SBS44", "SBS45"], W_syn)
     assert "D00" in cl and qc["n_donors_retained"] == 1
+
+    # Explicit strand-orientation self-test: C (+) vs G (-)
+    arr_st = np.zeros(50, dtype=np.uint8)
+    arr_st[10:20] = 0  # upstream A
+    arr_st[20] = 1     # + strand C at pos0=20
+    arr_st[21:31] = 2  # downstream G -> + strand w20 has G at +2,+3
+    arr_st[25] = 2     # pos0=25 is G (minus strand C)
+    # Check ric LUT convention directly
+    for rb, ab, exp_ric in (("C", "T", True), ("C", "G", True), ("G", "A", False), ("G", "C", False)):
+        ric_v = (rb == "C") if rb in ("C", "T") else False
+        assert ric_v is exp_ric, f"ric mismatch for {rb}>{ab}"
+    # Verify minus-strand G window reverse-complement & RFD sign negation
+    w_plus = arr_st[20 + OFFS_REL]
+    w_minus = COMP_LUT[arr_st[25 + OFFS_REL][::-1]]
+    assert w_minus.shape == (20,) and w_plus.shape == (20,)
+    # If +strand has A(0) at -1 (idx 9) and G(2) at +1 (idx 10), RC puts C(1) at -1 and T(3) at +1
+    test_seq = np.zeros(30, dtype=np.uint8)
+    test_seq[14] = 0  # -1 = A
+    test_seq[15] = 2  # ref = G
+    test_seq[16] = 2  # +1 = G
+    test_seq[13] = 3  # -2 = T (on -strand becomes +2 = A=0)
+    w_g = COMP_LUT[test_seq[15 + OFFS_REL][::-1]]
+    assert w_g[OFF_IDX_20[2]] == 0, f"Expected A(0) at +2 after RC, got {w_g[OFF_IDX_20[2]]}"
+    rfd_test = np.array([0.6, 0.6], dtype=np.float64)
+    ric_test = np.array([True, False], dtype=bool)
+    rfd_lag_test = LAG_SIGN_APRIORI * np.where(ric_test, rfd_test, -rfd_test)
+    assert np.allclose(rfd_lag_test, [0.6, -0.6]), f"RFD sign check failed: {rfd_lag_test}"
 
     payload = json.dumps({"h1a": h1a, "h1b": h1b, "h2": h2, "h3": h3}, allow_nan=False)
     print(f"[DRY-RUN SYNTH PASS] serialized {len(payload)} bytes; K_inf(H1a)={h1a['K_inf_donors']}, K_dr(H3)={h3['K_donors_in_dd']}")

@@ -1,8 +1,8 @@
 # Pre-Registration — Track `P3-B`: Unburned Donor-Resolved Somatic WGS (`POG570`) + Multi-Lineage OK-Seq RFD + Matched RNA-seq
 
-- **Pre-Registration Timestamp:** `2026-12-06 16:07:18 UTC` *(Memory-streaming amendment: `2026-12-06 16:09:50 UTC` — initial run at `7f40a4d1...` was OOM-killed during `hg19` load with zero statistics computed; refactored purely for `<600 MB` chromosome-streaming RAM with identical statistical rules.)*
-- **Status:** **LOCKED PRIOR TO EXECUTION** *(Zero real-data mutation or expression statistics were computed prior to committing this pre-registration; only file headers/first 15 lines, Ensembl gene ID presence, and `chr22` OK-Seq bigWig inter-lineage correlations were checked.)*
-- **Locked Confirmatory Script:** `scripts/p3b_pog570_somatic_confirmatory.py` (`SHA256: 2f115a0da2e404d53225bf707f756d9c375fe3d8839cfbf61ad9c5448be26c02`)
+- **Pre-Registration Timestamp:** `2026-12-06 16:07:18 UTC` *(Memory-streaming amendment: `2026-12-06 16:09:50 UTC` at `2f88b66`; **Strand-Fix Amendment (`v2_strandfix`): `2026-12-06 16:20:31 UTC`** — initial `v1` run at `2f115a0d...` revealed an unphysical `0.992×` RFD `lag/lead` ratio caused by a minus-strand bug on line 627 `ric = (rb == "G")` instead of `ric = False`, which failed to reverse-complement `G` flank windows and failed to negate `G` RFD signs; `v1` outputs remain archived untouched in `results/p3b_pog570_somatic_confirmatory.{json,log}` for full audit provenance, and `v2_strandfix` writes to `results/p3b_pog570_somatic_confirmatory_v2_strandfix.{json,log}` with identical statistical rules.)*
+- **Status:** **LOCKED PRIOR TO `v2_strandfix` EXECUTION** *(Zero real-data `v2_strandfix` statistics computed prior to this commit.)*
+- **Locked Confirmatory Script:** `scripts/p3b_pog570_somatic_confirmatory.py` (`SHA256: 6ad44c09df92c61ddf306214c51f83eab7069499fb1aee3b75d1c93764f30918`)
 - **Locked Frozen Template:** `results/v01_frozen_dev_sbs2_sbs13_template.json` (`SHA256: 9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe`)
 
 ---
@@ -51,9 +51,9 @@ d01b23f65bcfb5a44505b08c01a386825c5c590007d6bf0373b2d29cea73b182  scratch/p3b_po
 
 ---
 
-## 5. One-Shot Execution Command
+## 5. One-Shot Execution Command (`v2_strandfix`)
 
 ```bash
 python -u scripts/p3b_pog570_somatic_confirmatory.py --confirm-prereg \
-  2>&1 | tee results/p3b_pog570_somatic_confirmatory.log
+  2>&1 | tee results/p3b_pog570_somatic_confirmatory_v2_strandfix.log
 ```
