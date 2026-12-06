@@ -76,16 +76,15 @@ Directly resolves Family 1's sample-level clustering caveat in `nonPCAWG`, HeLa 
 ### `P3-C`: Normal-Tissue APOBEC & Single-Molecule Duplex Sequencing
 Tests whether `(+2,+3)` `RC-odd` asymmetry holds in histologically normal, non-aneuploid human tissues and at single-molecule duplex error rates (`<5e-9`).
 
-1. **Normal Human Bladder Urothelium (Lawson et al., *Science* 2020)**
-   - **Access:** Confirmed open processed calls/code at Zenodo `10.5281/zenodo.3945934` and GitHub `https://github.com/im3sanger/Lawson_etal_2020_somatic_mutations_bladder`. *(Raw BAMs EGA controlled.)*
-   - **Scale:** **20 donors**, 2,097 microbiopsies (**88 WGS**, 655 WES, 1,914 targeted); **~22% of normal urothelial microbiopsies exhibit active APOBEC (SBS2/SBS13)**.
-   - **WEFT-Repair Question:** Tests whether `(+2,+3)` `RC-odd`/`off` APOBEC epistasis is already present in normal non-cancerous bladder epithelium (ruling out tumor aneuploidy/cancer-specific replication stress).
+1. **Normal Human Small Intestine & Bladder Urothelium (Wang et al., *Nature Genetics* 2023; Lawson et al., *Science* 2020)**
+   - **Access:** Verified open processed VCFs & metadata at GitHub `https://github.com/YichenWang1/small_bowel` (345 WGS crypts: 286 Normal across 33 donors; 57 `APOBEC_positive` Normal crypts across 21 donors) and SomaMutDB 2.0 `https://somamutdb.org/static/vcf/hg19_16.tar.gz` (`Paper_ID == 16`, 73 WGS microbiopsies across 19 donors + 579 WES excluded; raw BAMs EGA-controlled; GitHub code `https://github.com/im3sanger/Lawson_etal_2020_somatic_mutations_bladder`).
+   - **WEFT-Repair Question:** Tests whether `(+2,+3)` `RC-odd`/`off` APOBEC epistasis is already present in histologically normal non-cancerous epithelium (ruling out tumor aneuploidy/cancer-specific replication stress).
 
 2. **NanoSeq Duplex & Pan-Body Normal-Tissue Compendia**
-   - **Abascal et al. (*Nature* 2021) NanoSeq:** Open *Nature* Supplementary Tables 4 & 5 and Cambridge Apollo `https://doi.org/10.17863/CAM.66293` (code: `https://github.com/fa8sanger/NanoSeq_Paper_Code`). Error rate `<5e-9` in blood, colon, neurons, muscle.
+   - **Abascal et al. (*Nature* 2021) NanoSeq:** Verified open WGS VCFs at SomaMutDB 2.0 `https://somamutdb.org/static/vcf/hg19_33.tar.gz` (`Paper_ID == 33`, 67 duplex WGS samples across 37 donors, `<5e-9` error rate; code: `https://github.com/fa8sanger/NanoSeq_Paper_Code`, summary ESM `MOESM3`, Cambridge Apollo PDF `https://doi.org/10.17863/CAM.66293`).
    - **SomaMutDB 2.0 (`https://somamutdb.org/SomaMutDB/`):** ~8.57–8.77M normal somatic SNVs standardized to both `hg19` and `hg38`. *(Must stratify strictly by sequencing technology to exclude MDA/PTA single-cell amplification artifacts.)*
-   - **Lee-Six et al. (*Nature* 2019) Normal Colon Crypts:** Mendeley Data `10.17632/zv6xrjxftw.1` (570 crypts, 42 donors) — high-power normal epithelial SBS1/SBS5/colibactin WGS.
-   - **Moore et al. (*Nature* 2021) Pan-Body Somatic & Germline:** *Nature* Supplementary Tables 3–6 (`10.1038/s41586-021-03822-7`, GitHub `https://github.com/Rashesh7/PanBody_manuscript_analyses`).
+   - **Lee-Six et al. (*Nature* 2019) / Olafsson et al. (*Cell* 2020) Colon Crypts:** SomaMutDB 2.0 `hg19_18.tar.gz` (`1,139,172` LCM-WGS SNVs across 53 donors).
+   - **Moore et al. (*Nature* 2021) Pan-Body Somatic & Germline:** Verified open WGS VCFs at SomaMutDB 2.0 `https://somamutdb.org/static/vcf/hg19_35.tar.gz` (`Paper_ID == 35`, 560 LCM-WGS microbiopsies across 14 donors & 17 tissues; exclude `Small intestine` when paired with `Wang 2023`).
 
 ---
 
