@@ -301,3 +301,24 @@
    - **Zero-NNLS Pure-`TCN` Fallback (`145` donors, `1,004,222` `TCN` SNVs):** Confirms all directional/subspace findings without COSMIC NNLS (`H1a` $\hat\gamma = +0.1009 \pm 0.0198, p = 5.272e-7$; `H1b` $\hat\gamma = +0.1097 \pm 0.0242, p_{\text{upper}} = 1.952e-8$; `H2a` `355.14`, `H2b` `387.13`).
 3. **Matched Tumor RNA-seq (`94` donors with `>= 50` APOBEC SNVs; `48` `H1a`-informative):**
    - `UNG`, `REV3L`, `APOBEC3A`, `APOBEC3B` steady-state tumor mRNA TPM do not significantly modulate `H1a` $\hat\gamma_k$ or routing (`UNG` `rho = +0.0033`, `REV3L` `rho = +0.0489`). Only modest unadjusted correlations appear (`PRIMPOL` `rho = -0.2936, p = 0.00408`; `SMUG1` `rho = -0.2805, p = 0.00617`; `POLH` `rho_gamma = -0.3577, p = 0.01256`; `REV1` `rho_gamma = -0.2910, p = 0.04476`; `log2(A3A/A3B)` median-split `dd` `Z = -2.17, p = 0.0297`, `T_cond_RC_odd = 3.47, p = 0.3245`).
+
+
+---
+
+## Entry 010b — Track `P3-B` (`v2_strandfix`): `POG570` Corrected Minus-Strand Replication (**5 / 5 PASS**) — 2026-12-06
+
+- **Root Cause & Pre-Execution Amendment:** Planning review of `v1` (`9a8d849`) diagnosed a minus-strand bug on line 627 (`ric = (rb == "G")` instead of `ric = False`) from the unphysical `0.992×` RFD `lag/lead` ratio. That bug left minus-strand `G` mutation 20-bp flank windows un-reverse-complemented and failed to negate their RFD signs. Fixed `ric = False` + added strand-orientation unit assertion in `--dry-run-synth`, amended [`splits/P3B_POG570_PREREG.md`](splits/P3B_POG570_PREREG.md) (`83c926b`, `SHA256: 6ad44c09df92c61ddf306214c51f83eab7069499fb1aee3b75d1c93764f30918`), and ran `v2_strandfix` into `results/p3b_pog570_somatic_confirmatory_v2_strandfix.{json,log}` (`452.65s`; `v1` outputs retained untouched for audit provenance). *(Verified `P3-A` has zero strand bugs.)*
+- **Primary Confirmatory Results (`Family P3B-1`, Holm-Bonferroni $\alpha = 0.05$ across 5 tests — **5 / 5 PASS**):**
+
+| Test | Contrast & Inference | `v2_strandfix` Result | Holm `p` | Verdict |
+|---|---|---|---|---|
+| **H1a** | `SBS13 C>G vs SBS13 C>A` `(+2,+3)`, donor×tri, CR1+$t_{47}$ | `K_inf = 48` (`K_eff = 17.67`, **`42/48 > 0`**), **$\hat\gamma = +0.6529 \pm 0.0385$** (`CI [+0.5754, +0.7304]`, `t_47 = 16.945`, MC `p = 0.0004998`) | **`1.793e-21`** | **PASS** |
+| **H1b** | `SBS13 C>A vs SBS2 C>T` `(+2,+3)`, one-sided $\gamma < +0.25$ | `K_inf = 46` (`K_eff = 17.43`, `25/46 > 0`), $\hat\gamma = +0.0630 \pm 0.0374$ (`CI [-0.0122, +0.1382]`, `p_2s = 0.09864`) | **`9.008e-6`** | **PASS** |
+| **H2a** | `SBS13 vs SBS2` `(+2,+3)` `T_cond(RC_odd_3df \| even)`, unclustered $\chi^2_3$ | `T = 815.86` (`177` donor×tri strata) | **`6.3e-176`** | **PASS** |
+| **H2b** | `SBS13 vs SBS2` `(+2,+3)` `T_cond(off_6df \| diag)`, unclustered $\chi^2_6$ | `T = 1211.12` (`177` donor×tri strata) | **`9.37e-258`** | **PASS** |
+| **H3_constitutive** | `>= 3/4` OK-Seq (`IMR90`/`GM06990`/`K562`/`HeLa_S3`), TOST $\|\Delta\gamma\| < 0.30$ | `110` donors, **`lag/lead = 1.952×`** (`77,188` vs `39,546`), $\Delta\gamma = -0.0496 \pm 0.0567$ (`se_jack = 0.0567`, `CI [-0.1607, +0.0615]`, `p_zero = 0.3817`) | **`9.008e-6`** | **PASS** |
+
+- **Secondary Replication & Concordance:**
+  - **All 4 OK-Seq lineages independently pass `|Δγ| < 0.30` TOST** (`1.55×–1.62×` lagging enrichment, all CIs straddling 0): `IMR90` (normal diploid fibroblast) `-0.0245 ± 0.0505` (`p_tost = 2.502e-8`), `GM06990` `+0.0767 ± 0.0438` (`p_tost = 1.682e-7`), `K562` `-0.0383 ± 0.0514` (`p_tost = 1.816e-7`), `HeLa_S3` `-0.0124 ± 0.0410` (`p_tost = 1.203e-12`).
+  - **`H1a` matches `nonPCAWG` `VAULT_FINAL` (`+0.6375`) almost identically (`+0.6529`)** across both `Breast` (`+0.6237 ± 0.0512`, `20/22 > 0`) and `Non-Breast` (`+0.6903 ± 0.0518`, `22/26 > 0`), across both `YTCA` (`+0.6930 ± 0.0487, p = 5.825e-19`) and `RTCA` (`+0.5934 ± 0.0653, p = 4.725e-12`; `YTCA vs RTCA dd` `+0.0740 ± 0.0345, Z = +2.14, p = 0.032, T_odd = 4.94, p = 0.176`), and in zero-NNLS pure-`TCN` fallback (`145` donors, `1,004,222` SNVs: `H1a` `+0.4414 ± 0.0271, p = 9.973e-35`, `H1b` `+0.1898 ± 0.0175, p_upper = 3.799e-4`, `H2a` `802.34`, `H2b` `1320.45`).
+  - **RNA-seq (`94` donors):** Steady-state donor `rho_gamma` is null (`UNG +0.099, p = 0.503`; `REV1 +0.047, p = 0.752`; `REV3L -0.027, p = 0.858`); `UNG` high-vs-low median-split `dd` shows `T_cond_RC_odd = 11.46, p = 0.00947` (`Z = +1.87, p = 0.0617`).
