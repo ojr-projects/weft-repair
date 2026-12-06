@@ -887,17 +887,22 @@ def run_p3e_1_puzon(sac: Dict[str, np.ndarray], pair_vecs: Dict[Tuple[int, int],
 def run_p3e_2_taylor(sac: Dict[str, np.ndarray], b_23: np.ndarray) -> dict:
     t0 = time.time()
     rows = read_xlsx_sheet_rows(TAYLOR_XLSX.read_bytes(), 1)
-    hdr_idx = next(i for i, r in enumerate(rows) if len(r) >= 7 and r[0] == "Genotype")
+    hdr_idx = next(i for i, r in enumerate(rows) if "Genotype" in r)
+    hdr_t = {col.strip(): idx for idx, col in enumerate(rows[hdr_idx]) if col.strip()}
+    i_gen, i_dea, i_chr, i_pos, i_ref, i_alt, i_cid = (
+        hdr_t["Genotype"], hdr_t["Deaminase"], hdr_t["Chromosome"], hdr_t["Position"],
+        hdr_t["Reference_Base"], hdr_t["Mutated_Base"], hdr_t["Clone_ID"],
+    )
     parsed_by_ch: Dict[str, list] = defaultdict(list)
     clone_ids: Dict[Tuple[str, str, str], int] = {}
     clone_meta: List[Tuple[str, str, str]] = []
     qc = defaultdict(int)
 
     for r in rows[hdr_idx + 1 :]:
-        if len(r) < 7 or not r[0]:
+        if len(r) <= max(i_gen, i_dea, i_chr, i_pos, i_ref, i_alt, i_cid) or not r[i_gen].strip():
             continue
         qc["n_raw_rows"] += 1
-        geno, deam, ch_raw, pos_s, ref, alt, cid = [x.strip() for x in r[:7]]
+        geno, deam, ch_raw, pos_s, ref, alt, cid = [r[k].strip() for k in (i_gen, i_dea, i_chr, i_pos, i_ref, i_alt, i_cid)]
         if ref not in BASE_MAP or alt not in BASE_MAP or ref == alt:
             continue
         ch = ch_raw if ch_raw.startswith("chr") else f"chr{ch_raw}"

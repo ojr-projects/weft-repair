@@ -1,8 +1,8 @@
 # Pre-Registration — Track `P3-E` (Option A): Causal Yeast APOBEC Genetics & Human B-Cell AID Generalization
 
-- **Pre-Registration Timestamp:** `2026-12-06 20:02:24 UTC`
-- **Status:** **LOCKED PRIOR TO EXECUTION** *(Zero real-data WEFT/flank statistics computed prior to this commit.)*
-- **Locked Confirmatory Script:** `scripts/p3e_causal_yeast_aid_confirmatory.py` (`SHA256: c57c812322812e47d43139e5f00de016052e72a47ed6f49d7db496cfbab637c7`)
+- **Pre-Registration Timestamp:** `2026-12-06 20:02:24 UTC` *(Parser-offset patch amendment `2026-12-06 20:03:32 UTC` — initial run crashed with `StopIteration` in `Taylor` Sheet A before writing output because column A is blank and `Genotype` starts in column B; fixed header lookup `"Genotype" in r` with zero statistical/threshold changes.)*
+- **Status:** **LOCKED PRIOR TO EXECUTION** *(Zero real-data `P3E-2`/`P3E-3` outputs or `P3E-1` numeric JSON computed before patch; initial run only logged `[P3E-1 Puzon] pass=5/5` prior to crashing in `run_p3e_2_taylor`.)*
+- **Locked Confirmatory Script:** `scripts/p3e_causal_yeast_aid_confirmatory.py` (`SHA256: 3f68bcef260e81551bc670cb7cbb7115efcbbf56220da8e4019882c746c4258c`)
 - **Locked Frozen Template:** `results/v01_frozen_dev_sbs2_sbs13_template.json` (`SHA256: 9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe`)
 - **Synthetic Dry Run:** Verified `[DRY-RUN SYNTH PASS] 1667 bytes | K_cr1=13 | K_ca=18 | n_blk=30`.
 
