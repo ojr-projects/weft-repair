@@ -19,7 +19,7 @@
 - [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, and whether the biological/clinical/methodological target & real-world payoff truly land (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
-- [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
+- [x] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**
   - Fable/Opus audits sense, meaning, rigor, and visual alignment; fixes/refines images; proposes narrative adjustments if needed (`manuscript/review_m5_opus.md`).
   - **Neon Salt-Grain & Scope Filter:** Every steer triaged for fussiness/scope creep first (`manuscript/m5_triage.md`) — substantive improvements adopted, low-value pedantry pushed back transparently or flagged to O.J.R.
   - Converged draft + finalized figures locked.

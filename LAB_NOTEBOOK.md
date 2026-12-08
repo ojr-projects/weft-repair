@@ -460,3 +460,16 @@
   2. Scrubbed internal workflow/audit codes (`AUDIT 1–4`, `Track P3-C/E`, `T03-S*`, `T11-S*`, `A4-S*`, `Fable E*`) out of Abstract/Introduction/Results/§§4.5–4.6 so they stay cleanly enclosed in Methods §4.1 and `Extended Data Fig. 1`, moved exhaustive statistics/sample-ID dumps into Results Tables 1–2, and defined `VCN`, `non-oNCO`, and `SBS17b`'s non-APOBEC biological payoff upfront.
   3. Corrected `H2b` (`T_cond(off | diag)`) so it is accurately described as off-diagonal cross-base coupling (never `"RC-odd enrichment"`), harmonized `Fig. 2c` (`M2` zero-odd additive controls), `Fig. 1d,f` stem indexing (`-3:+1` closing pair vs `(-4,+2)` stem titration), `Fig. 4` `"outcome triangle"`, `Moore` composite donor `PD42565/PD43851`, `426` parity checks / `32` tests in §4.7 vs `ED Fig. 1` omission note, and `920/911` `splits/pcawg_v1/` provenance.
 - **Next Stage:** Ready for **Mode C — Stage M5** (`Claude Fable/Opus ↔ Gemini Neon` review, salt-grain triage `manuscript/m5_triage.md`, and final figure/text polish).
+
+
+---
+
+## Entry 017 — Mode C Stage `M5`: Salt-Grain Triage & Editorial/Visual Convergence (`M5-S1`–`M5-S12`) — 2026-12-08
+
+- **Opus M5 Review & Figure Pass 5 (`9e217f2`):** Claude Opus delivered [`manuscript/review_m5_opus.md`](manuscript/review_m5_opus.md) (`5` `[BLOCKING]` steers `M5-S1`–`M5-S5`, `7` `[WORDING]` steers `M5-S6`–`M5-S12`), vendored `weft_v1_discovery/results/second_pass_closure/second_pass_closure.json` (`eb0b85b6...`), updated `Fig. 1d/e/f` & `Figs 2–5` labels, and resolved `FIGURE_SPEC.md` discrepancies #6, #9, and #11.
+- **Neon Salt-Grain Triage ([`manuscript/m5_triage.md`](manuscript/m5_triage.md)) & Draft Convergence ([`manuscript/draft.md`](manuscript/draft.md)):** Adopted all `12/12` substantive steers:
+  1. Switched §2.1/§4.2 from `a2_summary.json` (`3.80×`) to the closing-pair `(-3,+1)` titration in `second_pass_closure.json` (`0.98–1.00×` at 1 pair -> `4.23×/4.04×/4.13×/3.57×` at `>=5` pairs, `SBS5` `1.17×`) and the like-for-like `P >= 0.95` ladder (`1010.0 -> 458.6 -> 161.9`, `r = 0.83`), relabelling `a2`'s `r = +0.9467` comparison as `"no stem pair at (-4,+2) vs stem >= 2"` and annotating `weft_v1_discovery/README.md`.
+  2. Refined `PolBar-H1a`/`H1c` unit reporting (`6/7` arms over `5/6` signatures; `5/5` arms over `3` contexts; reserving `RC-odd` strictly for `H2`/decomposition) and disclosed `PolBar-H1b` `VAL_DEV -> VAULT_FINAL` rule tightening (`2/3` `DEV`, `1/3` `VAL_DEV`, `3/3` `VAULT_FINAL`).
+  3. Disambiguated pre-registered `PCAWG`/`nonPCAWG` (`1.44–1.54×` lag excess) from post-unblinding `POG570` (`1.55–1.62×` per individual `OK-Seq` lineage, `1.952×` pooled constitutive), removed mechanism over-reading on pure symmetry (`RC-even`/`RC-odd`), softened `SBS17b` and normal-tissue wording, trimmed Abstract to `~190` words, and stripped backtick code font outside Methods.
+  4. Byte-identically vendored all 3 external provenance docs into [`docs/provenance/`](docs/provenance/) (`WEFT_v1_interim_audit.md`, `weft_hillclimb_TRIAGE.md`, `weft_hillclimb_IDEATION_INTAKE_2026-12-05_FABLE.md`), replaced `Freedman's paradox` with `adaptive data analysis`, and corrected the `P3-D`/`P3-F` provenance statement in §4.1.
+- **Next Stage:** Ready for **Mode C — Stage M6** (Dual Independent Reference Verification by independent Opus + Neon agents & paywall triage).
