@@ -74,15 +74,148 @@
 
 ## Section 2 — Visual Design, Legend & Audit Sign-Off (Owner: Claude Opus)
 
-*(Pending Mode C Stage M2 — Claude Opus will explore visual encodings, write deterministic plotting scripts in `scripts/`, generate `figures/`, author verbatim baked-in for-dummies legends rendered directly below each image in axis-label font size, and complete the visual audit checklist below.)*
+**Stage M2 delivered by Claude Opus.** All figures are 180 mm (Nature double-column) composites, laid out in millimetres from a shared toolkit (`scripts/figstyle.py`): Arial 5–7 pt, 8 pt bold lowercase panel letters, Wong colour-blind-safe palette with fixed semantic roles (RC-even blue, RC-odd vermillion, SBS2 pink, SBS13 green, controls grey), and WEFT-draft base colours (A green, C blue, G gold, T red) for DNA tiles and 4×4 tables. Every number drawn is read from the committed JSON/TSV artifacts named in each script's header; where a cross-check is possible the script `assert`s it (e.g. 244/275, 252/275, 237/244, 159/244, 26/43 → 27/43). Each legend is rendered inside the canvas directly below the panels at the axis-label size (6.5 pt). Re-render with `python3 scripts/plot_<fig>.py` (matplotlib + numpy only).
 
-### Figure 1–5 & Extended Data Figure 1 Delivery
-- **Output Image(s):** `figures/<fig>.png` (+ `.pdf`/`.svg`)
-- **Deterministic Plotting Script:** `scripts/<plot_fig>.py`
-- **Design Rationale:** `<Pending Opus M2>`
-- **Baked-In For-Dummies Legend:** `<Pending Opus M2>`
-- **Opus Visual Audit Checklist:**
-  - [ ] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels)
-  - [ ] Simple and focused strictly on the main best finding
-  - [ ] Rich for-dummies legend rendered directly below image at font size == axis labels
-  - [ ] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts
+**Design pass 2 (O.J.R. feedback, 2026-12-08):** Figs 3–5 were judged too sparse, and the WEFT draft (`../WEFT/paper/figures/fig1_method.png` panel h, fig3) was named as the density/colour reference. Changes:
+- Fig 1b is now a WEFT-1h-style calibrated pair-arc map of all 244 confirmed pairs: APOBEC above, clock-like and other cohorts below, arc width ~ held-out G².
+- Fig 3a uses WEFT base tiles. Fig 3c adds the 3-number ΔG/Roll/Twist χ² and the RC-even/RC-odd fold ratio. Figs 3d–e are coloured by mutation class.
+- Fig 4a places the real (+2,+3) 4×4 θ tables on each edge of the causal triangle.
+- Fig 5b uses base tiles.
+- Fig 2e (withdrawn H3) was removed and is now a single legend line.
+
+### Figure 1 — `figures/fig1_discovery.{png,pdf}` · `scripts/plot_fig1_discovery.py`
+- **Design rationale:**
+  - a: a methods schematic. The ±15 bp window carries comparator-reach brackets (pmsignature, mutation_motif ±2, 9-mer ±4), above the split-half → nonPCAWG replication flow and the null-calibration line.
+  - b: the WEFT-1h arc map (the "magic" panel). It shows reach and the APOBEC-specific hairpin stem at a glance. It honestly shows that a (+2,+3) arc also exists in clock-like signatures.
+  - c: blind-spot and replication bars.
+  - d: stem-length titration.
+  - e: linear-vs-hairpin (+2,+3) tables with the 16-cell scatter.
+  - f: the two-stage model, stated as the canonical model to be tested in Figs 4–5.
+- **Inputs:** `weft_v1_discovery/results/p5_pcawg/{p5_pcawg_summary.json,p5_confirmed_order2.tsv}`, `a1_nonpcawg/a1_summary.json`, `a2_mechanistic/a2_summary.json`, `e6_100null_audit.json`.
+
+### Figure 2 — `figures/fig2_polbar.{png,pdf}` · `scripts/plot_fig2_polbar.py`
+- **Design rationale:**
+  - a: 16 → 9 → 6 + 3 decomposition and the nested model ladder M0 ⊂ M1 ⊂ M2 ⊂ M3 (mixG nested in M3).
+  - b: retention R against the 32-draw mixture band.
+  - c: held-out ΔLL ledger grouped H1a/H1c/H4, with the +5-nat line drawn only for H4 (its actual threshold). SBS40 is flagged as the honest miss.
+  - d: H2 AUC versus the RC-odd-zeroed control.
+  - The withdrawn H3 is a legend line only.
+- **Inputs:** `polbar/results/vault_final_audit3_results.json`, `polbar/results/val_dev_audit2_results.json`.
+
+### Figure 3 — `figures/fig3_germline.{png,pdf}` · `scripts/plot_fig3_germline.py`
+- **Design rationale:**
+  - a: duplex base tiles with the RC-even upstream block and RC-odd downstream block outlined, plus an outcome-colour key reused in d–e.
+  - b: dataset sizes (log), with a "same individuals" bracket for the three 1000G chromosomes.
+  - c: RC-even vs RC-odd dumbbells, the 3-parameter physics χ² and the fold ratio.
+  - d: H5 z forest with a shaded |z| < 1.96 zone.
+  - e: deCODE parent of origin.
+  - CEPH is drawn hollow (underpowered).
+- **Inputs:** `results/v03_dev_dryrun_confirmatory.json`, `results/v03_val_dev_confirmatory.json`, `results/v04_vault_final_confirmatory.json`, `results/p3a_germline_dnm_hgdp_confirmatory.json`.
+
+### Figure 4 — `figures/fig4_somatic.{png,pdf}` · `scripts/plot_fig4_somatic.py`
+- **Design rationale:**
+  - a: the causal triangle with the measured 4×4 (+2,+3) θ on every edge. C>G–C>A and C>G–C>T share one strong pattern, while C>A–C>T is nearly blank, so the lopsidedness is visible in data, not only in cartoon.
+  - b: replication-fork schematic (lagging-strand ssDNA exposure).
+  - c: H1a/H1b forest across the four cohorts, plus YTCN/RTCN secondary rows.
+  - d: H3 TOST forest with the ±0.30 equivalence zone, plus the lag:lead rate bars, showing that the rate differs while γ does not. The archived v1 POG570 run is drawn as a hollow ghost row.
+- **Inputs:**
+  - `results/v03_dev_dryrun_confirmatory.json`, `results/v03_val_dev_confirmatory.json`, `results/v04_vault_final_confirmatory.json`
+  - `results/p3b_pog570_somatic_confirmatory{,_v2_strandfix}.json`
+  - `results/v01_pcawg_sbs2_vs_sbs13_dev.json` (4×4 tiles; exploratory DEV)
+
+### Figure 5 — `figures/fig5_normal_yeast.{png,pdf}` · `scripts/plot_fig5_normal_yeast.py`
+- **Design rationale:**
+  - a: three small multiples (H1a | H1b | direct) for Wang, Lawson, pooled and NanoSeq. Clipped CIs are marked with arrowheads. The Wang H1b fail is marked ×, with the C>G:C>A ratio.
+  - b: Ung1 pathway schematic (copy-over-U → C>T; excision → abasic → C>G/C>A; ung1Δ closes the lower route).
+  - c: yeast/AID forest grouped as crosses-Ung1 / excision controls / AID systems.
+  - d: Moore vs NanoSeq donor-concentration bars (Wang-shared donors hatched) plus Holm p.
+  - e: a detection-boundary scatter (CI half-width vs informative mutations), so the AID failures read as "not measurable at this N".
+- **Inputs:** `results/p3c_normal_tissue_confirmatory.json`, `results/p3e_causal_yeast_aid_confirmatory.json`, `results/p3_posthoc_audit4_repro.json` (post-hoc donor-concentration audit).
+
+### Extended Data Figure 1 — `figures/edfig1_governance.{png,pdf}` · `scripts/plot_edfig1_governance.py`
+- **Design rationale:**
+  - a: three tracks converge on the shared V4 operator, followed by the DEV → VAL_DEV → VAULT_FINAL → Phase 3 ladder with SHA256 locks and a read-only audit lane.
+  - b: a complete 43-square Phase 3 ledger computed from the result JSONs (filled = pass, empty = fail). The half-filled square is the post-unblinding P3-B H3 fix (26/43 → 27/43, asserted).
+  - c: the shared-cohort matrix.
+  - Framed as procedural context only.
+- **Inputs:** all five Phase 3 result JSONs.
+
+### Opus visual audit checklist (all figures)
+- [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels). Every PNG was re-inspected after each fix, including zoomed crops.
+- [x] Focused on the main finding of each figure, with methods diagrams only where they explain a test.
+- [x] Rich for-dummies legend rendered directly below each image at font size == axis labels (6.5 pt).
+- [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts:
+  - log scales are labelled
+  - clipped intervals are marked
+  - equivalence zones, bounds and chance lines are drawn
+  - values are read from JSON with asserts
+
+### Discrepancies found while building (for Neon triage; none silently resolved)
+1. **PCAWG VAL_DEV H3 TOST:** the Δγ(lag−lead) CI is [−0.281, −0.0006], so it just excludes 0. The figure and legend say "bounded", not "zero".
+2. **DEV C>G vs C>A:** the +0.67 value in the brief/outline traces to v02b exploratory. The v03 confirmatory DEV H1a plotted here is +0.93, and an earlier check of v03 also found a +1.39 C>G-vs-C>A field. Neon should confirm which statistic the text cites.
+3. **Fig 1e r = 0.947:** this compares the linear-DNA vs hairpin (+2,+3) Δlog-OR (nonPCAWG), not a single-TCA comparison. The legend is worded accordingly; PCAWG validation r = 0.77.
+4. **POG570 "YTCA/RTCA":** the script did not enforce +1 = A, so these are YTCN/RTCN. Labelled as TCN in Fig 4c.
+5. **Puzon ung1Δ "2 C>G / 3 C>A":** these counts (from the brief) are not in the P3-E JSON, so they are not plotted. The legend says only "consistent with" post-Ung1 action.
+6. **"3-nt loop" naming:** in code the loop spans −3..+1; Fig 1f draws the code definition.
+7. **p5 JSON dd values** differ slightly from the updated `P5_PCAWG_RESULTS.md`. Figures use the JSON.
+8. **POG570 per-donor panel** was not drawn, because dust-floor donors dominate it visually.
+9. **PCAWG split counts 920/911** appear only in the MD, not in the JSON, so they are not used.
+10. **Moore 2021 concentration:** the brief says "89.5% 3-donor share". The JSON gives top-3 = 89.49% and top donor PD28690 = 54.36%. Both are shown/stated; K_eff = 2.77.
+11. **ED Fig 1 brief numbers:** "426 parity checks across 4 verifiers" and "32 Rust/Python unit tests" could not be found in any committed doc or artifact, so they were left out of the figure. Supply a source to restore them. Audit-to-gate mapping is also drawn generically ("audit" at each gate) rather than guessing AUDIT numbers per gate.
+12. **Fig 1b honesty note:** clock-like SBS1 (G² 98) and SBS5 (G² 53) also carry a confirmed (+2,+3) pair, and SBS40 does too (G² 280). The APOBEC-specific claim must therefore rest on the SBS2-vs-SBS13 divergence and the hairpin stem, not on (+2,+3) existing. The legend says so; the M3 text should match.
+13. **Fig 4a tile sign:** the 4×4 θ comes from the v01 exploratory DEV run (raw-MAF pipeline; its γ differs slightly from the v03 confirmatory values in 4c). The legend does not claim which colour favours which outcome, because the sign convention is not recorded in the JSON.
+14. **Reference figures:** apart from the attached Nature figure and the WEFT draft, external Nature composite examples could not be fetched (paywall/captcha). Design followed the Nature figure guide from memory (inference).
+
+### Verbatim baked-in legends
+
+#### scripts/plot_fig1_discovery.py
+> **Fig. 1 | Exhaustive context scanning reveals long-range interactions and splits APOBEC mutagenesis into two stages.**
+> **Stage 0.** Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later pre-registered confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, beyond what each base does on its own.
+> **a,** The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. PCAWG tumours were split 50/50 by donor: interactions found in one half (275 frozen pairs) were re-tested in the other half, then in an independent cohort (nonPCAWG).
+> **b,** Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns mark the ±2 and ±4 bp reach of existing models; 237 of 244 interactions lie outside ±2 bp and 159 outside ±4 bp. The tallest APOBEC arc is the hairpin stem (−4,+2). A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters but that it differs between SBS2 and SBS13 (e).
+> **c,** Top: share of the 244 confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise.
+> **d,** APOBEC prefers a C sitting in the loop of a DNA hairpin. As the hairpin stem gets longer (x axis), APOBEC mutations (SBS2, SBS13) become steadily more enriched (odds ratio vs. matched background; bars = 95% CI), in two independent cohorts. Clock-like control signatures stay flat near 1.
+> **e,** The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green). The pattern is nearly the same on straight, non-hairpin DNA and on hairpins (r = 0.95 over the 16 cells in nonPCAWG; 0.77 in PCAWG validation), so this split does not need a hairpin.
+> **f,** Summary model: hairpin recognition is shared by SBS2 and SBS13 (upstream positions), whereas which mutation results is decided later by downstream context. Mapping the outcome step onto uracil processing is the canonical model and is tested directly in Figs 4–5.
+
+#### scripts/plot_fig2_polbar.py
+> **Fig. 2 | The RC-odd flank interaction generalises across mutational processes and is not explained by signature mixing.**
+> WEFT-PolBar asks whether one specific kind of neighbour-pair effect, the 'RC-odd' part of the (+2,+3) or (−3,−2) interaction, is a general feature of many mutational processes or just an artefact of mixing signatures. All data: nonPCAWG tumours and 1000 Genomes chr20, analysed once after the analysis plan was frozen (VAULT_FINAL).
+> **a,** The 16 possible base pairs at two flank positions are first stripped of single-position effects, leaving 9 numbers. A fixed reverse-complement symmetry splits these 9 into 6 'RC-even' and 3 'RC-odd' directions with no fitted weights. Models are nested: each adds one ingredient to the last.
+> **b,** Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above every simulated mixture except for SBS2, whose CI lower end (0.834) dips just below the highest draw (0.843). SBS2 donors are a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG VAL_DEV split.
+> **c,** Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); H1a/H1c arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; H4 germline cells pass above +5 nats (dashed line). SBS40 C>A is the one honest miss (3/5 folds, n = 45,222 mutations in 203 samples).
+> **d,** Can a frozen RC-odd template tell which process made a new sample's mutations? AUC 0.83–0.96 (bars = 95% CI) versus 0.49–0.53 for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss).
+> **Withdrawn.** A cross-signature correlation (H3) seen in the discovery split (ρ = 0.62) shrank to 0.33 in VAL_DEV (one-sided permutation p = 0.11) and was withdrawn before the final test, so it is not claimed.
+
+#### scripts/plot_fig3_germline.py
+> **Fig. 3 | In the germline, upstream flank effects are symmetric DNA mechanics while downstream (+2,+3) separates transversions.**
+> All data here are germline: inherited variation in 1000 Genomes and HGDP, and brand-new (de novo) mutations found by sequencing parents and children (deCODE, CEPH). De novo mutations have not yet been filtered by natural selection, so they show the raw mutation process.
+> **a,** The same symmetry split as Fig. 2a, applied to two places around the mutated C (red ring); both strands shown, the lower one faded. Upstream pairs (−5,−4) and (−5,−3) are tested for the RC-even part, which a fixed 3-number DNA-shape model (stacking energy ΔG, Roll, Twist) captures. The downstream pair (+2,+3) is tested for the RC-odd part, which should separate transversions (C>G, C>A) from transitions (C>T).
+> **b,** How many mutations each dataset contributes (log scale). The three 1000G chromosomes come from the same people, so they replicate across the genome but not across individuals; deCODE and HGDP add new individuals. CEPH is about 22 times smaller than deCODE.
+> **c,** Upstream: for each dataset, how strongly the RC-even (blue) and RC-odd (orange) parts explain the (−5,−4) and (−5,−3) pair, as a conditional χ² (RC-even has 6 degrees of freedom, RC-odd 3; the number is their ratio). Light-blue triangles: a 3-number physical model (stacking energy ΔG, Roll, Twist) on its own. Blue sits far right of orange everywhere it has power: the upstream effect is mostly symmetric DNA mechanics.
+> **d,** Downstream: z-score of the RC-odd (+2,+3) term for C>G vs C>T (black circles) and C>A vs C>T (blue squares); grey diamonds compare the two transversions with each other. The shaded zone is |z| < 1.96 (not significant). Both transversions differ from C>T, but not from each other. CEPH points the same way but is underpowered (its pre-registered pooled-transversion test reaches z = +2.88). Hollow row: HGDP singletons (variants seen once).
+> **e,** deCODE mutations split by the parent they came from (black circles C>G vs C>T, blue squares C>A vs C>T; bars = 95% CI). Fathers contribute about four times more mutations (80,490 vs 20,269), so maternal estimates are noisier, but the (+2,+3) pattern does not differ between parents (2×2 test p = 0.83 for C>G, 0.94 for C>A).
+
+#### scripts/plot_fig4_somatic.py
+> **Fig. 4 | A lopsided APOBEC outcome triangle replicates in four cancer cohorts and is unchanged between lagging and leading strands.**
+> Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split. γ measures how differently two mutation types use that downstream context (0 = no difference). The nonPCAWG tumours were also used to test PolBar (Fig. 2), so those two results are not independent of each other.
+> **a,** SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A (H1a), whereas C>A and C>T stay close (H1b, |γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; purple and orange cells favour opposite outcomes of the pair; PCAWG DEV, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one strong pattern; the C>A-vs-C>T table is almost blank.
+> **b,** At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected this exposure, γ should change between lagging and leading strand. OK-Seq maps tell us which strand is lagging.
+> **c,** H1a (orange) is clearly positive in every cohort, shrinking from 0.93 to 0.64 across splits; H1b (grey) stays inside the shaded bound, with a small positive value in nonPCAWG. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC (YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA).
+> **d,** Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the pre-registered ±0.30 equivalence zone; the PCAWG VAL_DEV interval only just excludes 0 (−0.281 to −0.0006), so the claim is 'bounded', not 'zero'. Right: lagging strands still receive 1.44–1.95× more APOBEC mutations. The hollow grey row is the archived first POG570 run, whose strand-orientation bug flattened the lagging excess and failed the test; the corrected rerun was made after seeing that failure.
+
+#### scripts/plot_fig5_normal_yeast.py
+> **Fig. 5 | The (+2,+3) signal is present in normal human epithelium and appears in yeast only along the uracil-excision route.**
+> The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically).
+> **a,** Normal tissue that carries APOBEC mutations. H1a is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on 10 donors and its exact sign-flip test gives p = 0.064, so treat it as supportive, not decisive. Wang fails H1b (red ×): its C>G:C>A ratio is only 1.34:1, consistent with extra non-APOBEC C>A (for example SBS18) diluting the class. Hollow = both cohorts pooled (secondary). Grey = low-burden duplex NanoSeq (Abascal 2021), exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge.
+> **b,** Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty (abasic) site is copied by error-prone polymerases that insert C or A, giving C>G or C>A. Deleting UNG1 (ung1Δ) closes the lower route.
+> **c,** Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 pre-registered tests. Contrasts that cross the Ung1 step (orange) are positive, while C>T-vs-C>T controls with and without Ung1 sit at 0. This is consistent with the signal arising after uracil excision; it does not prove it. Taylor 2013 yeast AID/APOBEC3G and Machado 2022 human B-cell AID were not detected, but their intervals are so wide that this is 'not measurable at this sample size', not 'absent'.
+> **d,** Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give 89.5% of calls (effective donors ≈ 2.8), and those same 3 donors are also in Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p per test; Moore passes 3/4, NanoSeq 0/4. In NanoSeq, donor-clustered errors could not be evaluated (effective clusters ≈ 1).
+> **e,** Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the H1b ±0.25 bound. Machado E3c (a difference of differences with no single count) is omitted.
+
+#### scripts/plot_edfig1_governance.py
+> **Extended Data Fig. 1 | Governance: sealed data tiers, read-only auditing and a complete Phase 3 ledger.**
+> Procedural context for Methods §4.1, not a result in its own right.
+> **a,** Three originally separate lines of work (the WEFT v1 discovery engine, WEFT-Repair and WEFT-PolBar) converged on the same fixed reverse-complement split of each flank pair into 6 RC-even and 3 RC-odd directions. Data were then opened in sealed stages: free exploration on DEV; a single locked look at VAL_DEV; one final look at VAULT_FINAL, after which it counts as spent; then new, pre-registered Phase 3 datasets. Each stage was frozen by SHA256 hashes before it was opened, and an independent read-only auditor reviewed every stage without editing code. Search and model-building were AI-assisted (Gemini Neon); audits were by a separate model (Claude Fable).
+> **b,** Every Phase 3 pre-registered test, one square each (43 in total). Filled = passed at the pre-registered threshold; empty = failed. All failures stay in the record. The half-filled square is the POG570 lagging/leading test: it failed as first run because of a strand-orientation bug, and passed after a single-line fix made after seeing that failure. Phase 3 total: 26/43 as first executed, 27/43 after the fix.
+> **c,** WEFT-Repair and WEFT-PolBar draw on the same PCAWG, nonPCAWG and 1000 Genomes data, so agreement between them is not independent replication.

@@ -10,7 +10,7 @@
   - Seed reference papers gathered (`manuscript/references_seed.md`).
   - First-draft narrative outline completed (`manuscript/outline.md`).
   - Abstract figure purposes/messages written (`manuscript/FIGURE_SPEC.md`, Section 1 only — zero chart-type prescriptions).
-- [ ] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
+- [x] **M2 — Visual Exploration, Figures & Legends (Claude Opus)**
   - Opus explores, constructs, and visually audits figures (`figures/`).
   - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
