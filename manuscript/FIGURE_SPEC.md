@@ -82,6 +82,7 @@
 - Fig 4a places the real (+2,+3) 4×4 θ tables on each edge of the causal triangle.
 - Fig 5b uses base tiles.
 - Fig 2e (withdrawn H3) was removed and is now a single legend line.
+- Design pass 3: Fig 2 was redesigned to show the mechanics. The new panel a decomposes SBS17b on real numbers, and the new panel d is the 31-arm DEV atlas. Panels were relettered.
 
 ### Figure 1 — `figures/fig1_discovery.{png,pdf}` · `scripts/plot_fig1_discovery.py`
 - **Design rationale:**
@@ -94,13 +95,15 @@
 - **Inputs:** `weft_v1_discovery/results/p5_pcawg/{p5_pcawg_summary.json,p5_confirmed_order2.tsv}`, `a1_nonpcawg/a1_summary.json`, `a2_mechanistic/a2_summary.json`, `e6_100null_audit.json`.
 
 ### Figure 2 — `figures/fig2_polbar.{png,pdf}` · `scripts/plot_fig2_polbar.py`
-- **Design rationale:**
-  - a: 16 → 9 → 6 + 3 decomposition and the nested model ladder M0 ⊂ M1 ⊂ M2 ⊂ M3 (mixG nested in M3).
+- **Design rationale (pass 3, O.J.R.: "make the underlying mechanics more prominent"):**
+  - a: the mechanics on real numbers. A strand-swap base-tile diagram shows that (G,T) at (+2,+3) is (A,C) on the other strand. Next to it, the measured SBS17b T>G (+2,+3) 4×4 interaction (PCAWG DEV) = RC-even table + RC-odd table, with the strand-partner cells outlined: equal in the even part (−0.16/−0.16), opposite in the odd part (−0.29/+0.29). V4 is re-implemented in the script and asserted against `theta_odd_marg` for all 31 arms (< 1e-4); the decomposition is asserted exact. Below it, the nested model ladder M0 ⊂ M1 ⊂ M2 ⊂ M3 ⊃ mixG.
   - b: retention R against the 32-draw mixture band.
-  - c: held-out ΔLL ledger grouped H1a/H1c/H4, with the +5-nat line drawn only for H4 (its actual threshold). SBS40 is flagged as the honest miss.
-  - d: H2 AUC versus the RC-odd-zeroed control.
+  - c: H2 AUC versus the RC-odd-zeroed control.
+  - d: the 31-arm exploratory DEV atlas: RC-odd share of the 9-number interaction against the 1/3 no-preference line. Filled = cluster-robust p < 0.05; bold = arms carried into the confirmatory test.
+  - e: held-out ΔLL ledger grouped H1a/H1c/H4. The +5-nat line is drawn only for H4 (its actual threshold), and SBS40 is flagged as the honest miss.
   - The withdrawn H3 is a legend line only.
-- **Inputs:** `polbar/results/vault_final_audit3_results.json`, `polbar/results/val_dev_audit2_results.json`.
+- **Inputs:** `polbar/results/vault_final_audit3_results.json`, `polbar/results/val_dev_audit2_results.json`, `polbar/results/v01_polbar_gate_steps1to3.json` (`pcawg_dev_atlas`; exploratory DEV).
+- **Size note:** with the baked-in legend the canvas is 180 × 258 mm, above a Nature full page (about 247 mm, from memory: inference). The panels alone are 184 mm tall, so the figure fits once the legend moves into the caption at typesetting.
 
 ### Figure 3 — `figures/fig3_germline.{png,pdf}` · `scripts/plot_fig3_germline.py`
 - **Design rationale:**
@@ -165,6 +168,8 @@
 12. **Fig 1b honesty note:** clock-like SBS1 (G² 98) and SBS5 (G² 53) also carry a confirmed (+2,+3) pair, and SBS40 does too (G² 280). The APOBEC-specific claim must therefore rest on the SBS2-vs-SBS13 divergence and the hairpin stem, not on (+2,+3) existing. The legend says so; the M3 text should match.
 13. **Fig 4a tile sign:** the 4×4 θ comes from the v01 exploratory DEV run (raw-MAF pipeline; its γ differs slightly from the v03 confirmatory values in 4c). The legend does not claim which colour favours which outcome, because the sign convention is not recorded in the JSON.
 14. **Reference figures:** apart from the attached Nature figure and the WEFT draft, external Nature composite examples could not be fetched (paywall/captcha). Design followed the Nature figure guide from memory (inference).
+15. **Fig 2d atlas vs confirmatory arm choice:** in the PCAWG DEV atlas, two arms carried into H1a (SBS40 C>A and SBS1 C>T) have an RC-odd share *below* 1/3. Arm selection therefore did not simply follow RC-odd dominance. The figure shows this as-is (bold blue dots). The M3 text should not imply that the tested arms were picked for a high odd share. The atlas is exploratory DEV data and is labelled as such.
+16. **Fig 2a example source:** the SBS17b 4×4 tables are PCAWG DEV (exploratory) θ, used only to illustrate the decomposition. The confirmatory VAULT_FINAL JSON stores no per-cell 4×4 tables.
 
 ### Verbatim baked-in legends
 
@@ -180,11 +185,12 @@
 
 #### scripts/plot_fig2_polbar.py
 > **Fig. 2 | The RC-odd flank interaction generalises across mutational processes and is not explained by signature mixing.**
-> WEFT-PolBar asks whether one specific kind of neighbour-pair effect, the 'RC-odd' part of the (+2,+3) or (−3,−2) interaction, is a general feature of many mutational processes or just an artefact of mixing signatures. All data: nonPCAWG tumours and 1000 Genomes chr20, analysed once after the analysis plan was frozen (VAULT_FINAL).
-> **a,** The 16 possible base pairs at two flank positions are first stripped of single-position effects, leaving 9 numbers. A fixed reverse-complement symmetry splits these 9 into 6 'RC-even' and 3 'RC-odd' directions with no fitted weights. Models are nested: each adds one ingredient to the last.
+> WEFT-PolBar asks whether one specific kind of neighbour-pair effect, the 'RC-odd' part of the (+2,+3) or (−3,−2) interaction, is a general feature of many mutational processes or just an artefact of mixing signatures. Confirmatory data (b, c, e): nonPCAWG tumours and 1000 Genomes chr20, analysed once after the analysis plan was frozen (VAULT_FINAL).
+> **a,** How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at (+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing single-position effects; PCAWG DEV) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined pair: −0.16 and −0.16); in the RC-odd part they always carry opposite values (−0.29 and +0.29). The split uses no fitted weights. Bottom: the nested models; each adds one ingredient to the last.
 > **b,** Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above every simulated mixture except for SBS2, whose CI lower end (0.834) dips just below the highest draw (0.843). SBS2 donors are a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG VAL_DEV split.
-> **c,** Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); H1a/H1c arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; H4 germline cells pass above +5 nats (dashed line). SBS40 C>A is the one honest miss (3/5 folds, n = 45,222 mutations in 203 samples).
-> **d,** Can a frozen RC-odd template tell which process made a new sample's mutations? AUC 0.83–0.96 (bars = 95% CI) versus 0.49–0.53 for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss).
+> **c,** Can a frozen RC-odd template tell which process made a new sample's mutations? AUC 0.83–0.96 (orange, bars = 95% CI) versus 0.49–0.53 for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss).
+> **d,** Exploratory atlas of 31 signature × mutation-class arms (PCAWG DEV, used to choose the arms later tested). x: share of each arm's 9-number interaction carried by the 3 RC-odd directions; with no preference it would be about 1/3 (dashed). Filled = RC-odd term significant with donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = arms carried into the confirmatory test (e).
+> **e,** Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); H1a/H1c arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; H4 germline cells pass above +5 nats (dashed line). SBS40 C>A is the one honest miss (3/5 folds, n = 45,222 mutations in 203 samples).
 > **Withdrawn.** A cross-signature correlation (H3) seen in the discovery split (ρ = 0.62) shrank to 0.33 in VAL_DEV (one-sided permutation p = 0.11) and was withdrawn before the final test, so it is not claimed.
 
 #### scripts/plot_fig3_germline.py
