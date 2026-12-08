@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -129,20 +130,28 @@ def main() -> int:
             blob = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{commit}:{spath}"])
             chk(f"{label} git:{commit} script_sha256", sha256_bytes(blob) == exp_sha)
 
-    # 3. Verify locked_input_sha256 files on disk (where scratch files exist locally)
+    # 3. Verify locked_input_sha256 files on disk (reporting hashed vs skipped counts; A4-S11)
     fmap: dict[str, Path] = {}
     for base in (RES, ROOT / "scratch"):
         if base.exists():
             for fp in base.rglob("*"):
                 if fp.is_file():
                     fmap[fp.name] = fp
+    n_hashed = 0
+    n_skipped = 0
+    unique_hashed: set[str] = set()
     for jpath, jobj in loaded_json.items():
         if jpath.endswith("p3b_pog570_somatic_confirmatory.json"):
             continue
         for fname, exp in jobj.get("locked_input_sha256", {}).items():
             fp = fmap.get(fname)
             if fp is not None:
+                n_hashed += 1
+                unique_hashed.add(fname)
                 chk(f"Input SHA256 {Path(jpath).name}:{fname}", sha256_file(fp) == exp)
+            else:
+                n_skipped += 1
+    print(f"[INPUT HASHES] {n_hashed} per-track entries verified ({len(unique_hashed)} unique files; {n_skipped} skipped; reference FASTAs hg19/hg38 not hash-locked)")
 
     # 4. Independent Holm-Bonferroni & decision parity across all 11 families (43 primary tests -> 27 PASS)
     total_pass = 0
@@ -309,13 +318,53 @@ def main() -> int:
 
     chk("Total Phase 3 tests == 43 and PASS == 27", total_tests == 43 and total_pass == 27, f"got {total_pass}/{total_tests}")
 
-    # 5. Document token & forensic-label parity across STATUS.md, LAB_NOTEBOOK.md, HANDOFF_03_WEFT_REPAIR_AUDIT_4_PHASE3.md
+    # 5. Validate post-hoc AUDIT 4 reproduction artifact (strict finite-only JSON; A4-S2, A4-S3)
+    repro_path = RES / "p3_posthoc_audit4_repro.json"
+    chk("p3_posthoc_audit4_repro.json exists", repro_path.exists())
+    if repro_path.exists():
+        def _reject_nonfinite(tok: str) -> None:
+            raise ValueError(f"Non-finite JSON constant: {tok}")
+
+        repro = json.loads(repro_path.read_text(), parse_constant=_reject_nonfinite)
+        expected_sections = (
+            "p3c_donor_concentration",
+            "p3c_true_ytca_vs_rtca",
+            "p3e_machado_checks",
+            "p3e_puzon_checks",
+            "primary_cr1_min_h_audit",
+            "p3c_nanoseq_cross_chrom_donor_cr1",
+        )
+        for sec_k in expected_sections:
+            chk(f"posthoc section {sec_k}", sec_k in repro)
+
+        def _all_finite(obj: object) -> bool:
+            if isinstance(obj, float):
+                return math.isfinite(obj)
+            if isinstance(obj, dict):
+                return all(_all_finite(v) for v in obj.values())
+            if isinstance(obj, list):
+                return all(_all_finite(v) for v in obj)
+            return True
+
+        chk("posthoc JSON strictly finite", _all_finite(repro))
+
+    # 6. Document token, steer-closure, & banned-phrase parity across STATUS.md, LAB_NOTEBOOK.md, HANDOFF_03_WEFT_REPAIR_AUDIT_4_PHASE3.md
     shared_tokens = [
         "34.64", "43.30", "27.07", "59.34",
         "0.6529", "1.793e-21", "815.86", "1211.12", "1.952",
         "0.4152", "0.5334", "33.23",
         "0.2452", "0.8099", "0.1577",
         "YTCN", "YTCW", "marginal",
+        "89.5%", "2.77", "not evaluable", "inconclusive at this", "26/43", "p3_posthoc_audit4_repro",
+    ]
+    banned_phrases = [
+        "sharp specificity boundary",
+        "sharp deaminase/pathway specificity boundary",
+        "genuine biological boundaries",
+        "do not share the `b_23` switch",
+        "null despite built-in positive controls",
+        "proving `(+2,+3)` acts downstream",
+        "20f12dae",
     ]
     docs_to_check = [
         ROOT / "STATUS.md",
@@ -324,9 +373,12 @@ def main() -> int:
     ]
     for dp in docs_to_check:
         txt = dp.read_text()
+        txt_lower = txt.lower()
         for tok in shared_tokens:
             chk(f"{dp.name} contains {tok}", tok in txt)
         chk(f"{dp.name} has p_2s=0.134", ("p_2s=0.134" in txt) or ("p_2s = 0.134" in txt))
+        for bp in banned_phrases:
+            chk(f"{dp.name} excludes '{bp}'", bp.lower() not in txt_lower)
 
     print(f"[PHASE 3 PARITY VERIFIER] {n_pass}/{n_pass + n_fail} checks PASSED.")
     return 0 if n_fail == 0 else 1

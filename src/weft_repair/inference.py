@@ -36,10 +36,14 @@ def cr1_cluster_1df(
     exact_signflip_max_k: int = 20,
     n_mc: int = 2000,
     seed: int = 20261204,
+    rel_h_floor: float = 1e-12,
+    abs_h_floor: float = 1e-14,
 ) -> Dict[str, object]:
     """Few-cluster-valid 1-df inference from per-cluster scores u_k and Fisher info h_k.
 
-    Filters to informative clusters (h_k > 0) and computes:
+    Filters to informative clusters passing both a relative floor
+    (``h_k > rel_h_floor * max(h_k)``) and an IEEE-754 numerical-dust floor
+    (``h_k > abs_h_floor``) and computes:
       - gamma_hat = sum(u_k) / sum(h_k)
       - K_eff = (sum h_k)^2 / sum(h_k^2)
       - Analytic CR1 cluster SE with small-K correction K / (K - 1)
@@ -52,7 +56,9 @@ def cr1_cluster_1df(
     if u_arr.shape != h_arr.shape:
         raise ValueError(f"u_k and h_k must have identical shape; got {u_arr.shape} vs {h_arr.shape}")
 
-    mask = h_arr > 0.0
+    finite_pos = np.isfinite(h_arr) & (h_arr > 0.0)
+    max_h = float(np.max(h_arr[finite_pos])) if np.any(finite_pos) else 0.0
+    mask = finite_pos & (h_arr > rel_h_floor * max_h) & (h_arr > abs_h_floor)
     u_inf = u_arr[mask]
     h_inf = h_arr[mask]
     k_inf = int(u_inf.size)

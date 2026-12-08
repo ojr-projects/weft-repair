@@ -49,6 +49,37 @@ class TestInference(unittest.TestCase):
         self.assertEqual(res25["signflip_mode"], "mc_B500")
         self.assertAlmostEqual(res25["p_signflip_1s_pos"], 1.0 / 501.0, places=12)
 
+    def test_cr1_cluster_1df_relative_dust_floor(self) -> None:
+        # 1 real cluster + 14 floating-point dust clusters -> too_few_clusters=True, K_inf=1
+        u_one = np.concatenate([[2.0], np.full(14, 1e-16)])
+        h_one = np.concatenate([[1.0], np.full(14, 1e-16)])
+        r_one = inf.cr1_cluster_1df(u_one, h_one)
+        self.assertTrue(r_one["too_few_clusters"])
+        self.assertEqual(r_one["K_inf"], 1)
+
+        # 6 real clusters + 10 relative-dust clusters (1e-15 * max_h) -> K_inf=6, identical gamma_hat
+        u_real = np.array([1.2, 1.5, 0.9, 1.8, 1.1, 1.4])
+        h_real = np.array([2.0, 2.5, 1.5, 3.0, 2.0, 2.5])
+        r_clean = inf.cr1_cluster_1df(u_real, h_real)
+        u_mix = np.concatenate([u_real, np.full(10, 1e-14)])
+        h_mix = np.concatenate([h_real, np.full(10, 3.0 * 1e-15)])
+        r_mix = inf.cr1_cluster_1df(u_mix, h_mix)
+        self.assertFalse(r_mix["too_few_clusters"])
+        self.assertEqual(r_mix["K_inf"], 6)
+        self.assertAlmostEqual(r_mix["gamma_hat"], r_clean["gamma_hat"], places=12)
+        self.assertAlmostEqual(r_mix["se_conservative"], r_clean["se_conservative"], places=12)
+
+        # All-dust array -> too_few_clusters=True, K_inf=0
+        r_dust = inf.cr1_cluster_1df(np.full(10, 1e-16), np.full(10, 1e-16))
+        self.assertTrue(r_dust["too_few_clusters"])
+        self.assertEqual(r_dust["K_inf"], 0)
+
+        # Legitimate small-scale cohort (h_k ~ 1e-8 > abs_h_floor=1e-14) -> all 6 retained
+        r_small_scale = inf.cr1_cluster_1df(u_real * 1e-8, h_real * 1e-8)
+        self.assertFalse(r_small_scale["too_few_clusters"])
+        self.assertEqual(r_small_scale["K_inf"], 6)
+        self.assertAlmostEqual(r_small_scale["gamma_hat"], r_clean["gamma_hat"], places=12)
+
     def test_tost_equivalence(self) -> None:
         # Centered inside margin -> passes
         r_pass = inf.tost_equivalence(0.01, 0.05, margin=0.30)
