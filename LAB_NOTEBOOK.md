@@ -414,3 +414,23 @@
   4. **`A4-S4`–`A4-S11` (Wording & Provenance):** Labelled `P3-B v2` as a post-unblinding corrected rerun (`26/43` as first executed vs `27/43`), documented `P3C-1A` `1.3:1` `C>G:C>A` (`SBS18`), always cite `P3C-1B` sign-flip `p = 0.06445`, labelled `H2a`/`H2b`/`E1c`/`E1d` unclustered model $\chi^2$, marked `proband_cluster_cr1` & `donor_cluster_cr1` as `"not evaluable"` (and enumerated all dust-affected secondaries), led `NanoSeq` with `0/4` & `T_3` (`p = 0.03259, Holm = 0.1304`), framed `P3E-1` as directional transfer at reduced magnitude, clarified `24` unique locked files (`32` entries; FASTAs not hash-locked; `HGDP REF->ALT` unpolarised), and updated `verify_phase3_parity.py`.
 - **Conditionally Approved Dust-Floor Patch (`src/weft_repair/inference.py`):** Hardened `cr1_cluster_1df` with relative + IEEE-754 floors (`h_k > 1e-12 * max(h_k)` and `h_k > 1e-14`) plus unit test `test_cr1_cluster_1df_relative_dust_floor` (`tests/test_inference.py`), without altering any committed `results/p3*.json`; post-hoc cross-autosome `NanoSeq` `donor_cr1` (`h5a +1.0138, p_2s = 0.0627`; `h5b +0.3995, p_2s = 0.3556`; `tv_vs_ct +0.6431, p_2s = 0.1079`) recorded in `p3_posthoc_audit4_repro.json`.
 - **Gate Status:** Ready to advance to **Phase 2 / Mode C (`M1`–`M7`)**.
+
+
+---
+
+## Entry 014 — Unified Flagship Merge: `WEFT v1` Engine/Prologue + `11_weft_polbar` + `WEFT-Repair` — 2026-12-08
+
+- **Objective:** Consolidate three compatible lineages into `weft-repair` as the single self-contained flagship paper & software repository prior to Mode C (`M1`–`M7`), without altering any existing frozen confirmatory script, result, split, or audit file, and without mutating `/home/oliver/code/WEFT` or `/home/oliver/code/weft-hillclimb`.
+- **Absorbed from `11_weft_polbar` (`weft-hillclimb` handoff `PRE_MERGE_DETAILS.md`, commit `a940fe7`):**
+  1. Copied byte-identical `scripts/` (`13` files, preserving `weft_phys_ref.py` `1fa3e4d3...` intentionally distinct from `scripts/weft_phys.py` `d061fdb4...`), `results/` (`16` files including `vault_final_audit3_prerun_digests.txt` `c3e5dfbf...`), `splits/` (`3` files), `PRE_MERGE_DETAILS.md`, and `hg19_bilateral_opp_cache.npz` (`ee39a6b0...`) -> [`polbar/`](polbar/).
+  2. Copied all 6 Track 11 handoffs (`HANDOFF_11_WEFT_POLBAR_*.md`) and verbatim `AUDIT_LOG.md` entries (`L2187–2329`, `L2496–2644`, `L2645–2742`, `L2893–3003`, `L3431–3568`, `L3920–4013` -> [`docs/audit/AUDIT_LOG_TRACK11_ARCHIVE.md`](docs/audit/AUDIT_LOG_TRACK11_ARCHIVE.md)) plus verbatim `LAB_NOTEBOOK.md` Entries 007–011 & 013–015 -> [`polbar/LAB_NOTEBOOK_TRACK11_ARCHIVE.md`](polbar/LAB_NOTEBOOK_TRACK11_ARCHIVE.md).
+  3. Added standalone SHA256, JSON-finite, and decision verifier [`scripts/verify_polbar_archive_parity.py`](scripts/verify_polbar_archive_parity.py) + `test_verify_polbar_archive_parity` in [`tests/test_provenance_and_parity.py`](tests/test_provenance_and_parity.py) (**85/85 checks PASS**).
+- **Absorbed Surgically from `WEFT v1.0.0` (`/home/oliver/code/WEFT`):**
+  1. Standalone Rust `weft` CLI crate ([`rust/`](rust/), excluding `rust/target/`), [`python/weft_cli.py`](python/weft_cli.py), and [`examples/run_demo.py`](examples/run_demo.py).
+  2. `PCAWG` 50/50 split provenance (`pcawg_donor_split_v1.tsv` `SHA256: 854ecdf2...`, `pcawg_split_v1_summary.json`, `P5_PROTOCOL.md`, `SHA256SUMS` -> [`splits/pcawg_v1/`](splits/pcawg_v1/)).
+  3. Stage-0 exploratory somatic discovery prologue ([`weft_v1_discovery/`](weft_v1_discovery/), `500.7 KB` total — zero `.tsv.gz` `dd_inputs`): `e6_null_screen_audit.py` + `e6_100null_audit.json`, `bench_rust_core.py` + `rust_cli_benchmarks.json`, `p5_pcawg_*`, `a1_nonpcawg_*`, and `a2_mechanistic_doseresponse.py` / `a2_summary.json` / `A2_MECHANISTIC_RESULTS.md` with `Test 3` (`10.3-bp` nucleosome rotational phasing) excised on import. Verified zero splicing (`b1_`/`b2_`/`p7_`/`MaxEntScan`/`SpliceAI`), zero ML-auditing (`a3_`/`p6_`/`Roulette`), zero nucleosome scripts (`rotational_nucleosome_screen.py`), and zero `adventures/`/`explainer/`/`pilot/`/`paper/` files present.
+- **Verification Gate (All Passing After Unified Merge):**
+  - `cargo test --release`: `10` unit tests + `3` CLI integration tests PASS (`0.01s` each); `cargo build --release` OK.
+  - `python examples/run_demo.py`: all 3 demo modes PASS in `0.20s`.
+  - `scripts/verify_vault_final_parity.py`: **57/57** PASS; `scripts/verify_audit1_pass2_parity.py`: **105/105** PASS; `scripts/verify_phase3_parity.py`: **179/179** PASS; `scripts/verify_polbar_archive_parity.py`: **85/85** PASS.
+  - `python -m unittest discover -s tests -v`: **19/19** OK.

@@ -61,6 +61,17 @@ class TestProvenanceAndParity(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, msg=proc.stdout + "\n" + proc.stderr)
         self.assertIn("checks PASSED", proc.stdout)
 
+    def test_verify_polbar_archive_parity(self) -> None:
+        root = get_repo_root()
+        proc = subprocess.run(
+            [sys.executable, str(root / "scripts" / "verify_polbar_archive_parity.py")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stdout + "\n" + proc.stderr)
+        self.assertIn("checks PASSED", proc.stdout)
+
     def test_local_scratch_sha256_locks(self) -> None:
         scratch = get_scratch_dir()
         for rel_path, expected_sha in SCRATCH_EXPECTED_SHA.items():

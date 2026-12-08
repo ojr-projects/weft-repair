@@ -1,26 +1,41 @@
-# `WEFT-Repair`
+# `WEFT` / `WEFT-Repair`
 
-**Symmetry-decomposed higher-order sequence epistasis separates DNA lesion mechanics from post-lesion repair in somatic cancer and germline genomes.**
+**Fast anchored $4^k$ interaction scanning and symmetry-decomposed higher-order sequence epistasis across somatic cancer, normal tissue, yeast, and germline genomes.**
 
-> **Promoted from `weft-hillclimb` Track `03_weft_repair`** after clearing external statistical audits `AUDIT 1`, `AUDIT 2`, `VAULT_FINAL` Pre-Unseal Check, and **`AUDIT 3: GO for promotion`** ([`docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md`](docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md)).
-> **27 / 27** pre-registered confirmatory decisions passed across three disjoint splits (`DEV` 9/9 → `VAL_DEV` 9/9 → `VAULT_FINAL` 9/9), with byte-exact independent auditor reproduction of `VAL_DEV` and `VAULT_FINAL`.
-
----
-
-## 1. Core Methodological Primitive (`scripts/weft_phys.py`)
-
-`WEFT-Repair` decomposes the 9-df 2-body nucleotide interaction space ($V_4 = \mathbb{R}^3 \otimes \mathbb{R}^3$) into **exact orthogonal symmetry subspaces** under reverse-complement (`RC`) and diagonal/off-diagonal exchange, without deep-learning training:
-
-- **`RC-even` (6 df) & 3-df B-DNA Mechanics (`ΔG`, `Roll`, `Twist`):** Duplex-symmetric base-step energetics and helical geometry (algebraically orthogonal to `RC-odd` to `< 6.9e-16`). Captures lesion/duplex-mechanics signals (e.g., germline `(-5,-4)` and `(-5,-3)` flanks).
-- **`RC-odd` (3 df) & `off` (6 df):** 3′-directional, strand-asymmetric epistatic coupling orthogonal to symmetric duplex energetics. Captures post-lesion synthesis / repair asymmetries (e.g., APOBEC `SBS13 C>G` vs `SBS13 C>A` / `SBS2 C>T` at `(+2,+3)`, and germline `VCN` transversions vs transitions).
+This unified flagship repository integrates the fast Rust **`weft`** interaction scanner with the pre-registered **`WEFT-Repair`** (`AUDIT 1–4`) and **`WEFT-PolBar`** (`AUDIT 1–3`) software and confirmatory archives as one self-contained release.
 
 ---
 
-## 2. Confirmed Three-Split Results (**27 / 27 PASS**, Scoped Under `T03-S32`)
+## 1. Evidence-Tier Architecture & Cohort Provenance
+
+To preserve strict statistical transparency, results across this repository are partitioned into **three demarcated evidence tiers**:
+
+1. **Stage 0 — Exploratory & External-Replication Somatic Prologue (`weft_v1_discovery/`, `rust/`, `splits/pcawg_v1/`):**  
+   Surgical import of `WEFT v1.0.0` Track 1 somatic discovery scans (exploratory + held-out external WGS replication; *not* frozen under `AUDIT 1–4` pre-registration). Establishes empirical FWER null calibration, `PCAWG` (`244/275` order-2, `12/12` order-3) and zero-overlap `nonPCAWG` WGS replication (`252/275` = `91.6%`, median 16-cell `LOR` correlation `r = 0.9201`), the zero-hit `SBS1 vs SBS5_C` WGS negative-control floor, APOBEC3A `(-4,+2)` hairpin stem-length titration (`1.00× → 3.80×/3.96×`), `(-4,-3,+2)` 3-way loop-closure gating, hairpin-independent `SBS2 vs SBS13` `(+2,+3)` discovery, and the `POLE` (`SBS10a`) `+2..+6` 3'-downstream epistasis asymmetry motivating `polbar/`.
+2. **Stage 1 & Phase 3 — Pre-Registered `WEFT-Repair` (`src/weft_repair/`, `scripts/`, `results/`, `AUDIT 1–4`):**  
+   Symmetry-decomposed 9-df 2-body epistasis ($V_4 = \mathbb{R}^3 \otimes \mathbb{R}^3$) separating duplex-symmetric **`RC-even`** (6 df, incl. 3-df B-DNA `ΔG`/`Roll`/`Twist`) from strand-asymmetric **`RC-odd`** (3 df) and **`off`** (6 df): **`27 / 27`** pre-registered confirmatory decisions across `DEV → VAL_DEV → VAULT_FINAL` ([`docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md`](docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md)) plus **Phase 3 (`P3A`–`P3E`)** spanning trio DNMs, normal epithelium, and causal yeast genetics ([`docs/audit/AUDIT_LOG_AUDIT_4_PHASE3.md`](docs/audit/AUDIT_LOG_AUDIT_4_PHASE3.md)).
+3. **Stage 2 — Pre-Registered `WEFT-PolBar` (`polbar/`, `AUDIT 1–3` VERIFIED):**  
+   Bilateral polarity & anti-mixture confirmatory decomposition (`H1a 6/7`, `H1b 3/3` runtime-calibrated mixture-oracle rejection, `H1c 5/5`, `H2 4/4`, `H4 5/5` on `VAULT_FINAL`) imported verbatim from `11_weft_polbar` ([`polbar/PRE_MERGE_DETAILS.md`](polbar/PRE_MERGE_DETAILS.md), [`docs/audit/AUDIT_LOG_TRACK11_ARCHIVE.md`](docs/audit/AUDIT_LOG_TRACK11_ARCHIVE.md)).  
+   *Shared-Cohort Non-Independence Disclosure (`PRE_MERGE_DETAILS.md`):* `WEFT-Repair` and `WEFT-PolBar` both evaluate `PCAWG` (`VAL_DEV`), `nonPCAWG` WGS (`VAULT_FINAL`), and `1000G chr18/chr20` cohorts and must not be double-counted as independent cohort sets when citing both confirmatory arms.
+
+---
+
+## 2. Core Methodological Primitive (`scripts/weft_phys.py` & `rust/`)
+
+- **Fast Anchored $4^k$ IPF Scanner (`rust/` + `python/weft_cli.py`):** Exact iterative proportional fitting (Amari $G^2$), stratified $S \times 2 \times 2 \times 4^k$ `dd` contrast engine (eliminating Simpson pooling bias), continuous Fisher-score auditing, and Westfall–Young permutation + GPD tail FWER estimation in Rust (`< 0.5 s` typical scan).
+- **Exact Orthogonal Symmetry Subspaces (`scripts/weft_phys.py` / `src/weft_repair/phys.py`):**
+  - **`RC-even` (6 df) & 3-df B-DNA Mechanics (`ΔG`, `Roll`, `Twist`):** Duplex-symmetric base-step energetics and helical geometry (algebraically orthogonal to `RC-odd` to `< 6.9e-16`), capturing germline `(-5,-4)` and `(-5,-3)` flanks.
+  - **`RC-odd` (3 df) & `off` (6 df):** 3′-directional strand-asymmetric epistatic coupling orthogonal to symmetric duplex energetics, capturing post-lesion synthesis/repair asymmetries (`SBS13 C>G` vs `SBS13 C>A` / `SBS2 C>T` at `(+2,+3)` and germline `VCN` transversions vs transitions).
+
+---
+
+## 3. Confirmed Results Summary
+
+### `WEFT-Repair` Three-Split Core (**27 / 27 PASS**, Scoped Under `T03-S32`)
 
 All 9 primary hypotheses were pre-registered before unsealing `VAL_DEV` and `VAULT_FINAL`, using Holm-Bonferroni family-wise $\alpha = 0.05$ within each family (Family 1: 5 somatic tests; Family 2: 4 germline tests). `VAULT_FINAL` is **burned** after its single one-shot execution.
 
-### Family 1 — Somatic APOBEC (`PCAWG discovery` → `PCAWG validation` → independent `nonPCAWG` WGS `hg19`)
+#### Family 1 — Somatic APOBEC (`PCAWG disc` → `PCAWG val` → `nonPCAWG` WGS `hg19`)
 
 | Test | Contrast & Inference | `DEV` (`PCAWG disc`, 91 donors) | `VAL_DEV` (`PCAWG val`, 81 donors) | **`VAULT_FINAL` (`nonPCAWG` WGS, 307 samples)** | `VAULT_FINAL` Holm `p` |
 |---|---|---|---|---|---|
@@ -30,12 +45,10 @@ All 9 primary hypotheses were pre-registered before unsealing `VAL_DEV` and `VAU
 | **H2b** | `SBS13 vs SBS2` `(+2,+3)` `T_cond(off_6df \| diag_3df)`, **unclustered model $\chi^2_6$** | `T = 414.44` | `T = 408.20` | **`T = 1399.65`** | **`1.439e-298`** |
 | **H3** | OK-Seq HeLa RFD (fixed `lag_sign = +1`), donor/sample jackknife CR1, TOST $\|\Delta\gamma\| < 0.30$ | $\Delta\gamma=+0.1006\pm0.0921$ | $\Delta\gamma=-0.1407\pm0.0715$ | **`307` samples (`1.54×` lag), $\Delta\gamma=-0.0356\pm0.0366$ (`CI [-0.1074, +0.0361]`, `secondary_2s_p_zero = 0.3301`)** — strictly $\|\Delta\gamma\| < 0.30$ bounded | **`5.046e-13`** |
 
-> **Scope & Magnitude Disclosures (`T03-S32`):**
-> - `H1a` direction replicates decisively across all three splits, while magnitude is split-dependent (`0.93 → 0.82 → 0.64`; `VAULT_FINAL` CI excludes `DEV`); lead with `VAULT_FINAL` (`+0.64`) for effect size.
-> - `H1b` establishes strictly $\gamma(\text{C>A vs C>T}) < +0.25$, with a small detectably positive component on `nonPCAWG` (`+0.105`, CI `[+0.054, +0.157]`).
-> - In `nonPCAWG`, the cluster unit is the **sample** (`307` retained samples; `149` PCAWG overlaps, `13` low-accuracy `< 0.70`, and `114` `SBS43..60 > 5%` [conservatively including MMR `SBS44`] excluded; `1,198,399` hg19 ref matches vs `46` mismatches).
+> **Scope & Magnitude Disclosures (`T03-S32`):**  
+> `H1a` direction replicates across all splits while magnitude is split-dependent (`0.93 → 0.82 → 0.64`; lead with `VAULT_FINAL` `+0.64`); `H1b` establishes strictly $\gamma < +0.25$ with a modest positive `nonPCAWG` component (`+0.105`); `nonPCAWG` clusters by **sample** (`307` retained after `149` PCAWG overlaps, `13` `<0.70`, and `114` `SBS43..60 > 5%` exclusions).
 
-### Family 2 — 1000G 30x Germline (**Same Individuals, Three Independent Chromosomes**: `chr22` → `chr18` → `chr20`)
+#### Family 2 — 1000G 30x Germline (**Same Individuals, Three Independent Chromosomes**: `chr22` → `chr18` → `chr20`)
 
 | Test | Contrast & 50-kb Block Sandwich Statistic | `DEV` (`chr22`) | `VAL_DEV` (`chr18`) | **`VAULT_FINAL` (`chr20`, 785,829 SNVs, 1,225 blocks)** | `VAULT_FINAL` Holm `p` |
 |---|---|---|---|---|---|
@@ -45,50 +58,59 @@ All 9 primary hypotheses were pre-registered before unsealing `VAL_DEV` and `VAU
 | **H5b** | `VCN C>A vs C>T` `(+2,+3)`, conditional `Z_odd \| RC_even6` | `Z = +4.87` | `Z = +8.84` | **`Z = +6.95`** | **`7.488e-12`** |
 | *(Sec.)* | `VCN C>G vs C>A` `(+2,+3)` (non-confirmatory) | `+0.67` | `-1.47` (`p=0.1415`) | **`+0.27` (`p = 0.7886`)** — *not significant (no equivalence margin)* | — |
 
-*(Exploratory `DEV`-only analyses included in `scripts/` — `Petljak 2022` & `Zou 2021` KO clone transfers, somatic `v02b`, and `07_weft_radon` LOO-Radon hairpins — are archived for transparency and are explicitly fenced outside the 9 promoted confirmatory claims.)*
+### `WEFT-Repair` Phase 3 (`P3A`–`P3E`, `AUDIT 4` Closed; `27 / 43` Holm-Controlled across 11 Families)
+- **`P3-A` (Selection-Free DNMs & HGDP `chr21`, 8/12 PASS):** `deCODE 2025` DNMs (`4/4` PASS: `H4a 34.64`, `H4b 43.30`, `H5a +2.73`, `H5b +4.50`), `HGDP 929 chr21` (`4/4` PASS: `H4a 27.07`, `H4b 59.34`, `H5a +4.34`, `H5b +4.75`), `CEPH 2019` (`0/4` at `N=9,372`, pooled transversions `Z=+2.88`).
+- **`P3-B` (`POG570` Metastatic WGS + Multi-Lineage OK-Seq + RNA-seq, 5/5 PASS post-`v2_strandfix`, vs 4/5 initial `v1`):** `199` retained donors (`H1a +0.6529 ± 0.0385`, `p_holm = 1.793e-21`, `H2a 815.86`, `H2b 1211.12`, `H3_constitutive` `1.952×` lag/lead, `Δγ = -0.0496 ± 0.0567`).
+- **`P3-C` (Normal Epithelium & Duplex NanoSeq, 9/16 PASS):** `Wang 2023` normal crypts (`3/4`, `H1a +0.4152`), `Lawson 2020` normal urothelium (`3/4`, `H1a +0.5334`, exact sign-flip `p=0.06445`), `Abascal 2021` NanoSeq (`0/4`), `Moore 2021` LCM-WGS (`3/4`, `H4b 33.23`, `H5a +3.10`, `H5b +3.02`, subject to `89.5%` 3-donor concentration `K_eff=2.77` shared with `Wang 2023`).
+- **`P3-E` (Causal Yeast Genetics & Human B-Cell AID, 5/10 PASS):** `Puzon 2026` yeast APOBEC (`5/5` PASS: `E1a +0.2452`, `E1b +0.8099`, `E1e +0.1577`, consistent with post-`Ung1` action), while `Taylor 2013` AID (`0/2`) and `Machado 2022` B-cell AID (`0/3`) are inconclusive at their sample sizes. See [`LAB_NOTEBOOK.md`](LAB_NOTEBOOK.md) & [`STATUS.md`](STATUS.md).
+
+### `WEFT-PolBar` Pan-Signature Polarity & Anti-Mixture Archive (`polbar/`, `AUDIT 1–3` VERIFIED)
+- **`VAL_DEV` (`PCAWG val` + `1000G chr18`):** `H1a 7/7`, `H1b 3/4`, `H1c 5/5`, `H2 4/4`, `H4 5/5` (`H3` withdrawn post-`VAL_DEV`: `rho = 0.325`, `p_one = 0.1134`).
+- **`VAULT_FINAL` (`nonPCAWG` WGS + `1000G chr20`, strictly non-zero mixture oracle `max_expected_R_proj`):** `H1a 6/7 PASS`, **`H1b 3/3 PASS`** (`SBS17b T>G__p23` `obs_R = 1.0473 [1.0205, 1.0767]` vs `0.6825`; `SBS13 C>G__p23` `obs_R = 1.0399 [1.0084, 1.0906]` vs `0.73`; `SBS2 C>T__p23` `obs_R = 0.9577 [0.8339, 1.0454]` vs `0.6514`), `H1c 5/5 PASS`, `H2 4/4 PASS`, `H4 5/5 PASS` (`nestedness_audit` `0` failures across 90 checks).
 
 ---
 
-## 3. Frozen Artifacts & Cryptographic Provenance
+## 4. Frozen Artifacts & Cryptographic Provenance
 
-| Artifact | Locked SHA256 |
-|---|---|
-| `scripts/v03_val_dev_confirmatory.py` | `1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee` |
-| `scripts/v04_vault_final_confirmatory.py` | `dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6` |
-| `results/v01_frozen_dev_sbs2_sbs13_template.json` | `9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe` |
+| Archive Tier | Frozen File | Locked SHA256 |
+|---|---|---|
+| `WEFT-Repair` `AUDIT 2` | `scripts/v03_val_dev_confirmatory.py` | `1eec3f695b29b1b6ce0f2e4e7d866b0218afdd2da8464991593bb1ed0a59d7ee` |
+| `WEFT-Repair` `AUDIT 3` | `scripts/v04_vault_final_confirmatory.py` | `dd04cabee5ccd609eac7fc8e2d2fd4c1fa8a6ccd320a5457d10d75f4813eaff6` |
+| `WEFT-Repair` `DEV` template | `results/v01_frozen_dev_sbs2_sbs13_template.json` | `9e0430e2142707ea6eea415b6133047acf1531fe4a064fb074828a731f58befe` |
+| `WEFT-PolBar` `AUDIT 3` | `polbar/scripts/run_vault_final_audit3.py` | `ffabeea6009ccec27a41d8835a14d9795163336cd028c2a867fcc33e9428f6ce` |
+| `WEFT-PolBar` digest manifest | `polbar/results/vault_final_audit3_prerun_digests.txt` | `c3e5dfbf1a6072fbb26991aa5f010c8ed7ba4a9ac34fb4160849506863cdc04f` |
 
-Run the standalone parity & SHA verifier:
+---
+
+## 5. Repository Layout
+
+- `rust/` — Standalone Rust `weft` v1.0.0 CLI (`discrete`, `factorial`, `continuous`) + unit & integration tests (`tests/cli_integration.rs`).
+- `python/weft_cli.py` & `examples/run_demo.py` — Thin Python CLI wrapper and `< 1 s` synthetic end-to-end demo across all 3 `weft` modes.
+- `src/weft_repair/` — Installable Python symmetry/inference package (`phys.py`, `inference.py`, `paths.py`, `cli.py`).
+- `scripts/` & `results/` — `WEFT-Repair` symmetry engine, frozen `v03`/`v04` & `P3A`–`P3E` confirmatory runners/outputs, `p3_posthoc_audit4_repro.*`, and 4 standalone parity verifiers (`verify_vault_final_parity.py`, `verify_audit1_pass2_parity.py`, `verify_phase3_parity.py`, `verify_polbar_archive_parity.py`).
+- `polbar/` — Byte-identical frozen `11_weft_polbar` (`WEFT-PolBar`) confirmatory archive (`scripts/`, `results/`, `splits/`, `cache/`, `PRE_MERGE_DETAILS.md`, `LAB_NOTEBOOK_TRACK11_ARCHIVE.md`). Note `polbar/scripts/weft_phys_ref.py` is intentionally kept separate from `scripts/weft_phys.py` to preserve Track 11 SHA256 locks.
+- `weft_v1_discovery/` — Stage-0 exploratory somatic discovery & FWER calibration prologue archived from `WEFT v1.0.0` (with `10.3-bp` nucleosome phasing excised; zero splicing, zero ML residual-auditing, zero nucleosome studies).
+- `splits/` — Dated pre-registrations (`SPLIT_PROTOCOL.md`, `P3*.md`, and `splits/pcawg_v1/` locked 50/50 PCAWG donor split).
+- `docs/audit/` — Complete external audit logs and handoffs across `WEFT-Repair` (`TRACK03`, `AUDIT 4`) and `WEFT-PolBar` (`TRACK11`).
+- `tests/` — Unit, algebraic-invariant, inference, and parity test suite (`19` tests).
+
+---
+
+## 6. Quickstart: Build, Install & Verify
+
+### 1) Build & Test the Rust `weft` CLI + `< 1 s` Demo
 ```bash
-python3 scripts/verify_vault_final_parity.py
+cd rust && cargo test --release && cargo build --release && cd ..
+python examples/run_demo.py
 ```
 
----
-
-## 4. Repository Layout
-
-- `src/weft_repair/` — Installable Python package (`phys.py`, `inference.py`, `paths.py`, `cli.py`).
-- `tests/` — Unit, algebraic-invariant, inference, and parity test suite.
-- `scripts/` — Core symmetry engine (`weft_phys.py`), frozen confirmatory runners (`v03_val_dev_confirmatory.py`, `v04_vault_final_confirmatory.py`), `DEV` & exploratory KO scripts (`v01_*`, `v02_*`, `v03_exp_*`, `v04_validate_*`), and parity verifiers (`verify_vault_final_parity.py`, `verify_audit1_pass2_parity.py`).
-- `results/` — Unedited confirmatory outputs (`v03_val_dev_confirmatory.{json,log}`, `v04_vault_final_confirmatory.{json,log}`), frozen `DEV` template (`v01_frozen_dev_sbs2_sbs13_template.json`), and `DEV`/exploratory JSONs.
-- `splits/SPLIT_PROTOCOL.md` — Dated pre-registration, SHA256 locks, and vault seal provenance.
-- `docs/audit/` — Complete external audit trail (`HANDOFF_03_WEFT_REPAIR_*.md` + verbatim `AUDIT_LOG_TRACK03_ARCHIVE.md`).
-- `docs/track_brief/03_weft_repair.md` — Original track brief.
-- `STATUS.md` & `LAB_NOTEBOOK.md` — Full chronological research log (Entries 001–008).
-- `scratch/` *(gitignored)* — Local staging directory for external OK-Seq / Petljak / Zou datasets.
-
----
-
-## 5. Installation, Verification & Environment Overrides
-
-Install the package in editable mode (offline-safe, preserving all frozen confirmatory scripts):
+### 2) Install `weft-repair` (Editable, Offline-Safe) & Run All Verifiers + Unit Tests
 ```bash
 pip install --no-build-isolation --no-deps -e .
-```
-
-Run the unit & parity test suite and CLI verifier:
-```bash
 python -m unittest discover -s tests -v
 weft-repair-verify
+python scripts/verify_phase3_parity.py
+python scripts/verify_polbar_archive_parity.py
 ```
 
 Unfrozen `DEV` and exploratory scripts accept optional environment overrides when external reference cohorts live outside the default locations:

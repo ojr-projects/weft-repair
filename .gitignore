@@ -75,6 +75,10 @@ docs/_build/
 # PyBuilder
 .pybuilder/
 target/
+rust/target/
+
+# Archive stdout log required by PolBar Track 11 provenance
+!polbar/results/vault_final_audit3_stdout.log
 
 # Jupyter Notebook
 .ipynb_checkpoints
