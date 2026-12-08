@@ -107,7 +107,7 @@
   - ~~Figs 2–5: legends map the figure H-codes to the text's prefixed names.~~ Superseded in pass 6: the §2.2 Rule 4 overhaul dropped codes from the text, so the figures now use descriptive names too.
   - Fig 2: the title and opening legend no longer say the *RC-odd* interaction generalises. The ledger tests the whole 9-number interaction (M3 vs M2); only the classifier scores the RC-odd part.
 - **Design pass 6 (Neon handoff after the §§2.1–2.2 governance overhaul, 2026-12-08):**
-  - New ED Fig. 1 (Stage-0 pan-cancer atlas, panels a–c of WEFT v1 fig4; panel d / 10.3-bp wave excluded), see below. `p5_pcawg/p5_confirmed_order2.tsv` was vendored byte-identical from `../WEFT` (sha256 `652df9db…`); the brief listed it but it had not been copied.
+  - New ED Fig. 1 (Stage-0 pan-cancer atlas, panels a–c of WEFT v1 fig4; panel d / 10.3-bp wave excluded), see below. `p5_pcawg/p5_confirmed_order2.tsv` (already tracked) was checked byte-identical to `../WEFT` (sha256 `652df9db…`).
   - The governance figure was renumbered to ED Fig. 2 (`git mv` to `scripts/plot_edfig2_governance.py`; old `figures/edfig1_governance.*` removed). The script now also asserts 24 BLOCKING steers, matching §4.1 (75 directives, 24 blocking, 4 waivers, 19 untagged v1 checks). Its legend glosses DEV / VAL_DEV / VAULT_FINAL as development set / validation holdout / final test set; the repository names stay in this one figure for traceability, as §2.2 Rule 4 allows.
   - §2.2 Rule 4 scrub of display text in Figs 1–5:
     - DEV → development set; VAL_DEV → validation holdout; VAULT_FINAL → locked test set; nonPCAWG → external tumours; "Phase 3" → pre-registered extension.
