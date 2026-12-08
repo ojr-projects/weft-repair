@@ -67,7 +67,8 @@ def clipped_ci(ax, y, g, lo, hi, xl, color, marker="o", ms=3.0, mfc=None, lw=0.9
 # ------------------------------------------------------------------ legend
 LEG = [
     ("", "The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. "
-     "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically)."),
+     "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically). Codes as in the text: H1a/H1b = APOBEC-H1a/H1b, "
+     "H4/H5 = Mech-H4/VCN-H5, E1 = Yeast-E1, E2/E3 = AID-E2/E3."),
     ("a,", f"Normal tissue that carries APOBEC mutations. H1a is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
      f"the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on {law_k} donors and its exact sign-flip test gives p = {law_sf:.3f}, "
      f"so treat it as supportive, not decisive. Wang fails H1b (red ×): its C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A "

@@ -114,9 +114,10 @@ def mf(v):
 
 
 LEG = [
-    ("", "WEFT-PolBar asks whether one specific kind of neighbour-pair effect, the 'RC-odd' part of the (+2,+3) or (−3,−2) interaction, is a general "
-     "feature of many mutational processes or just an artefact of mixing signatures. Confirmatory data (b, c, e): nonPCAWG tumours and 1000 Genomes "
-     "chr20, analysed once after the analysis plan was frozen (VAULT_FINAL)."),
+    ("", "WEFT-PolBar asks whether the (+2,+3) / (−3,−2) neighbour-pair effect is a general feature of many mutational processes or just an artefact "
+     "of mixing signatures. The ledger (e) tests the whole 9-number interaction (M3 vs M2); the classifier (c) scores tumours on its strand-polar "
+     "'RC-odd' part. Confirmatory data (b, c, e): nonPCAWG tumours and 1000 Genomes chr20, analysed once after the analysis plan was frozen "
+     "(VAULT_FINAL). Hypothesis codes carry the prefix PolBar- in the text (PolBar-H1a etc.), to keep them apart from the H-codes of Figs 3–5."),
     ("a,", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
      f"(+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing "
      f"single-position effects; PCAWG DEV) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined "
@@ -140,7 +141,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=184, legend=LEG,
-               title="Fig. 2 | The RC-odd flank interaction generalises across mutational processes and is not explained by signature mixing.")
+               title="Fig. 2 | The (+2,+3) flank interaction generalises across mutational processes and is not explained by signature mixing.")
 fig = cv.fig
 
 # ================================================================ panel a — mechanics

@@ -62,7 +62,8 @@ vd = val["H3_RFD_TOST_equivalence"]
 LEG = [
     ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split. "
      "γ measures how differently two mutation types use that downstream context (0 = no difference). The nonPCAWG tumours were also "
-     "used to test PolBar (Fig. 2), so those two results are not independent of each other."),
+     "used to test PolBar (Fig. 2), so those two results are not independent of each other. In the text H1a/H1b are APOBEC-H1a/H1b and the "
+     "lagging/leading test (d) is RFD-H3; they are unrelated to the PolBar-H codes of Fig. 2."),
     ("a,", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A (H1a), whereas C>A "
      "and C>T stay close (H1b, |γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; "
      "purple and orange cells favour opposite outcomes of the pair; PCAWG DEV, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one "
@@ -124,8 +125,8 @@ for key, (cx, cy) in centres.items():
         ax_.set_yticklabels(list(fs.BASES))
         for t, bb in zip(ax_.get_yticklabels(), fs.BASES):
             t.set_color(fs.BASE[bb]); t.set_fontweight("bold")
-lab = {"CGCA": ("H1a: C>G vs C>A — strong pattern", C["rc_odd"], (39, 57.6)),
-       "CACT": ("H1b:\nC>A vs C>T\nnear-flat", C["ctrl_dark"], (72.0, 25.5)),
+lab = {"CGCA": ("APOBEC-H1a: C>G vs C>A — strong pattern", C["rc_odd"], (39, 57.6)),
+       "CACT": ("APOBEC-H1b:\nC>A vs C>T\nnear-flat", C["ctrl_dark"], (72.0, 25.5)),
        "CGCT": ("implied:\nC>G vs\nC>T", C["muted"], (6.0, 25.5))}
 for key, (t, col, (x, y)) in lab.items():
     A.text(x, y, t, ha="center", va="center", fontsize=SMALL_PT, color=col, fontweight="bold", linespacing=1.05, zorder=6)
@@ -187,7 +188,7 @@ Bf.text(fx - 1, 31.5, "fork moves", fontsize=4.6, color=C["muted"], ha="center",
 Bf.text(36, 4, "rate: lagging > leading\nquestion: does γ change?", fontsize=SMALL_PT, ha="left", va="top", color=C["ink"], linespacing=1.15)
 h = [Line2D([], [], color=C["rc_even"], lw=1.1, label="new DNA"),
      Line2D([], [], color=fs.MUT["C>T"], marker="*", ls="", ms=5, label="APOBEC hit")]
-Bf.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, -0.02), frameon=False, fontsize=SMALL_PT, handlelength=1.4,
+Bf.legend(handles=h, loc="center right", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=SMALL_PT, handlelength=1.4,
           borderaxespad=0)
 
 # ================================================================ panel c — H1a / H1b forest

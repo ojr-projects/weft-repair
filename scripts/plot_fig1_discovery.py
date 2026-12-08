@@ -8,6 +8,11 @@ Inputs
   weft_v1_discovery/results/a1_nonpcawg/a1_summary.json
   weft_v1_discovery/results/a2_mechanistic/a2_summary.json
   weft_v1_discovery/results/e6_100null_audit.json
+  weft_v1_discovery/results/second_pass_closure/second_pass_closure.json
+    (vendored byte-identical from ../WEFT/benchmarks/results/second_pass_closure/,
+     WEFT commit 43252f5, sha256 eb0b85b6...; the stem series counted from the true
+     closing pair (-3,+1) that replaced the a2 (-4,+2) series under WEFT v1 audit
+     steer 8 / seventh-pass item 1)
 """
 from __future__ import annotations
 
@@ -26,6 +31,7 @@ p5 = fs.load("weft_v1_discovery/results/p5_pcawg/p5_pcawg_summary.json")
 a1 = fs.load("weft_v1_discovery/results/a1_nonpcawg/a1_summary.json")
 a2 = fs.load("weft_v1_discovery/results/a2_mechanistic/a2_summary.json")
 e6 = fs.load("weft_v1_discovery/results/e6_100null_audit.json")
+clo = fs.load("weft_v1_discovery/results/second_pass_closure/second_pass_closure.json")
 
 o2 = p5["order2_overall"]
 N_CONF = o2["val_confirmed"]  # 244
@@ -63,7 +69,11 @@ n_beyond2 = sum(v["n"] for v in pairs.values() if v["maxabs"] > 2)
 n_beyond4 = sum(v["n"] for v in pairs.values() if v["maxabs"] > 4)
 assert n_beyond2 == o2["invisible_mutation_motif_pm2bp"] and n_beyond4 == o2["invisible_baymer_9mer_pm4bp"]
 
-st = a2["stem_titration"]
+st = clo["steer8"]["true_stem_titration"]  # stem counted from closing pair (-3,+1)
+assert st["nonPCAWG_SBS2"]["loop3_from_m3_p1"][1]["or"] == 0.987  # one closing pair alone: no effect
+p95 = clo["steer10_p95_hyper"]
+lad = [(k, p95[k]["top6"][0]) for k in ("all_p95", "linear_no_stem_p95", "tca_linear_no_stem_p95")]
+assert all(t[:2] == [2, 3] for _, t in lad)  # (+2,+3) tops every like-for-like rung
 dis = a2["sbs2_vs_sbs13_dissection"]
 lin = np.array(dis["nonPCAWG"]["linear_stem0"]["key_pairs"]["(2, 3)"]["lor_diff_16"])
 hp = np.array(dis["nonPCAWG"]["hairpin_stem2plus"]["key_pairs"]["(2, 3)"]["lor_diff_16"])
@@ -87,14 +97,18 @@ LEG = [
     ("b,", f"Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). "
      f"Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns "
      f"mark the ±2 and ±4 bp reach of existing models; {n_beyond2} of {N_CONF} interactions lie outside ±2 bp and {n_beyond4} outside ±4 bp. The tallest "
-     f"APOBEC arc is the hairpin stem (−4,+2). A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters "
+     f"APOBEC arc is the hairpin stem pair (−4,+2); the closing pair (−3,+1) touches +1, which the scan leaves out by design. A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters "
      f"but that it differs between SBS2 and SBS13 (e)."),
     ("c,", f"Top: share of the {N_CONF} confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. "
      f"The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise."),
-    ("d,", "APOBEC prefers a C sitting in the loop of a DNA hairpin. As the hairpin stem gets longer (x axis), APOBEC mutations (SBS2, SBS13) become steadily "
-     "more enriched (odds ratio vs. matched background; bars = 95% CI), in two independent cohorts. Clock-like control signatures stay flat near 1."),
-    ("e,", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green). The pattern is nearly the same on "
-     f"straight, non-hairpin DNA and on hairpins (r = {r_np:.2f} over the 16 cells in nonPCAWG; {r_pc:.2f} in PCAWG validation), so this split does not need a hairpin."),
+    ("d,", "APOBEC prefers a C sitting at the 3′ end of a 3-base hairpin loop (−2..0). Stem length (x axis) counts Watson–Crick pairs outward from the "
+     "closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched "
+     "(odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1."),
+    ("e,", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
+     f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in nonPCAWG; {r_pc:.2f} in PCAWG validation), "
+     f"so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC "
+     f"purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² {lad[0][1][2]:.0f} in all sites, {lad[1][1][2]:.0f} with every hairpin removed, and "
+     f"{lad[2][1][2]:.0f} (p = {fs.fmt_p(lad[2][1][3])}) in hairpin-free TCA only."),
     ("f,", "Summary model: hairpin recognition is shared by SBS2 and SBS13 (upstream positions), whereas which mutation results is decided later by downstream "
      "context. Mapping the outcome step onto uracil processing is the canonical model and is tested directly in Figs 4–5."),
 ]
@@ -199,7 +213,7 @@ for o in (-15, -10, -5, 5, 10, 15):
 # labels for headline arcs
 g42 = {co: g for co, p, q, g in APO if (p, q) == (-4, 2)}
 g23 = {co: g for co, p, q, g in APO if (p, q) == (2, 3)}
-B.annotate(f"(−4,+2) hairpin stem\nG² {g42['SBS2']:.0f} SBS2 · {g42['SBS13']:.0f} SBS13", xy=(-1.0, hgt(-4, 2) + 0.2), xytext=(-15.5, 13.8),
+B.annotate(f"(−4,+2) hairpin stem pair\nG² {g42['SBS2']:.0f} SBS2 · {g42['SBS13']:.0f} SBS13", xy=(-1.0, hgt(-4, 2) + 0.2), xytext=(-15.5, 13.8),
            fontsize=SMALL_PT, color=C["ink"], ha="left", va="center", linespacing=1.05,
            arrowprops=dict(arrowstyle="-", lw=0.5, color=C["muted"], shrinkA=0, shrinkB=0))
 B.annotate(f"(+2,+3) downstream\nG² {g23['SBS2']:.0f} SBS2 · {g23['SBS13']:.0f} SBS13", xy=(2.6, hgt(2, 3) + 0.1), xytext=(6.5, 11.5),
@@ -254,18 +268,15 @@ series = [
     ("PCAWG_val_SBS13", C["sbs13"], "-", "o", "SBS13"),
     ("nonPCAWG_SBS2", C["sbs2"], (0, (2.2, 1.2)), "s", None),
     ("nonPCAWG_SBS13", C["sbs13"], (0, (2.2, 1.2)), "s", None),
-    ("PCAWG_val_SBS1_negctrl", C["ctrl"], "-", "o", "SBS1, SBS5\n(controls)"),
-    ("PCAWG_val_SBS5C_negctrl", C["ctrl"], "-", "o", None),
-    ("nonPCAWG_SBS1_negctrl", C["ctrl"], (0, (2.2, 1.2)), "s", None),
-    ("nonPCAWG_SBS5C_negctrl", C["ctrl"], (0, (2.2, 1.2)), "s", None),
+    ("nonPCAWG_SBS5C", C["ctrl"], (0, (2.2, 1.2)), "s", "SBS5 control"),
 ]
 for j, (key, col, ls, mk, lab) in enumerate(series):
-    rows = st[key]["loop3_stem"]
-    x = np.array([r["stem_len"] for r in rows]) + (-0.09 if "nonPCAWG" not in key else 0.09)
+    rows = st[key]["loop3_from_m3_p1"]
+    x = np.array([r["L"] for r in rows]) + (-0.09 if "nonPCAWG" not in key else 0.09)
     y = np.array([r["or"] for r in rows])
     lo = np.array([r["ci95"][0] for r in rows])
     hi = np.array([r["ci95"][1] for r in rows])
-    z = 2 if "neg" in key else 3
+    z = 2 if "SBS5" in key else 3
     D.errorbar(x, y, yerr=[y - lo, hi - y], color=col, ls=ls, marker=mk, ms=2.4, lw=0.8, elinewidth=0.5, capsize=0,
                zorder=z, mfc=col if mk == "o" else "white", mec=col, mew=0.6)
 D.set_yscale("log", base=2)
@@ -274,10 +285,10 @@ D.set_yticklabels(["0.75", "1", "1.5", "2", "3", "4"])
 D.set_ylim(0.72, 5.2)
 D.set_xticks(range(6))
 D.set_xticklabels(["0", "1", "2", "3", "4", "≥5"])
-D.set_xlabel("hairpin stem length (bp)")
+D.set_xlabel("stem pairs from closing pair (−3,+1)")
 D.set_ylabel("odds ratio vs matched background")
 D.axhline(1, color=C["faint"], lw=0.5, zorder=0)
-end = {k: st[k]["loop3_stem"][-1]["or"] for k in ("PCAWG_val_SBS2", "PCAWG_val_SBS13", "nonPCAWG_SBS2", "nonPCAWG_SBS13")}
+end = {k: st[k]["loop3_from_m3_p1"][-1]["or"] for k in ("PCAWG_val_SBS2", "PCAWG_val_SBS13", "nonPCAWG_SBS2", "nonPCAWG_SBS13")}
 D.set_xlim(-0.35, 6.3)
 D.text(5.22, end["PCAWG_val_SBS13"], f"{end['PCAWG_val_SBS2']:.2f}×\n{end['PCAWG_val_SBS13']:.2f}×", fontsize=SMALL_PT,
        ha="left", va="center", color=C["ink"], linespacing=1.0)
@@ -286,7 +297,7 @@ D.text(5.22, end["nonPCAWG_SBS13"] * 0.98, f"{end['nonPCAWG_SBS2']:.2f}×\n{end[
 from matplotlib.lines import Line2D  # noqa: E402
 
 h = [Line2D([], [], color=C["sbs2"], lw=1.2, label="SBS2"), Line2D([], [], color=C["sbs13"], lw=1.2, label="SBS13"),
-     Line2D([], [], color=C["ctrl"], lw=1.2, label="SBS1/SBS5"),
+     Line2D([], [], color=C["ctrl"], lw=1.2, label="SBS5 (ctrl)"),
      Line2D([], [], color=C["ink"], lw=0.8, marker="o", ms=2.4, label="PCAWG val."),
      Line2D([], [], color=C["ink"], lw=0.8, ls=(0, (2.2, 1.2)), marker="s", ms=2.4, mfc="white", label="nonPCAWG")]
 D.legend(handles=h, loc="upper left", frameon=False, fontsize=SMALL_PT, handlelength=1.8, borderaxespad=0.2, labelspacing=0.25)
@@ -295,7 +306,7 @@ cv.label("e", 121, 70)
 lim = 0.42
 cmap = LinearSegmentedColormap.from_list("sbs13_sbs2", [C["sbs13"], "#FFFFFF", C["sbs2"]])
 bases = "ACGT"
-for k, (vec, ttl) in enumerate([(lin, "linear DNA\n(no hairpin)"), (hp, "hairpin\n(stem ≥ 2 bp)")]):
+for k, (vec, ttl) in enumerate([(lin, "no stem pair\nat (−4,+2)"), (hp, "hairpin\n(stem ≥ 2 bp)")]):
     E = cv.ax(130 + k * 23, 79, 17, 17)
     E.imshow(vec.reshape(4, 4), cmap=cmap, vmin=-lim, vmax=lim)
     E.set_xticks(range(4))
@@ -331,11 +342,11 @@ ES.set_xlim(-0.4, 0.45)
 ES.set_ylim(-0.4, 0.45)
 ES.set_xticks([-0.3, 0, 0.3])
 ES.set_yticks([-0.3, 0, 0.3])
-ES.set_xlabel("linear-DNA log-odds diff.", fontsize=SMALL_PT, labelpad=1)
+ES.set_xlabel("no-stem log-odds diff.", fontsize=SMALL_PT, labelpad=1)
 ES.set_ylabel("hairpin", fontsize=SMALL_PT, labelpad=1)
 ES.tick_params(labelsize=SMALL_PT)
 ES.text(-0.38, 0.43, f"r = {r_np:.3f}\n16 cells", fontsize=SMALL_PT, va="top", ha="left", fontweight="bold")
-cv.text(162, 106, f"linear DNA,\nnonPCAWG:\n(+2,+3) G² = {g2_lin23:.0f}\n(p = {fs.fmt_p(p_lin23)})\n(−4,+2) G² = {g2_lin42:.1f}\n(n.s.)",
+cv.text(162, 106, f"no (−4,+2) stem,\nnonPCAWG:\n(+2,+3) G² = {g2_lin23:.0f}\n(p = {fs.fmt_p(p_lin23)})\n(−4,+2) G² = {g2_lin42:.1f}\n(n.s.)",
         fontsize=SMALL_PT, color=C["muted"], linespacing=1.05)
 
 # ================================================================ panel f — two-stage model
@@ -346,14 +357,14 @@ F.add_patch(Rectangle((2, 1), 62, 25, fc="#F6F6F6", ec="none"))
 F.add_patch(Rectangle((70, 1), 102, 25, fc="#FBF3EC", ec="none"))
 F.text(4, 2.2, "Stage 1 · shared by SBS2 and SBS13: target recognition", fontsize=ANNOT_PT, fontweight="bold", va="top")
 F.text(72, 2.2, "Stage 2 · hairpin-independent: which mutation results", fontsize=ANNOT_PT, fontweight="bold", va="top", color=C["rc_odd"])
-F.text(4, 7.0, "• stem-length dose response (d)\n• upstream pairs (−4,+2), (−5,+2)\n• 3-way (−4,−3,+2)", fontsize=SMALL_PT, va="top",
+F.text(4, 7.0, "• stem-length dose response (d)\n• stem pairs (−3,+1), (−4,+2)\n• loop −2..0, C at its 3′ end", fontsize=SMALL_PT, va="top",
        linespacing=1.25)
-# stem-loop cartoon: closing pair (-4,+2), loop -3..+1 with target C at 0
+# stem-loop cartoon: closing pair (-3,+1), 3-nt loop -2..0 with target C at its 3' end (WEFT v1 steer 8)
 from matplotlib.patches import Circle  # noqa: E402
 hx, r_nt, dxp = 33.0, 0.85, 1.5
-pair_y = [23.0, 20.6, 18.2]  # (-6,+4), (-5,+3), (-4,+2) closing pair
+pair_y = [23.0, 20.6, 18.2]  # (-5,+3), (-4,+2), (-3,+1) closing pair
 lc_y, R = 13.2, 2.75
-ang = np.linspace(236, -56, 5)
+ang = np.linspace(222, -42, 3)
 loop_xy = [(hx + R * np.cos(np.radians(a)), lc_y - R * np.sin(np.radians(a))) for a in ang]
 # backbone
 path = [(hx - dxp, y) for y in pair_y] + loop_xy + [(hx + dxp, y) for y in pair_y[::-1]]
@@ -362,15 +373,15 @@ for k, yb in enumerate(pair_y):
     for dx in (-dxp, dxp):
         F.add_patch(Circle((hx + dx, yb), r_nt, fc="#E4E4E4", ec=C["ink"], lw=0.35, zorder=3))
     F.plot([hx - dxp + r_nt, hx + dxp - r_nt], [yb, yb], color=C["ink"], lw=0.6, zorder=2)
-    F.text(hx - dxp - 1.2, yb, ["−6", "−5", "−4"][k], fontsize=4.4, ha="right", va="center", color=C["muted"])
-    F.text(hx + dxp + 1.2, yb, ["+4", "+3", "+2"][k], fontsize=4.4, ha="left", va="center", color=C["muted"])
-for o, (px, py) in zip(range(-3, 2), loop_xy):
+    F.text(hx - dxp - 1.2, yb, ["−5", "−4", "−3"][k], fontsize=4.4, ha="right", va="center", color=C["muted"])
+    F.text(hx + dxp + 1.2, yb, ["+3", "+2", "+1"][k], fontsize=4.4, ha="left", va="center", color=C["muted"])
+for o, (px, py) in zip(range(-2, 1), loop_xy):
     tgt = o == 0
     F.add_patch(Circle((px, py), r_nt, fc=fs.MUT["C>T"] if tgt else "white", ec=C["ink"], lw=0.35, zorder=3))
     if tgt:
         F.text(px, py, "C", fontsize=4.2, ha="center", va="center", color="white", fontweight="bold", zorder=4)
-F.text(hx + 4.0, 10.0, "loop", fontsize=4.6, color=C["muted"], va="center")
-F.text(hx + 5.0, 20.6, "stem", fontsize=4.6, color=C["muted"], va="center")
+F.text(hx + 3.4, 10.6, "loop", fontsize=4.6, color=C["muted"], va="center")
+F.text(hx + 7.2, 20.6, "stem", fontsize=4.6, color=C["muted"], va="center")
 fs.box(F, 43, 9, 19, 9, "APOBEC3A/B\ndeaminates\nC → U", fc="white", fs=SMALL_PT)
 fs.arrow(F, 62, 13.5, 76, 13.5, ms=5)
 fs.box(F, 76, 9, 18, 9, "uracil\nin DNA", fc="white", fs=SMALL_PT)
