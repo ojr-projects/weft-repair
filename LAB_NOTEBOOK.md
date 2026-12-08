@@ -434,3 +434,16 @@
   - `python examples/run_demo.py`: all 3 demo modes PASS in `0.20s`.
   - `scripts/verify_vault_final_parity.py`: **57/57** PASS; `scripts/verify_audit1_pass2_parity.py`: **105/105** PASS; `scripts/verify_phase3_parity.py`: **179/179** PASS; `scripts/verify_polbar_archive_parity.py`: **85/85** PASS.
   - `python -m unittest discover -s tests -v`: **19/19** OK.
+
+
+---
+
+## Entry 015 — Mode C Stage `M1`: Seed References, Unified Outline & Abstract Figure Briefs — 2026-12-08
+
+- **Deliverables Created (`manuscript/`):**
+  1. [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md): Initialized from [`docs/templates/MANUSCRIPT_CHECKLIST.md`](docs/templates/MANUSCRIPT_CHECKLIST.md) with Stage `M1` checked complete.
+  2. [`manuscript/references_seed.md`](manuscript/references_seed.md): `34` categorized seed citations across mutational signatures/comparators, APOBEC/repair/RFD, germline/DNMs/normal tissues, causal yeast/B-cell genetics, B-DNA mechanics, and statistical/adaptive-analysis governance (`[VERIFY_DOI_IN_M6]` tagged where exact DOI confirmation is deferred to `M6`).
+  3. [`manuscript/outline.md`](manuscript/outline.md): Full unified 3-act biological/statistical narrative (`Stage 0 WEFT v1` → `WEFT-PolBar` → `WEFT-Repair` core + `P3-A/B/C/E`), enforcing shared-cohort non-double-counting and all `T03-S32`/`A4-S1..S11`/`T11-S23..S32` guardrails, with **Methods §4.1** framing the procedural AI-assisted mathematical hillclimbing across three converging tracks + antagonistic read-only `Claude Fable` auditing & anti-leakage defense against p-hacking, Goodharting, and sandbagging, while leaving Results and Methods §§4.2–4.7 in standard quantitative-genomics form.
+  4. [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) (**Section 1 ONLY** per `MANUSCRIPT_PROTOCOL.md` §1): Abstract figure purposes, decisive baselines, honest visual caveats, and verified source artifact paths for Main Figures 1–5 + Extended Data Figure 1 (zero chart-type, layout, or styling prescriptions).
+- **Checks:** Verified `42/42` cited artifact paths exist, zero chart-type prescriptions in `FIGURE_SPEC.md` §1, zero banned `verify_phase3_parity.py` phrases across `manuscript/*.md`, and all repo parity verifiers (`57/57`, `105/105`, `179/179`, `85/85`) + `unittest` (`19/19 OK`) passing.
+- **Next Stage:** Hand off [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) to **Claude Opus for Stage `M2`** (visual design, plotting scripts, baked-in for-dummies legends, visual audit, and Section 2 delivery).
