@@ -82,6 +82,7 @@
 - Fig 4a places the real (+2,+3) 4×4 θ tables on each edge of the causal triangle.
 - Fig 5b uses base tiles.
 - Fig 2e (withdrawn H3) was removed and is now a single legend line.
+- Design pass 4: ED Fig 1 was rebuilt as a three-lane, high-detail audit-cycle flowchart (see below).
 - Design pass 3: Fig 2 was redesigned to show the mechanics. The new panel a decomposes SBS17b on real numbers, and the new panel d is the 31-arm DEV atlas. Panels were relettered.
 
 ### Figure 1 — `figures/fig1_discovery.{png,pdf}` · `scripts/plot_fig1_discovery.py`
@@ -136,12 +137,31 @@
 - **Inputs:** `results/p3c_normal_tissue_confirmatory.json`, `results/p3e_causal_yeast_aid_confirmatory.json`, `results/p3_posthoc_audit4_repro.json` (post-hoc donor-concentration audit).
 
 ### Extended Data Figure 1 — `figures/edfig1_governance.{png,pdf}` · `scripts/plot_edfig1_governance.py`
-- **Design rationale:**
-  - a: three tracks converge on the shared V4 operator, followed by the DEV → VAL_DEV → VAULT_FINAL → Phase 3 ladder with SHA256 locks and a read-only audit lane.
-  - b: a complete 43-square Phase 3 ledger computed from the result JSONs (filled = pass, empty = fail). The half-filled square is the post-unblinding P3-B H3 fix (26/43 → 27/43, asserted).
-  - c: the shared-cohort matrix.
-  - Framed as procedural context only.
-- **Inputs:** all five Phase 3 result JSONs.
+- **Design rationale (pass 4, O.J.R.: "a much more high-res, multi-track version of the audit cycle, including the sandbox phase"):**
+  - Three left-to-right swim lanes:
+    - a: the WEFT v1 engine/discovery, then the weft-hillclimb sandbox triage. This covers the 8 hills and their tiers, the 12-item graveyard, and the F01–F11 ideation fates.
+    - b: Track 03 WEFT-Repair.
+    - c: Track 11 WEFT-PolBar.
+  - Rows b and c share one column grid (SANDBOX / AUDIT 1 / VAL_DEV / VAULT_FINAL / PHASE 3 or HANDOFF). All rows join the merge spine on the right.
+  - Each audit pass is a verdict-coloured circle with a waffle of its steers underneath:
+    - colour = steer kind;
+    - filled = BLOCKING; outline = WORDING; faded = untagged (WEFT v1);
+    - dot = O.J.R. partial waiver.
+  - Arms of investigation are coloured strands above the trunk (dashed = exploratory). Closed paths are marked with a red × (failed on data), an orange × (withdrawn/narrowed after audit) or a grey ring (dropped/not run).
+  - A rotated "comb" under each row lists the further claims closed at each point.
+  - Confirmatory runs carry per-test pass/fail dots. Phase 3 is drawn as six sub-track boxes (two not run) containing all 43 tests, with P3-B shown before and after the fix.
+  - Seal lanes show when each data tier was sealed, looked at once and spent.
+  - This replaces the pass-1 architecture/ledger/cohort-matrix version. The shared-cohort caveat is kept as a legend sentence.
+- **Inputs:**
+  - **Parsed and asserted:**
+    - steers: `docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md`, `AUDIT_LOG_TRACK11_ARCHIVE.md`, `AUDIT_LOG_AUDIT_4_PHASE3.md` (32 + 32 + 11 steers, per-pass counts);
+    - confirmatory dots: `results/v03_dev_dryrun_confirmatory.json`, `v03_val_dev_confirmatory.json`, `v04_vault_final_confirmatory.json`, `polbar/results/val_dev_audit2_results.json`, `vault_final_audit3_results.json`;
+    - Phase 3: the four Phase 3 result JSONs (26/43 → 27/43).
+  - **Transcribed (cited in the script header):**
+    - `LAB_NOTEBOOK.md`, `polbar/LAB_NOTEBOOK_TRACK11_ARCHIVE.md`, `polbar/PRE_MERGE_DETAILS.md`, `docs/PHASE3_DATA_HUNT_AND_TRIAGE.md`;
+    - `../WEFT/docs/interim_audit.md`;
+    - `../weft-hillclimb/TRIAGE.md`, `../weft-hillclimb/workspaces/tier2_lab/IDEATION_INTAKE_2026-12-05_FABLE.md`.
+- **Size:** 180 × 260 mm including the baked-in legend. This is above a Nature page; the panels alone are 210 mm.
 
 ### Opus visual audit checklist (all figures)
 - [x] Rendered image inspected directly (zero clipped/overlapping labels or cluttered panels). Every PNG was re-inspected after each fix, including zoomed crops.
@@ -170,6 +190,22 @@
 14. **Reference figures:** apart from the attached Nature figure and the WEFT draft, external Nature composite examples could not be fetched (paywall/captcha). Design followed the Nature figure guide from memory (inference).
 15. **Fig 2d atlas vs confirmatory arm choice:** in the PCAWG DEV atlas, two arms carried into H1a (SBS40 C>A and SBS1 C>T) have an RC-odd share *below* 1/3. Arm selection therefore did not simply follow RC-odd dominance. The figure shows this as-is (bold blue dots). The M3 text should not imply that the tested arms were picked for a high odd share. The atlas is exploratory DEV data and is labelled as such.
 16. **Fig 2a example source:** the SBS17b 4×4 tables are PCAWG DEV (exploratory) θ, used only to illustrate the decomposition. The confirmatory VAULT_FINAL JSON stores no per-cell 4×4 tables.
+17. **ED Fig 1 steer kinds:** the six colour classes (held-out/pre-registration, inference, controls/mixtures, provenance, reporting, wording) are Opus's own reading of each steer title. The legend says so. Neon or Fable may wish to reclassify.
+18. **ED Fig 1 sources outside this repo:** three inputs live only in read-only sibling repos and are not vendored here:
+    - the WEFT v1 audit passes 1–7 and the 19 untagged steers (`../WEFT/docs/interim_audit.md`);
+    - the 8-hill triage and graveyard (`../weft-hillclimb/TRIAGE.md`);
+    - the F01–F11 intake (`../weft-hillclimb/workspaces/tier2_lab/`).
+
+    Consider vendoring them if ED Fig 1 is kept.
+19. **ED Fig 1 provenance notes:**
+    - The POLE SBS10a → PolBar link is stated only in `weft_v1_discovery/README.md` (written at merge), and the F01 intake does not cite it. The figure draws it dotted, as "stated only at merge".
+    - `weft_v1_discovery/README.md` and `A2_MECHANISTIC_RESULTS.md` still quote the A2 stem series (3.80×) and the (−4,−3,+2) three-way framing, both of which WEFT v1 audit steer 8 withdrew.
+    - T03-S1 ("held-out splits burned by v1") was re-scoped by the O.J.R. within-track holdout ruling; the burned-claims ledger was kept voluntarily.
+20. **ED Fig 1 gaps:**
+    - P3-D (lesion-intermediate sequencing) and P3-F were never run, and no document says why.
+    - P3-E "Option A" is never defined.
+    - The Track 03 AUDIT 3 log header is dated 4 Dec, but the promotion commit is dated 6 Dec.
+    - Per-pass AUDIT 1 dates come from the log headers only.
 
 ### Verbatim baked-in legends
 
@@ -220,8 +256,8 @@
 > **e,** Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the H1b ±0.25 bound. Machado E3c (a difference of differences with no single count) is omitted.
 
 #### scripts/plot_edfig1_governance.py
-> **Extended Data Fig. 1 | Governance: sealed data tiers, read-only auditing and a complete Phase 3 ledger.**
-> Procedural context for Methods §4.1, not a result in its own right.
-> **a,** Three originally separate lines of work (the WEFT v1 discovery engine, WEFT-Repair and WEFT-PolBar) converged on the same fixed reverse-complement split of each flank pair into 6 RC-even and 3 RC-odd directions. Data were then opened in sealed stages: free exploration on DEV; a single locked look at VAL_DEV; one final look at VAULT_FINAL, after which it counts as spent; then new, pre-registered Phase 3 datasets. Each stage was frozen by SHA256 hashes before it was opened, and an independent read-only auditor reviewed every stage without editing code. Search and model-building were AI-assisted (Gemini Neon); audits were by a separate model (Claude Fable).
-> **b,** Every Phase 3 pre-registered test, one square each (43 in total). Filled = passed at the pre-registered threshold; empty = failed. All failures stay in the record. The half-filled square is the POG570 lagging/leading test: it failed as first run because of a strand-orientation bug, and passed after a single-line fix made after seeing that failure. Phase 3 total: 26/43 as first executed, 27/43 after the fix.
-> **c,** WEFT-Repair and WEFT-PolBar draw on the same PCAWG, nonPCAWG and 1000 Genomes data, so agreement between them is not independent replication.
+> **Extended Data Fig. 1 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.**
+> How the work was actually done, with every audit request and every dropped idea. Read each row left to right. Rows b and c share one column grid: free exploration on DEV data; an external, read-only audit (AUDIT 1) that must say GO before VAL_DEV may be opened; one locked look at VAL_DEV; one locked look at VAULT_FINAL, after which it counts as spent; then new pre-registered data (b) or the merge packet (c). All three rows join at the merge on the right. Search and model-building were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) that read code and results but never edited them. Procedural context for Methods §4.1, not a result in its own right.
+> **Audits and steers.** Circles are audit passes; the small squares under each are the auditor's numbered requests ('steers': 75 tagged in rows b–c, 19 untagged in row a). Square colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed (24 of them); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R.
+> **Arms and dead ends.** Lines above each row are separate arms of investigation (dashed = exploratory only). Red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = dropped or never run. The labels hanging under each row list further claims closed at that point.
+> **Tests.** Dots by each one-shot run are its pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show all 43 Phase 3 tests, with P3-B before (top) and after (bottom) the post-unblinding strand fix (26/43 → 27/43). Lanes under rows b and c show each data tier sealed (hatched), looked at once (white dot) and spent (black). Rows b and c use the same PCAWG, nonPCAWG and 1000 Genomes data, so their agreement is not independent replication.
