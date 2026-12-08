@@ -1,0 +1,9 @@
+[P3C-1] Complete (132.7s) | P3C-1A pass={'H1a': True, 'H1b': False, 'H2a': True, 'H2b': True} | P3C-1B pass={'H1a': True, 'H1b': False, 'H2a': True, 'H2b': True}
+[P3C-2] Complete (182.1s) | P3C-2A pass={'H4a': False, 'H4b': False, 'H5a': False, 'H5b': False} | P3C-2B pass={'H4a': False, 'H4b': True, 'H5a': True, 'H5b': True}
+
+=== TRACK P3-C CONFIRMATORY SUMMARY ===
+P3C-1A (Wang 2023 Small Intestine TCW): {"H1a": true, "H1b": false, "H2a": true, "H2b": true}
+P3C-1B (Lawson 2020 Bladder WGS TCW):   {"H1a": true, "H1b": false, "H2a": true, "H2b": true}
+P3C-2A (Abascal 2021 NanoSeq):          {"H4a": false, "H4b": false, "H5a": false, "H5b": false}
+P3C-2B (Moore 2021 Pan-Body excl SB):   {"H4a": false, "H4b": true, "H5a": true, "H5b": true}
+[SAVED] /home/oliver/code/weft-repair/results/p3c_normal_tissue_confirmatory.json (315.25s)

@@ -1,0 +1,9 @@
+[P3E-1 Puzon] Complete (9.9s) | pass={'E1a': True, 'E1b': True, 'E1c': True, 'E1d': True, 'E1e': True}
+[P3E-2 Taylor] Complete (14.1s) | pass={'E2a': False, 'E2b': False}
+[P3E-3 Machado] Complete (32.7s) | pass={'E3a': False, 'E3b': False, 'E3c': False}
+
+=== TRACK P3-E CONFIRMATORY SUMMARY ===
+P3E-1 (Puzon 2026 Yeast):   {"E1a": true, "E1b": true, "E1c": true, "E1d": true, "E1e": true}
+P3E-2 (Taylor 2013 Yeast):  {"E2a": false, "E2b": false}
+P3E-3 (Machado 2022 AID):   {"E3a": false, "E3b": false, "E3c": false}
+[SAVED] /home/oliver/code/weft-repair/results/p3e_causal_yeast_aid_confirmatory.json (57.78s)
