@@ -67,11 +67,10 @@ def clipped_ci(ax, y, g, lo, hi, xl, color, marker="o", ms=3.0, mfc=None, lw=0.9
 # ------------------------------------------------------------------ legend
 LEG = [
     ("", "The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. "
-     "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically). Codes as in the text: H1a/H1b = APOBEC-H1a/H1b, "
-     "H4/H5 = Mech-H4/VCN-H5, E1 = Yeast-E1, E2/E3 = AID-E2/E3."),
-    ("a,", f"Normal tissue that carries APOBEC mutations. H1a is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
+     "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically)."),
+    ("a,", f"Normal tissue that carries APOBEC mutations. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
      f"the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on {law_k} donors and its exact sign-flip test gives p = {law_sf:.3f}, "
-     f"so treat it as supportive, not decisive. Wang fails H1b (red ×): its C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A "
+     f"so treat it as supportive, not decisive. Wang fails the C>A-vs-C>T bound (red ×): its C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A "
      "(for example SBS18) diluting the class. Hollow = both cohorts pooled (secondary). Grey = low-burden duplex NanoSeq (Abascal 2021), "
      "exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge."),
     ("b,", "Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty "
@@ -82,11 +81,11 @@ LEG = [
      "this is 'not measurable at this sample size', not 'absent'."),
     ("d,", f"Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give "
      f"{mo['top3_cum_share_pct']:.1f}% of calls (effective donors ≈ {mo['k_eff_inv_herfindahl_calls']:.1f}), and those same 3 donors are also in "
-     "Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p per test; Moore "
+     "Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p for the four Fig. 3 tests (two upstream shape pairs; downstream C>G and C>A, each vs C>T); Moore "
      "passes 3/4, NanoSeq 0/4. In NanoSeq, donor-clustered errors could not be evaluated (effective clusters ≈ 1)."),
     ("e,", "Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled "
-     "points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the H1b ±0.25 bound. "
-     "Machado E3c (a difference of differences with no single count) is omitted."),
+     "points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the ±0.25 C>A-vs-C>T bound. "
+     "The Machado B-cell vs non-AID contrast (a difference of differences with no single count) is omitted."),
 ]
 
 cv = fs.Canvas(panel_h_mm=128, legend=LEG,
@@ -100,7 +99,7 @@ rows_a = [
     ("Pooled", f"secondary · {POOL['counts']['n_donors']} donors", POOL, "pool"),
     ("NanoSeq", f"Abascal 2021 · exploratory", NANO["exploratory_tcw_apobec"], "nano"),
 ]
-cols = [("H1a_CG_vs_CA", "H1a  C>G vs C>A"), ("H1b_CA_vs_CT_lt025", "H1b  C>A vs C>T"), ("direct_CG_vs_CT", "direct  C>G vs C>T")]
+cols = [("H1a_CG_vs_CA", "C>G vs C>A"), ("H1b_CA_vs_CT_lt025", "C>A vs C>T (bound)"), ("direct_CG_vs_CT", "direct  C>G vs C>T")]
 xl = (-0.5, 1.4)
 ya = np.array([3.0, 2.0, 1.0, -0.1])
 for j, (key, title) in enumerate(cols):
@@ -249,7 +248,7 @@ for off, blk, col in ((-0.18, MOORE, C["rc_even"]), (0.18, NANO, C["ctrl"])):
 D2.axhline(-np.log10(0.05), color=C["fail"], lw=0.6, ls=(0, (2, 1.5)))
 D2.text(-0.5, -np.log10(0.05) + 0.06, "p = 0.05", ha="left", va="bottom", fontsize=4.4, color=C["fail"])
 D2.set_xticks(xs)
-D2.set_xticklabels([t for t, _ in tests])
+D2.set_xticklabels(["up\n(−5,−4)", "up\n(−5,−3)", "down\nC>G/C>T", "down\nC>A/C>T"], fontsize=4.7)
 D2.set_ylabel("−log$_{10}$ Holm p")
 D2.set_ylim(0, 3.6)
 D2.set_xlim(-0.55, 3.55)
@@ -280,9 +279,12 @@ pts = [
     ("Taylor E2a", TAY["E2a_BY4741_AIDs_plus_A3Gs_CG_vs_CT"], "aid"), ("Taylor E2b", TAY["E2b_BY4741_AIDs_alone_CG_vs_CT"], "aid"),
     ("Machado E3a", MAC["E3a_MemB_IG_WRC_CG_vs_CT"], "aid"),
 ]
+DISP = {"Wang H1a": "Wang C>G/C>A", "Lawson H1a": "Lawson C>G/C>A", "NanoSeq H1a": "NanoSeq C>G/C>A",
+        "E1a": "yeast C>G/C>T", "E1b": "yeast C>G/C>A", "E1e": "yeast vs ung1Δ",
+        "Taylor E2a": "Taylor AID+A3G", "Taylor E2b": "Taylor AID", "Machado E3a": "Machado B-cell"}
 colmap = {"normal": C["ink"], "nano": C["ctrl"], "yeast": C["accent"], "aid": C["sky"]}
 offs = {"Wang H1a": (-4, 5), "Wang direct": (4, -4), "Lawson H1a": (4, 2), "Lawson direct": (-4, -5),
-        "NanoSeq H1a": (0, 6), "NanoSeq direct": (4, 0), "E1a": (-4, 0), "E1b": (4, 0), "E1e": (0, -6),
+        "NanoSeq H1a": (3, 7), "NanoSeq direct": (4, 0), "E1a": (-4, 0), "E1b": (4, 0), "E1e": (0, -6),
         "Taylor E2a": (-4, 0), "Taylor E2b": (4, 0), "Machado E3a": (4, 0)}
 for name, h, kind in pts:
     lo, hi = h["ci95_gamma_t"]
@@ -292,7 +294,7 @@ for name, h, kind in pts:
     col = colmap[kind]
     E.plot(n, hw, "o", ms=3.4, color=col, mfc=col if excl else "white", mew=0.9, zorder=3)
     dx, dy = offs[name]
-    E.annotate(name, (n, hw), xytext=(dx, dy), textcoords="offset points", fontsize=4.3, ha="left" if dx > 0 else ("right" if dx < 0 else "center"),
+    E.annotate(DISP.get(name, name), (n, hw), xytext=(dx, dy), textcoords="offset points", fontsize=4.3, ha="left" if dx > 0 else ("right" if dx < 0 else "center"),
                va="center", color=C["muted"])
 E.axhline(0.25, color=C["ink"], lw=0.5, ls=(0, (1, 1.2)))
 E.text(1.4e5, 0.265, "γ ≈ 0.25 detectable below", ha="right", va="bottom", fontsize=4.4, color=C["ink"])

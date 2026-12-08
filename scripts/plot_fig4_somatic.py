@@ -35,17 +35,17 @@ def ci_of(h):
 
 
 COH = [
-    ("PCAWG", "DEV · 91 donors", dev, "dev"),
-    ("PCAWG", "VAL_DEV · 81 donors", val, "val"),
-    ("nonPCAWG", "VAULT_FINAL · 307 samples", vf, "vault"),
-    ("POG570", f"Phase 3 · {pog['qc_counts']['n_donors_retained']} donors", pf, "p3"),
+    ("PCAWG", "development · 91 donors", dev, "dev"),
+    ("PCAWG", "validation · 81 donors", val, "val"),
+    ("External", "locked test · 307 samples", vf, "vault"),
+    ("POG570", f"extension · {pog['qc_counts']['n_donors_retained']} donors", pf, "p3"),
 ]
 assert dev["n_donors"] == 91 and val["n_donors"] == 81 and vf["n_donors"] == 307
 
 H3_ROWS = [
-    ("PCAWG DEV", dev["H3_RFD_TOST_equivalence"], False),
-    ("PCAWG VAL_DEV", val["H3_RFD_TOST_equivalence"], False),
-    ("nonPCAWG VAULT", vf["H3_RFD_TOST_equivalence"], False),
+    ("PCAWG development", dev["H3_RFD_TOST_equivalence"], False),
+    ("PCAWG validation", val["H3_RFD_TOST_equivalence"], False),
+    ("External, locked test", vf["H3_RFD_TOST_equivalence"], False),
     ("POG570 constitutive", pf["H3_constitutive_RFD_TOST"], False),
     ("  IMR90", lin["IMR90"], False),
     ("  GM06990", lin["GM06990"], False),
@@ -61,20 +61,19 @@ vd = val["H3_RFD_TOST_equivalence"]
 
 LEG = [
     ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split. "
-     "γ measures how differently two mutation types use that downstream context (0 = no difference). The nonPCAWG tumours were also "
-     "used to test PolBar (Fig. 2), so those two results are not independent of each other. In the text H1a/H1b are APOBEC-H1a/H1b and the "
-     "lagging/leading test (d) is RFD-H3; they are unrelated to the PolBar-H codes of Fig. 2."),
-    ("a,", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A (H1a), whereas C>A "
-     "and C>T stay close (H1b, |γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; "
-     "purple and orange cells favour opposite outcomes of the pair; PCAWG DEV, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one "
+     "γ measures how differently two mutation types use that downstream context (0 = no difference). The external tumours were also "
+     "used in Fig. 2, so those two results are not independent of each other. POG570 is a later pre-registered extension cohort."),
+    ("a,", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A, whereas C>A "
+     "and C>T stay close (|γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; "
+     "purple and orange cells favour opposite outcomes of the pair; PCAWG development set, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one "
      "strong pattern; the C>A-vs-C>T table is almost blank."),
     ("b,", "At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected "
      "this exposure, γ should change between lagging and leading strand. OK-Seq maps tell us which strand is lagging."),
-    ("c,", f"H1a (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; H1b (grey) stays inside "
-     "the shaded bound, with a small positive value in nonPCAWG. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC "
+    ("c,", f"C>G vs C>A (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; C>A vs C>T (grey) stays inside "
+     "the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC "
      "(YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA)."),
     ("d,", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the pre-registered ±{margin:.2f} equivalence zone; "
-     f"the PCAWG VAL_DEV interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
+     f"the PCAWG validation interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
      f"'bounded', not 'zero'. Right: lagging strands still receive {min(ratios):.2f}–{max(ratios):.2f}× more APOBEC mutations. The hollow grey row is the "
      "archived first POG570 run, whose strand-orientation bug flattened the lagging excess and failed the test; the corrected rerun was made after "
      "seeing that failure."),
@@ -125,12 +124,12 @@ for key, (cx, cy) in centres.items():
         ax_.set_yticklabels(list(fs.BASES))
         for t, bb in zip(ax_.get_yticklabels(), fs.BASES):
             t.set_color(fs.BASE[bb]); t.set_fontweight("bold")
-lab = {"CGCA": ("APOBEC-H1a: C>G vs C>A — strong pattern", C["rc_odd"], (39, 57.6)),
-       "CACT": ("APOBEC-H1b:\nC>A vs C>T\nnear-flat", C["ctrl_dark"], (72.0, 25.5)),
+lab = {"CGCA": ("C>G vs C>A — strong pattern", C["rc_odd"], (39, 57.6)),
+       "CACT": ("C>A vs C>T\nnear-flat", C["ctrl_dark"], (72.0, 25.5)),
        "CGCT": ("implied:\nC>G vs\nC>T", C["muted"], (6.0, 25.5))}
 for key, (t, col, (x, y)) in lab.items():
     A.text(x, y, t, ha="center", va="center", fontsize=SMALL_PT, color=col, fontweight="bold", linespacing=1.05, zorder=6)
-A.text(1, 0.5, "(+2,+3) 4×4 θ, PCAWG DEV\nrows: base at +2\ncolumns: base at +3", fontsize=4.6, color=C["muted"], va="top",
+A.text(1, 0.5, "(+2,+3) 4×4 θ, PCAWG dev. set\nrows: base at +2\ncolumns: base at +3", fontsize=4.6, color=C["muted"], va="top",
        linespacing=1.05)
 # colour key
 ck = cv.ax(70, 3.5, 1.6, 12)
@@ -202,7 +201,7 @@ rows.append(("POG570", "RTCN only", yr["RTCA_H1a"], None, True))
 yy = np.arange(len(rows))[::-1].astype(float)
 yy[-2:] -= 0.4
 Cx.axvspan(-0.25, 0.25, color=C["band"], zorder=0, lw=0)
-Cx.text(0.0, len(rows) - 0.3, "H1b bound", ha="center", va="bottom", fontsize=4.8, color=C["muted"])
+Cx.text(0.0, len(rows) - 0.3, "±0.25 bound", ha="center", va="bottom", fontsize=4.8, color=C["muted"])
 Cx.axvline(0, color=C["faint"], lw=0.6)
 for y_, (name, sub, ha, hb, sec) in zip(yy, rows):
     g = ha["gamma_hat"]
@@ -224,8 +223,8 @@ Cx.spines["left"].set_visible(False)
 Cx.set_xticks([-0.25, 0, 0.25, 0.5, 0.75, 1.0])
 Cx.set_xticklabels(["−0.25", "0", "0.25", "0.5", "0.75", "1"])
 Cx.set_xlabel("γ, (+2,+3) RC-odd projection")
-h = [Line2D([], [], marker="o", ls="", color=C["rc_odd"], ms=3, label="H1a  SBS13 C>G vs C>A"),
-     Line2D([], [], marker="s", ls="", color=C["ctrl_dark"], ms=2.7, label="H1b  SBS13 C>A vs SBS2 C>T")]
+h = [Line2D([], [], marker="o", ls="", color=C["rc_odd"], ms=3, label="SBS13 C>G vs C>A"),
+     Line2D([], [], marker="s", ls="", color=C["ctrl_dark"], ms=2.7, label="SBS13 C>A vs SBS2 C>T")]
 cv.fig.legend(handles=h, loc="upper left", bbox_to_anchor=(cv.fx(8), cv.fy(65.5)), frameon=False, fontsize=SMALL_PT,
               handletextpad=0.2, borderaxespad=0, ncol=2, columnspacing=0.8)
 

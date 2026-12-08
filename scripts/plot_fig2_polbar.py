@@ -116,27 +116,27 @@ def mf(v):
 LEG = [
     ("", "WEFT-PolBar asks whether the (+2,+3) / (−3,−2) neighbour-pair effect is a general feature of many mutational processes or just an artefact "
      "of mixing signatures. The ledger (e) tests the whole 9-number interaction (M3 vs M2); the classifier (c) scores tumours on its strand-polar "
-     "'RC-odd' part. Confirmatory data (b, c, e): nonPCAWG tumours and 1000 Genomes chr20, analysed once after the analysis plan was frozen "
-     "(VAULT_FINAL). Hypothesis codes carry the prefix PolBar- in the text (PolBar-H1a etc.), to keep them apart from the H-codes of Figs 3–5."),
+     "'RC-odd' part. Confirmatory data (b, c, e), external tumours outside PCAWG and 1000 Genomes chromosome 20, "
+     "were analysed once, after the analysis plan was frozen (the locked test set)."),
     ("a,", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
      f"(+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing "
-     f"single-position effects; PCAWG DEV) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined "
+     f"single-position effects; PCAWG development set) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined "
      f"pair: {mf(M_even[cell1])} and {mf(M_even[cell2])}); in the RC-odd part they always carry opposite values ({mf(M_odd[cell1])} and "
      f"{mf(M_odd[cell2])}). The split uses no fitted weights. Bottom: the nested models; each adds one ingredient to the last."),
     ("b,", "Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
      f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above "
      f"every simulated mixture except for SBS2, whose CI lower end ({sbs2['ci'][0]:.3f}) dips just below the highest draw ({sbs2['dmax']:.3f}). SBS2 donors are "
-     "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG VAL_DEV split."),
+     "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG validation holdout."),
     ("c,", f"Can a frozen RC-odd template tell which process made a new sample's mutations? AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
      f"{ctl_lo:.2f}–{ctl_hi:.2f} for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss)."),
-    ("d,", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG DEV, used to choose the arms later tested). x: share of each arm's 9-number "
+    ("d,", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
      "interaction carried by the 3 RC-odd directions; with no preference it would be about 1/3 (dashed). Filled = RC-odd term significant with "
      "donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = arms carried into the confirmatory test (e)."),
     ("e,", "Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); "
-     "H1a/H1c arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
-     "H4 germline cells pass above +5 nats (dashed line). "
+     "signature-class and single-trinucleotide arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
+     "germline cells pass above +5 nats (dashed line). "
      f"SBS40 C>A is the one honest miss ({sbs40['folds_dLL_M3_vs_M2']} folds, n = {sbs40['n_mut']:,} mutations in {sbs40['K']} samples)."),
-    ("Withdrawn.", f"A cross-signature correlation (H3) seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in VAL_DEV "
+    ("Withdrawn.", f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in the validation holdout "
      f"(one-sided permutation p = {H3['val_dev_p_one_perm']:.2f}) and was withdrawn before the final test, so it is not claimed."),
 ]
 
@@ -262,11 +262,11 @@ B.spines["left"].set_visible(False)
 B.set_xlabel("signal retained in purest samples, R\n(P ≥ 0.95 vs P ≥ 0.70; 1 = no loss)", linespacing=1.1)
 B.set_xticks([0.4, 0.6, 0.8, 1.0, 1.2])
 vd7 = next(r for r in rows if r["diag"])
-B.text(vd7["vd"] - 0.03, yy[-1] + 0.40, f"VAL_DEV {vd7['vd']:.3f} (failed)", fontsize=4.8, color=C["ctrl_dark"], va="center", ha="right")
+B.text(vd7["vd"] - 0.03, yy[-1] + 0.40, f"validation {vd7['vd']:.3f} (failed)", fontsize=4.8, color=C["ctrl_dark"], va="center", ha="right")
 h = [Rectangle((0, 0), 1, 1, fc="#D9D9D9", ec="none", label="32 simulated mixtures"),
      Line2D([], [], color=C["ctrl_dark"], lw=0.9, label="mixture expectation"),
-     Line2D([], [], color=C["ink"], marker="o", ms=3, lw=0, label="observed (VAULT_FINAL)"),
-     Line2D([], [], color=C["ink"], marker="o", ms=2.4, mfc="white", lw=0, label="PCAWG VAL_DEV")]
+     Line2D([], [], color=C["ink"], marker="o", ms=3, lw=0, label="observed (locked test set)"),
+     Line2D([], [], color=C["ink"], marker="o", ms=2.4, mfc="white", lw=0, label="PCAWG validation holdout")]
 B.legend(handles=h, loc="lower center", bbox_to_anchor=(0.1, 1.07), ncol=2, frameon=False, fontsize=SMALL_PT, handlelength=1.4,
          columnspacing=0.8, labelspacing=0.3, borderaxespad=0)
 
@@ -324,7 +324,8 @@ At.text(0.84, 1.2, "more\nRC-odd →", ha="right", va="center", fontsize=4.6, co
 # ================================================================ panel e — generalisation ledger
 cv.label("e", 0, 120)
 Cc = cv.ax(44, 124, 52, 54)
-groups = [("H1a", "signature classes, nonPCAWG"), ("H1c", "single trinucleotide, nonPCAWG"), ("H4", "germline, 1000G chr20")]
+groups = [("H1a", "signature classes, external tumours"), ("H1c", "single trinucleotides, external tumours"),
+          ("H4", "germline, 1000 Genomes chr20")]
 y = 1.2
 ys, yl = [], []
 group_spans = {}
@@ -355,15 +356,15 @@ Cc.set_xticks([5, 10, 100, 1000])
 Cc.set_xticklabels(["5", "10", "100", "1,000"])
 for g, txt in groups:
     a, b = group_spans[g]
-    Cc.text(-0.76, a - 0.95, f"{g} · " + txt, transform=Cc.get_yaxis_transform(), ha="left", va="center",
+    Cc.text(-0.76, a - 0.95, txt, transform=Cc.get_yaxis_transform(), ha="left", va="center",
             fontsize=SMALL_PT, fontweight="bold", color=C["ink"])
 h4a, h4b = group_spans["H4"]
 Cc.plot([5.0, 5.0], [h4a - 0.5, h4b + 0.5], color=C["ctrl_dark"], lw=0.6, ls=(0, (2, 1.5)), zorder=0)
-Cc.text(5.4, h4a - 0.95, "H4 threshold (+5 nats)", fontsize=4.6, color=C["ctrl_dark"], va="center", ha="left")
+Cc.text(5.4, h4a - 0.95, "germline threshold (+5 nats)", fontsize=4.6, color=C["ctrl_dark"], va="center", ha="left")
 p1 = H1A["pass_count"], H1A["total"]
 p3 = H1C["pass_count"], H1C["total"]
 p4 = H4["pass_count"], H4["total"]
-cv.text(4, 183.5, f"H1a {p1[0]}/{p1[1]} · H1c {p3[0]}/{p3[1]} · H4 {p4[0]}/{p4[1]} pass", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
+cv.text(6, 122.2, f"pass: signature classes {p1[0]}/{p1[1]} · single trinucleotides {p3[0]}/{p3[1]} · germline {p4[0]}/{p4[1]}", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
 
 assert abs(H3v["spearman_rho"] - H3["val_dev_rho"]) < 1e-3
 cv.save("fig2_polbar")

@@ -1,4 +1,4 @@
-"""Extended Data Figure 1 — The research and audit cycle, drawn as three swim lanes.
+"""Extended Data Figure 2 — The research and audit cycle, drawn as three swim lanes.
 
   a  WEFT v1 engine and discovery (28–30 Nov) -> weft-hillclimb sandbox triage (3–5 Dec)
   b  Track 03 WEFT-Repair: sandbox -> AUDIT 1 (5 passes) -> VAL_DEV -> VAULT_FINAL -> Phase 3 -> AUDIT 4
@@ -91,6 +91,7 @@ assert [len(P03[k]) for k in ["1", "1+", "2", "3", "4", "A2", "PU", "A3"]] == [1
 assert [len(P11[k]) for k in ["1", "2", "3", "A2", "PU", "A3"]] == [11, 6, 4, 4, 4, 3]
 N_TAGGED = len(S03) + len(S11) + len(SA4)
 N_BLOCK = sum(t == "BLOCKING" for _, t, _ in S03 + S11 + SA4)
+assert N_BLOCK == 24, N_BLOCK  # matches manuscript §4.1 (21 pre-unseal + 3 post-promotion)
 
 waiver_line = [ln for ln in open(ROOT / "docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md", encoding="utf-8")
                if ln.startswith("- **Waivers:**")][0]
@@ -187,9 +188,9 @@ assert (P3_FIRST, P3_FIXED, P3_N) == (26, 27, 43)
 # =============================================================================== legend
 LEG = [
     ("", "How the work was actually done, with every audit request and every dropped idea. Read each row left to right. Rows b "
-         "and c share one column grid: free exploration on DEV data; an external, read-only audit (AUDIT 1) that must say GO "
-         "before VAL_DEV may be opened; one locked look at VAL_DEV; one locked look at VAULT_FINAL, after which it counts as "
-         "spent; then new pre-registered data (b) or the merge packet (c). All three rows join at the merge on the right. "
+         "and c share one column grid: free exploration on the development set (DEV); an external, read-only audit (AUDIT 1) that "
+         "must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked look at the "
+         "final test set (VAULT_FINAL), after which it counts as spent (repository names are kept here so the logs can be traced); then new pre-registered data (b) or the merge packet (c). All three rows join at the merge on the right. "
          "Search and model-building were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) that "
          "read code and results but never edited them. Procedural context for Methods §4.1, not a result in its own right."),
     ("Audits and steers.", f"Circles are audit passes; the small squares under each are the auditor's numbered requests "
@@ -202,13 +203,13 @@ LEG = [
     ("Tests.", f"Dots by each one-shot run are its pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show "
          f"all {P3_N} Phase 3 tests, with P3-B before (top) and after (bottom) the post-unblinding strand fix "
          f"({P3_FIRST}/{P3_N} → {P3_FIXED}/{P3_N}). Lanes under rows b and c show each data tier sealed (hatched), looked at once "
-         "(white dot) and spent (black). Rows b and c use the same PCAWG, nonPCAWG and 1000 Genomes data, so their agreement is "
+         "(white dot) and spent (black). Rows b and c use the same PCAWG, external-tumour (nonPCAWG) and 1000 Genomes data, so their agreement is "
          "not independent replication."),
 ]
 
 PH = 210.0
 cv = fs.Canvas(panel_h_mm=PH, legend=LEG,
-               title="Extended Data Fig. 1 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
+               title="Extended Data Fig. 2 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
 A = cv.blank(0, 0, 180, PH)
 
 from matplotlib.font_manager import FontProperties  # noqa: E402
@@ -813,4 +814,4 @@ key_row(KY + 5.8, [(None, "Audit:", True)] + [(lambda x, y, v=v: audit(x, y, "",
          (lambda x, y: (dot(x - 0.4, y, True, 0.9), dot(x + 0.7, y, False, 0.9)), "  test passed / failed", False),
          (lambda x, y: connector(x, y, "1", r=0.9), "off-row link", False)])
 
-cv.save("edfig1_governance")
+cv.save("edfig2_governance")

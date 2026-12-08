@@ -35,9 +35,9 @@ def passes(fam, key):
 
 # cohort rows: (label, sublabel, family dict, pass dict, kind)
 COH = [
-    ("1000G chr22", "DEV", dev, None, "pop"),
-    ("1000G chr18", "VAL_DEV", val, None, "pop"),
-    ("1000G chr20", "VAULT_FINAL", vf, vf["family2_pass_at_005"], "pop"),
+    ("1000G chr22", "development", dev, None, "pop"),
+    ("1000G chr18", "validation", val, None, "pop"),
+    ("1000G chr20", "locked test", vf, vf["family2_pass_at_005"], "pop"),
     ("deCODE 2025", "trio de novo", dec, dec["family_pass_at_005"], "dnm"),
     ("HGDP chr21", "929 genomes", hgdp, hgdp["family_pass_at_005"], "pop"),
     ("CEPH 2019", "3-gen de novo", ceph, ceph["family_pass_at_005"], "dnm"),
@@ -52,8 +52,7 @@ ceph_tv = ceph["secondary"]["pooled_transversion_vcn"]["tv_vs_ct"]["Z_odd_cond_r
 
 LEG = [
     ("", "All data here are germline: inherited variation in 1000 Genomes and HGDP, and brand-new (de novo) mutations found by sequencing parents and "
-     "children (deCODE, CEPH). De novo mutations have not yet been filtered by natural selection, so they show the raw mutation process. "
-     "H4a/H4b and H5a/H5b are called Mech-H4 and VCN-H5 in the text."),
+     "children (deCODE, CEPH). De novo mutations have not yet been filtered by natural selection, so they show the raw mutation process."),
     ("a,", "The same symmetry split as Fig. 2a, applied to two places around the mutated C (red ring); both strands shown, the lower one faded. Upstream pairs (−5,−4) and (−5,−3) are tested for the RC-even "
      "part, which a fixed 3-number DNA-shape model (stacking energy ΔG, Roll, Twist) captures. The downstream pair (+2,+3) is tested for the RC-odd part, "
      "which should separate transversions (C>G, C>A) from transitions (C>T)."),

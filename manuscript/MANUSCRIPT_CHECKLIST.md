@@ -13,7 +13,7 @@
 - [ ] **M2 / M6.5 Figure Extensions & Visual Polish (Claude Opus)**
   - [x] Main publication composites built & audited (`figures/`).
   - [x] Governance ED figure originally built as `edfig1_governance` (`scripts/plot_edfig1_governance.py`).
-  - [ ] *Pending Opus M6.5:* Build **`Extended Data Fig. 1` (`figures/edfig1_pancancer_atlas.{png,pdf}` via `scripts/plot_edfig1_pancancer_atlas.py`)** from `weft_v1_discovery/results/a1_nonpcawg/` (Panels a–c ONLY of `WEFT/python/paper_figs/fig4_atlas.py`; strictly zero `10.3-bp` Panel d), renumber **`edfig1_governance` → `Extended Data Fig. 2` (`figures/edfig2_governance.{png,pdf}` via `scripts/plot_edfig2_governance.py`)**, update `FIGURE_SPEC.md` §2, and polish residual `DEV`/`VAL_DEV`/`VAULT_FINAL` display tokens in `scripts/plot_fig2_polbar.py`–`plot_fig5_normal_yeast.py` (`§2.2 Rule 4`).
+  - [x] *Done by Opus (design pass 6, see `FIGURE_SPEC.md` §2):* Build **`Extended Data Fig. 1` (`figures/edfig1_pancancer_atlas.{png,pdf}` via `scripts/plot_edfig1_pancancer_atlas.py`)** from `weft_v1_discovery/results/a1_nonpcawg/` (Panels a–c ONLY of `WEFT/python/paper_figs/fig4_atlas.py`; strictly zero `10.3-bp` Panel d), renumber **`edfig1_governance` → `Extended Data Fig. 2` (`figures/edfig2_governance.{png,pdf}` via `scripts/plot_edfig2_governance.py`)**, update `FIGURE_SPEC.md` §2, and polish residual `DEV`/`VAL_DEV`/`VAULT_FINAL` display tokens in `scripts/plot_fig2_polbar.py`–`plot_fig5_normal_yeast.py` (`§2.2 Rule 4`).
   - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
 - [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**

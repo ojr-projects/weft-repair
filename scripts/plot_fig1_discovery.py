@@ -93,7 +93,7 @@ LEG = [
      "beyond what each base does on its own."),
     ("a,", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. "
      f"PCAWG tumours were split 50/50 by donor: interactions found in one half ({N_FROZEN} frozen pairs) were re-tested in the other half, "
-     f"then in an independent cohort (nonPCAWG)."),
+     f"then in independent external tumours."),
     ("b,", f"Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). "
      f"Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns "
      f"mark the ±2 and ±4 bp reach of existing models; {n_beyond2} of {N_CONF} interactions lie outside ±2 bp and {n_beyond4} outside ±4 bp. The tallest "
@@ -105,7 +105,7 @@ LEG = [
      "closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched "
      "(odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1."),
     ("e,", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
-     f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in nonPCAWG; {r_pc:.2f} in PCAWG validation), "
+     f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in external tumours; {r_pc:.2f} in PCAWG validation), "
      f"so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC "
      f"purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² {lad[0][1][2]:.0f} in all sites, {lad[1][1][2]:.0f} with every hairpin removed, and "
      f"{lad[2][1][2]:.0f} (p = {fs.fmt_p(lad[2][1][3])}) in hairpin-free TCA only."),
@@ -156,7 +156,7 @@ fs.box(A, 2, fy, 24, 10, "PCAWG WGS\n19 signature cohorts", fc="#F7F7F7", fs=SMA
 fs.box(A, 33, fy - 3, 23, 7.2, "discovery half\n(frozen 275 pairs)", fc="white", fs=SMALL_PT)
 fs.box(A, 33, fy + 5.8, 23, 7.2, "held-out half\n(unseen donors)", fc="white", fs=SMALL_PT)
 fs.box(A, 64, fy + 5.8, 29, 7.2, f"{N_CONF}/{N_FROZEN} confirmed", fc="#EAF4EF", ec=C["sbs13"], fs=SMALL_PT, weight="bold")
-fs.box(A, 64, fy - 3, 29, 7.2, f"nonPCAWG WGS: {rep_ok}/{rep_tot}\nreplicate (FWER ≤ 0.05)", fc="#EAF4EF", ec=C["sbs13"], fs=SMALL_PT)
+fs.box(A, 64, fy - 3, 29, 7.2, f"external tumours: {rep_ok}/{rep_tot}\nreplicate (FWER ≤ 0.05)", fc="#EAF4EF", ec=C["sbs13"], fs=SMALL_PT)
 fs.arrow(A, 26, fy + 3, 33, fy + 0.6, ms=4)
 fs.arrow(A, 26, fy + 7, 33, fy + 9.4, ms=4)
 fs.arrow(A, 56, fy + 0.6, 56, fy + 0.6, ms=1)
@@ -246,7 +246,7 @@ C1.spines["left"].set_visible(False)
 C1.set_xlabel("confirmed interactions\ninvisible to model (%)", labelpad=1)
 
 C2 = cv.ax(25, 110, 30, 12)
-rep = [("held-out PCAWG half", N_CONF, N_FROZEN), ("independent nonPCAWG", rep_ok, rep_tot)]
+rep = [("held-out PCAWG half", N_CONF, N_FROZEN), ("external tumours", rep_ok, rep_tot)]
 yy2 = np.arange(2)[::-1]
 for y_, (lab, k, n) in zip(yy2, rep):
     C2.barh(y_, k / n * 100, color=C["sbs13"], height=0.6)
@@ -258,7 +258,7 @@ C2.set_xlim(0, 100)
 C2.set_xticks([0, 50, 100])
 C2.spines["left"].set_visible(False)
 C2.set_xlabel("frozen interactions replicated (%)", labelpad=1)
-cv.text(4, 128.5, f"negative control SBS1 vs SBS5:\n{neg_pc} hits (PCAWG), {neg_np} hits (nonPCAWG)", fontsize=SMALL_PT, color=C["muted"])
+cv.text(4, 128.5, f"negative control SBS1 vs SBS5:\n{neg_pc} hits (PCAWG), {neg_np} hits (external)", fontsize=SMALL_PT, color=C["muted"])
 
 # ================================================================ panel d — hairpin titration
 cv.label("d", 62, 70)
@@ -299,7 +299,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 h = [Line2D([], [], color=C["sbs2"], lw=1.2, label="SBS2"), Line2D([], [], color=C["sbs13"], lw=1.2, label="SBS13"),
      Line2D([], [], color=C["ctrl"], lw=1.2, label="SBS5 (ctrl)"),
      Line2D([], [], color=C["ink"], lw=0.8, marker="o", ms=2.4, label="PCAWG val."),
-     Line2D([], [], color=C["ink"], lw=0.8, ls=(0, (2.2, 1.2)), marker="s", ms=2.4, mfc="white", label="nonPCAWG")]
+     Line2D([], [], color=C["ink"], lw=0.8, ls=(0, (2.2, 1.2)), marker="s", ms=2.4, mfc="white", label="external")]
 D.legend(handles=h, loc="upper left", frameon=False, fontsize=SMALL_PT, handlelength=1.8, borderaxespad=0.2, labelspacing=0.25)
 # ================================================================ panel e — hairpin-independence of (+2,+3)
 cv.label("e", 121, 70)
@@ -346,7 +346,7 @@ ES.set_xlabel("no-stem log-odds diff.", fontsize=SMALL_PT, labelpad=1)
 ES.set_ylabel("hairpin", fontsize=SMALL_PT, labelpad=1)
 ES.tick_params(labelsize=SMALL_PT)
 ES.text(-0.38, 0.43, f"r = {r_np:.3f}\n16 cells", fontsize=SMALL_PT, va="top", ha="left", fontweight="bold")
-cv.text(162, 106, f"no (−4,+2) stem,\nnonPCAWG:\n(+2,+3) G² = {g2_lin23:.0f}\n(p = {fs.fmt_p(p_lin23)})\n(−4,+2) G² = {g2_lin42:.1f}\n(n.s.)",
+cv.text(162, 106, f"no (−4,+2) stem,\nexternal tumours:\n(+2,+3) G² = {g2_lin23:.0f}\n(p = {fs.fmt_p(p_lin23)})\n(−4,+2) G² = {g2_lin42:.1f}\n(n.s.)",
         fontsize=SMALL_PT, color=C["muted"], linespacing=1.05)
 
 # ================================================================ panel f — two-stage model
