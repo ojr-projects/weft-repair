@@ -14,9 +14,9 @@
   - Opus explores, constructs, and visually audits figures (`figures/`).
   - Rich, slightly for-dummies legend rendered directly below each image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
-- [ ] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
+- [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
   - Complete draft (`manuscript/draft.md` or `.tex`) explicitly referencing the constructed figures and verified result artifacts (zero hard-coded stale numbers).
-- [ ] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
+- [x] **M4 — Independent Big-Picture Sense Check (Independent Neon Review Subagent)**
   - Fresh, clean-context Neon subagent reviews `manuscript/draft.md` for big-picture scientific sense, logical coherence, and whether the biological/clinical/methodological target & real-world payoff truly land (`manuscript/review_m4_neon.md`).
   - Substantive structural fixes integrated.
 - [ ] **M5 — Open-Ended Editorial & Visual Back-and-Forth (Claude Fable/Opus ↔ Gemini Neon)**

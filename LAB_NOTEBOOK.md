@@ -447,3 +447,16 @@
   4. [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) (**Section 1 ONLY** per `MANUSCRIPT_PROTOCOL.md` §1): Abstract figure purposes, decisive baselines, honest visual caveats, and verified source artifact paths for Main Figures 1–5 + Extended Data Figure 1 (zero chart-type, layout, or styling prescriptions).
 - **Checks:** Verified `42/42` cited artifact paths exist, zero chart-type prescriptions in `FIGURE_SPEC.md` §1, zero banned `verify_phase3_parity.py` phrases across `manuscript/*.md`, and all repo parity verifiers (`57/57`, `105/105`, `179/179`, `85/85`) + `unittest` (`19/19 OK`) passing.
 - **Next Stage:** Hand off [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) to **Claude Opus for Stage `M2`** (visual design, plotting scripts, baked-in for-dummies legends, visual audit, and Section 2 delivery).
+
+
+---
+
+## Entry 016 — Mode C Stages `M3` & `M4`: Full Manuscript Draft & Independent Sense Check — 2026-12-08
+
+- **M3 Draft ([`manuscript/draft.md`](manuscript/draft.md)):** Authored complete unified manuscript (~6,700+ words, Tables 1–2, Methods Table §4.6, `34` references) anchored panel-by-panel to Claude Opus's M2 figures (`figures/fig1_discovery`, `fig2_polbar`, `fig3_germline`, `fig4_somatic`, `fig5_normal_yeast`, `edfig1_governance`), incorporating all 20 `FIGURE_SPEC.md` §2 discrepancy reconciliations.
+- **M4 Independent Clean-Context Review ([`manuscript/review_m4_neon.md`](manuscript/review_m4_neon.md)):** Spawned a fresh `research` subagent (`fe863276-0180-4fd9-a54d-342225f9bcc4`) auditing big-picture arc, biological payoff, Methods §4.1 enclosure hygiene, and figure-text alignment (`Verdict: REVISE PRIOR TO M5`).
+- **M4 Substantive Fixes Integrated into `draft.md`:**
+  1. Disambiguated colliding hypothesis IDs (`PolBar-H1a..H4` in §2.2 vs `Mech-H4a/b`, `VCN-H5a/b`, `APOBEC-H1a/b`, `RFD-H3`, `Yeast-E1`, `AID-E2/E3` in §§2.3–2.4) and replaced the abrupt §2.1 `POLE` bridge with `Fig. 1b`'s pan-signature `(+2,+3)` bridge into `Fig. 2`.
+  2. Scrubbed internal workflow/audit codes (`AUDIT 1–4`, `Track P3-C/E`, `T03-S*`, `T11-S*`, `A4-S*`, `Fable E*`) out of Abstract/Introduction/Results/§§4.5–4.6 so they stay cleanly enclosed in Methods §4.1 and `Extended Data Fig. 1`, moved exhaustive statistics/sample-ID dumps into Results Tables 1–2, and defined `VCN`, `non-oNCO`, and `SBS17b`'s non-APOBEC biological payoff upfront.
+  3. Corrected `H2b` (`T_cond(off | diag)`) so it is accurately described as off-diagonal cross-base coupling (never `"RC-odd enrichment"`), harmonized `Fig. 2c` (`M2` zero-odd additive controls), `Fig. 1d,f` stem indexing (`-3:+1` closing pair vs `(-4,+2)` stem titration), `Fig. 4` `"outcome triangle"`, `Moore` composite donor `PD42565/PD43851`, `426` parity checks / `32` tests in §4.7 vs `ED Fig. 1` omission note, and `920/911` `splits/pcawg_v1/` provenance.
+- **Next Stage:** Ready for **Mode C — Stage M5** (`Claude Fable/Opus ↔ Gemini Neon` review, salt-grain triage `manuscript/m5_triage.md`, and final figure/text polish).
