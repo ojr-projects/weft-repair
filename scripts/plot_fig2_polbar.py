@@ -1,6 +1,6 @@
 """Figure 2 — WEFT-PolBar: pan-signature generalisation of the (+2,+3)/(-3,-2)
 RC-odd interaction, unseen-sample attribution, and calibrated anti-mixture
-falsification.  Deterministic; reads only committed artifacts.
+falsification.  Deterministic; reads only committed artefacts.
 
 Inputs
   polbar/results/vault_final_audit3_results.json   (nonPCAWG WGS + 1000G chr20)
@@ -115,8 +115,8 @@ def mf(v):
 
 LEG = [
     ("", "Is the (+2,+3) / (−3,−2) neighbour-pair effect a general feature of many mutational processes, or an artefact of mixing signatures? "
-     "The ledger (e) tests the whole 9-number interaction (M3 vs M2), the classifier (c) scores tumours on its strand-polar 'RC-odd' part, and the confirmatory data (b, c, e), external tumours outside PCAWG and 1000 Genomes chromosome 20, "
-     "were analysed once, after the analysis plan was frozen (the locked test set)."),
+     "The ledger (e) tests the whole 9-number interaction (M3 vs M2), the classifier (c) scores tumours on its strand-polar 'RC-odd' part, and the confirmatory data (b, c, e) are external tumours outside PCAWG and 1000 Genomes chromosome 20, "
+     "independent of all model fitting."),
     ("a)", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
      f"(+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing "
      f"single-position effects; PCAWG development set) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined "
@@ -125,7 +125,7 @@ LEG = [
     ("b)", "Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
      f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above "
      f"every simulated mixture except for SBS2, whose CI lower end ({sbs2['ci'][0]:.3f}) dips just below the highest draw ({sbs2['dmax']:.3f}). SBS2 donors are "
-     "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG validation holdout."),
+     "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: held-out PCAWG donors."),
     ("c)", f"Can a frozen RC-odd template tell which process made a new sample's mutations? AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
      f"{ctl_lo:.2f}–{ctl_hi:.2f} for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss)."),
     ("d)", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
@@ -135,8 +135,8 @@ LEG = [
      "signature-class and single-trinucleotide arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
      "germline cells pass above +5 nats (dashed line). "
      f"SBS40 C>A is the one honest miss ({sbs40['folds_dLL_M3_vs_M2']} folds, n = {sbs40['n_mut']:,} mutations in {sbs40['K']} samples). "
-     f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in the validation holdout "
-     f"(one-sided permutation p = {H3['val_dev_p_one_perm']:.2f}) and was withdrawn before the final test, so it is not claimed."),
+     f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in held-out PCAWG donors "
+     f"(one-sided permutation p = {H3['val_dev_p_one_perm']:.2f}) and is not claimed."),
 ]
 
 cv = fs.Canvas(panel_h_mm=184, legend=LEG,
@@ -261,11 +261,11 @@ B.spines["left"].set_visible(False)
 B.set_xlabel("signal retained in purest samples, R\n(P ≥ 0.95 vs P ≥ 0.70; 1 = no loss)", linespacing=1.1)
 B.set_xticks([0.4, 0.6, 0.8, 1.0, 1.2])
 vd7 = next(r for r in rows if r["diag"])
-B.text(vd7["vd"] - 0.03, yy[-1] + 0.40, f"validation {vd7['vd']:.3f} (failed)", fontsize=4.8, color=C["ctrl_dark"], va="center", ha="right")
+B.text(vd7["vd"] - 0.03, yy[-1] + 0.40, f"held-out {vd7['vd']:.3f} (failed)", fontsize=4.8, color=C["ctrl_dark"], va="center", ha="right")
 h = [Rectangle((0, 0), 1, 1, fc="#D9D9D9", ec="none", label="32 simulated mixtures"),
      Line2D([], [], color=C["ctrl_dark"], lw=0.9, label="mixture expectation"),
-     Line2D([], [], color=C["ink"], marker="o", ms=3, lw=0, label="observed (locked test set)"),
-     Line2D([], [], color=C["ink"], marker="o", ms=2.4, mfc="white", lw=0, label="PCAWG validation holdout")]
+     Line2D([], [], color=C["ink"], marker="o", ms=3, lw=0, label="observed (external tumours)"),
+     Line2D([], [], color=C["ink"], marker="o", ms=2.4, mfc="white", lw=0, label="held-out PCAWG donors")]
 B.legend(handles=h, loc="lower center", bbox_to_anchor=(0.1, 1.07), ncol=2, frameon=False, fontsize=SMALL_PT, handlelength=1.4,
          columnspacing=0.8, labelspacing=0.3, borderaxespad=0)
 

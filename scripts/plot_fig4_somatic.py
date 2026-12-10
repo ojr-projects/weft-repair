@@ -1,6 +1,6 @@
 """Figure 4 — Somatic APOBEC causal triangle across four cancer cohorts and
 replication-fork (lagging vs leading strand) invariance across OK-Seq lineages.
-Deterministic; reads only committed artifacts.
+Deterministic; reads only committed artefacts.
 
 Inputs
   results/v03_dev_dryrun_confirmatory.json                (PCAWG DEV)
@@ -36,22 +36,22 @@ def ci_of(h):
 
 COH = [
     ("PCAWG", "development · 91 donors", dev, "dev"),
-    ("PCAWG", "validation · 81 donors", val, "val"),
-    ("External", "locked test · 307 samples", vf, "vault"),
-    ("POG570", f"extension · {pog['qc_counts']['n_donors_retained']} donors", pf, "p3"),
+    ("PCAWG", "held-out · 81 donors", val, "val"),
+    ("External", "independent test · 307 samples", vf, "vault"),
+    ("POG570", f"metastatic · {pog['qc_counts']['n_donors_retained']} donors", pf, "p3"),
 ]
 assert dev["n_donors"] == 91 and val["n_donors"] == 81 and vf["n_donors"] == 307
 
 H3_ROWS = [
     ("PCAWG development", dev["H3_RFD_TOST_equivalence"], False),
-    ("PCAWG validation", val["H3_RFD_TOST_equivalence"], False),
-    ("External, locked test", vf["H3_RFD_TOST_equivalence"], False),
+    ("PCAWG held-out", val["H3_RFD_TOST_equivalence"], False),
+    ("External tumours", vf["H3_RFD_TOST_equivalence"], False),
     ("POG570 constitutive", pf["H3_constitutive_RFD_TOST"], False),
     ("  IMR90", lin["IMR90"], False),
     ("  GM06990", lin["GM06990"], False),
     ("  K562", lin["K562"], False),
     ("  HeLa-S3", lin["HeLa_S3"], False),
-    ("POG570 v1 (strand bug)", pf1["H3_constitutive_RFD_TOST"], True),
+    ("POG570 first run (strand error)", pf1["H3_constitutive_RFD_TOST"], True),
 ]
 ratios = [r[1]["lag_to_lead_ratio"] for r in H3_ROWS if not r[2]]
 margin = pf["H3_constitutive_RFD_TOST"]["tost_margin"]
@@ -62,8 +62,8 @@ vd = val["H3_RFD_TOST_equivalence"]
 LEG = [
     ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split; "
      "γ measures how differently two mutation types use that downstream context (0 = no difference). The external tumours were also "
-     "used in Fig. 2, so those two results are not independent of each other, and POG570 is a later pre-registered extension cohort."),
-    ("a)", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A, whereas C>A "
+     "used in Fig. 2, so those two results are not independent of each other, and POG570 is a further independent cohort."),
+    ("a)", "SBS13 makes C>G and C>A; SBS2 makes C>T. The predicted pattern is a lopsided triangle: C>G differs strongly from C>A, whereas C>A "
      "and C>T stay close (|γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; "
      "purple and orange cells favour opposite outcomes of the pair; PCAWG development set, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one "
      "strong pattern; the C>A-vs-C>T table is almost blank."),
@@ -72,11 +72,11 @@ LEG = [
     ("c)", f"C>G vs C>A (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; C>A vs C>T (grey) stays inside "
      "the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC "
      "(YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA)."),
-    ("d)", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the pre-registered ±{margin:.2f} equivalence zone; "
-     f"the PCAWG validation interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
+    ("d)", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the ±{margin:.2f} equivalence threshold; "
+     f"the held-out PCAWG interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
      f"'bounded', not 'zero'. Right: lagging strands still receive {min(ratios):.2f}–{max(ratios):.2f}× more APOBEC mutations. The hollow grey row is the "
-     "archived first POG570 run, whose strand-orientation bug flattened the lagging excess and failed the test; the corrected rerun was made after "
-     "seeing that failure."),
+     "first POG570 run, whose strand-indexing error flattened the lagging excess and failed the test; the corrected rerun followed that "
+     "failure (Extended Data Note 1)."),
 ]
 
 LEG = [(l, b.replace("(-0.", "(−0.").replace(" -0.", " −0.")) for l, b in LEG]

@@ -1,7 +1,7 @@
 """Extended Data Figure 3 — Exploratory human-cell knockout benchmarks scored against frozen
 PCAWG development-set templates: Petljak 2022 APOBEC/repair knockouts in cancer cell lines and
 Zou 2021 iPSC repair knockouts (low-df rescue). Exploratory, development-set only, not pre-registered.
-Deterministic; reads only committed artifacts.
+Deterministic; reads only committed artefacts.
 
 Inputs
   results/v02_petljak_causal_ko.json     (194 clones, 125,930 SNVs)

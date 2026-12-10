@@ -48,6 +48,32 @@
     - *Builder:* `scripts/build_manuscript_pdf.py` now runs the §2.3 lint gate. It checks the author, the three abstract labels, ≤ 275 words, zero process tokens in Abstract and Results, zero body backticks or bold-for-emphasis, no figure-legend section, and citations [1]–[39] in order of first appearance. It then loads `docs/templates/MANUSCRIPT_PREAMBLE.tex` (Latin Modern, 24 mm margins, 1.12 leading, navy links, no line numbers).
     - *PDF:* 28 pages, byte-reproducible, with zero missing glyphs and zero overfull boxes. Main figures are full-page floats after the Results paragraph that first cites them; Extended Data figures use `\fullpagefigure`; tables up to 15 rows never split. Every page was inspected.
     - *Integrity:* the parity verifiers pass 57/57 + 105/105 + 179/179 + 85/85, plus 19/19 Python and 13/13 Rust tests.
+  - *§2.4 house-style pass (Opus, 2026-12-10, after `81d39da`):*
+    - *Legends:* `scripts/figstyle.py` now draws a #BDBDBD 0.45 pt hairline 2 mm above the title with 5 mm margins. Line height is 1.25; gaps are 0.25 × lh after the title and 0.30 × lh after the overview and between panels. Panel labels have one shared hanging-indent gutter. Wrapping uses a balanced dynamic-programming (Knuth–Plass-style) wrapper that penalises runt final lines (< 25% of the measure, or ≤ 2 words under 14 characters). Relational, numeric and unit expressions are bound, and *p*/*r*/*n*/*z* are set in italic.
+    - *Main-figure text:* "pre-registered", "locked test", "validation holdout" and "withdrawn before the final test" were removed (they now read "independent test", "held-out", "threshold" or "not claimed"). The Fig. 4 POG570 rows now say "metastatic" and "first run (strand error)". Fig. 3e is vertically centred on panel d.
+    - *Draft:*
+      - The title, Supplementary table titles, all column headers and Extended Data Note 1 are in sentence case.
+      - British spelling is used throughout the prose (reference titles are kept verbatim).
+      - Every e-notation number is now in × 10ⁿ form.
+      - "Methods §4.4" became "Methods 4.4".
+      - The GitHub URL is in *Code and data availability*.
+      - References use the house format `[n] Authors (Year). Title. *Journal* **vol**, pages. DOI`. No issue numbers were added, because none were verified.
+      - Process labels were removed from Tables 2 and S2/S3 ("held-out", "external tumours", "independent test", "corrected strand indexing").
+      - Table S5 is titled as the provenance/traceability table, so it is the only place raw paths appear.
+      - Extended Data Note 1 was tightened from 548 to about 470 words, so it fits on one page. A duplicated model-roles sentence was dropped; the roles are already stated in *Code and data availability*.
+    - *Builder:*
+      - The §2.4.8 lint gate checks: the GitHub URL, e-notation, raw `_`, monotonic Table 1/2 and S1–S5 order, the `Extended Data Note 1 |` header, `[n]` references with a DOI (exempt: [12] ISBN, [39] JSTOR), US spellings in the prose and in every figure-script string, and process labels in main-figure text.
+      - Tables:
+        - `\busyrowsep` is added automatically whenever any body row wraps (all 7 tables do).
+        - Captions read `Table N | Title.` in bold with a trailing period, ragged-right, unhyphenated, with the last two words tied.
+        - Path breaks occur only at `/` `_` `,`.
+        - Fractions like 5/5 never split.
+      - Italic statistical symbols and `~` ties around relations; `\relpenalty`/`\binoppenalty` = 10000.
+      - References use `preprintrefs`, with DOIs that break only at `/`.
+      - Extended Data starts with `\fullpagefigurebanner` atop ED Fig. 1, with no stub page.
+    - *PDF:* 27 pages, with zero overfull boxes and zero missing glyphs. Every page was inspected.
+    - *Integrity:* the parity verifiers again pass 57/57, 105/105, 179/179 and 85/85, plus 19/19 Python tests.
+    - *Template (still open):* the four issues below remain in `docs/templates/MANUSCRIPT_PREAMBLE.tex` and are worked around in the builder. There is also a fifth: `\fullpagefigurebanner` has the same `center` overflow and is redefined the same way.
     - *Template fixes applied by the builder (flagged for the portfolio template):* (1) tectonic cannot resolve the font family names, so the same Latin Modern fonts are loaded by file name; (2) `amssymb` after `unicode-math` is fatal under XeLaTeX ("`\eth` already defined"), so it is dropped; (3) `\fullpagefigure`'s `center` environment overflows for figures taller than ~262 mm and leaves a blank page, so the builder redefines it with the same geometry; (4) Latin Modern text lacks γ ρ ≈ ≤ ≥, so they are set from Latin Modern Math.
 - [ ] **M7 — O.J.R. Deep Read, Sign-Off & Asset Release**
   - Final package assembled:

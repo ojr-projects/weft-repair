@@ -1,6 +1,6 @@
 """Figure 5 — Normal human epithelium, yeast Ung1 stage dissection, and the
 sample-size boundaries of the Phase 3 extensions. Deterministic; reads only
-committed artifacts.
+committed artefacts.
 
 Inputs
   results/p3c_normal_tissue_confirmatory.json
@@ -75,7 +75,7 @@ LEG = [
      "exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge."),
     ("b)", "Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty "
      "(abasic) site is copied by error-prone polymerases that insert C or A, giving C>G or C>A. Deleting UNG1 (ung1Δ) closes the lower route."),
-    ("c)", "Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 pre-registered tests. Contrasts that cross the Ung1 step (orange) "
+    ("c)", "Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 tests. Contrasts that cross the Ung1 step (orange) "
      "are positive, while C>T-vs-C>T controls with and without Ung1 sit at 0. This is consistent with the signal arising after uracil excision; it "
      "does not prove it. Taylor 2013 yeast AID/APOBEC3G and Machado 2022 human B-cell AID were not detected, but their intervals are so wide that "
      "this is 'not measurable at this sample size', not 'absent'."),

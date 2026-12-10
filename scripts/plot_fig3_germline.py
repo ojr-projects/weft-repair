@@ -1,6 +1,6 @@
 """Figure 3 — Orthogonal symmetry split in human germline and selection-free de
 novo mutations: RC-even duplex mechanics upstream vs RC-odd transversion
-splitting downstream.  Deterministic; reads only committed artifacts.
+splitting downstream.  Deterministic; reads only committed artefacts.
 
 Inputs
   results/v03_dev_dryrun_confirmatory.json        (1000G chr22, DEV)
@@ -36,8 +36,8 @@ def passes(fam, key):
 # cohort rows: (label, sublabel, family dict, pass dict, kind)
 COH = [
     ("1000G chr22", "development", dev, None, "pop"),
-    ("1000G chr18", "validation", val, None, "pop"),
-    ("1000G chr20", "locked test", vf, vf["family2_pass_at_005"], "pop"),
+    ("1000G chr18", "held-out", val, None, "pop"),
+    ("1000G chr20", "independent test", vf, vf["family2_pass_at_005"], "pop"),
     ("deCODE 2025", "trio de novo", dec, dec["family_pass_at_005"], "dnm"),
     ("HGDP chr21", "929 genomes", hgdp, hgdp["family_pass_at_005"], "pop"),
     ("CEPH 2019", "3-gen de novo", ceph, ceph["family_pass_at_005"], "dnm"),
@@ -63,7 +63,7 @@ LEG = [
      "on its own. Blue sits far right of orange everywhere it has power: the upstream effect is mostly symmetric DNA mechanics."),
     ("d)", "Downstream: z-score of the RC-odd (+2,+3) term for C>G vs C>T (black circles) and C>A vs C>T (blue squares); grey diamonds compare the two "
      "transversions with each other. The shaded zone is |z| < 1.96 (not significant). Both transversions differ from C>T, but not from each other. CEPH points the same way but is "
-     f"underpowered (its pre-registered pooled-transversion test reaches z = {ceph_tv:+.2f}). Hollow row: HGDP singletons (variants seen once)."),
+     f"underpowered (its pooled-transversion test reaches z = {ceph_tv:+.2f}). Hollow row: HGDP singletons (variants seen once)."),
     ("e)", "deCODE mutations split by the parent they came from (black circles C>G vs C>T, blue squares C>A vs C>T; bars = 95% CI). Fathers contribute about four times more mutations "
      f"({par['paternal']['n_pass_noncpg_snvs']:,} vs {par['maternal']['n_pass_noncpg_snvs']:,}), so maternal estimates are noisier, "
      f"but the (+2,+3) pattern does not differ between parents (2×2 test p = {p_dd_cg:.2f} for C>G, {p_dd_ca:.2f} for C>A)."),
@@ -212,7 +212,7 @@ D.legend(handles=h, loc="center right", bbox_to_anchor=(1.03, 0.3), frameon=Fals
 
 # ================================================================ panel e — parent of origin
 cv.label("e", 146, 56)
-E = cv.ax(159, 66, 18, 42)
+E = cv.ax(159, 69, 18, 42)  # vertically centred on panel d (axes 64-116 mm)
 xs = {"maternal": 0, "paternal": 1}
 for who, x in xs.items():
     fam = par[who]
@@ -226,8 +226,8 @@ E.set_ylim(-0.65, 1.45)
 E.set_xticks([0, 1])
 E.set_xticklabels(["mother", "father"])
 E.set_ylabel("RC-odd (+2,+3) effect (±95% CI)", fontsize=SMALL_PT)
-E.text(0.5, 1.43, f"mother vs father\np = {p_dd_cg:.2f} (C>G)\np = {p_dd_ca:.2f} (C>A)", ha="center", va="top", fontsize=4.8,
+E.text(0.5, 1.43, f"mother vs father\n$p$ = {p_dd_cg:.2f} (C>G)\n$p$ = {p_dd_ca:.2f} (C>A)", ha="center", va="top", fontsize=4.8,
        linespacing=1.05)
-cv.text(152, 59.5, "deCODE parent of origin", fontsize=SMALL_PT, color=C["muted"])
+cv.text(152, 63.5, "deCODE parent of origin", fontsize=SMALL_PT, color=C["muted"])
 
 cv.save("fig3_germline")

@@ -2,7 +2,7 @@
 mutational processes, external-tumour effect-size replication, and the POLE
 downstream-only footprint. Adapted (re-drawn, not copied) from panels a-c of the
 WEFT v1 atlas figure; WEFT v1 panel d (10.3-bp nucleosome wave) is deliberately
-excluded (reserved for weft-phase). Deterministic; reads only committed artifacts.
+excluded (reserved for weft-phase). Deterministic; reads only committed artefacts.
 
 Inputs (byte-identical copies of WEFT v1 benchmarks/results/, see weft_v1_discovery/README.md)
   weft_v1_discovery/results/a1_nonpcawg/wgs_dd/*.order2.tsv        (11 contrasts, external WGS)

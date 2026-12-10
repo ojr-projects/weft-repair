@@ -1,6 +1,6 @@
 """Figure 1 — Stage-0 discovery: long-range context interactions and the
 two-stage (hairpin recognition vs downstream outcome) decomposition of APOBEC
-mutagenesis.  Deterministic; reads only committed artifacts.
+mutagenesis.  Deterministic; reads only committed artefacts.
 
 Inputs
   weft_v1_discovery/results/p5_pcawg/p5_pcawg_summary.json
@@ -89,7 +89,7 @@ null_ma = e6[0]["orders"]
 # ---------------------------------------------------------------- legend
 LEG = [
     ("", "Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later "
-     "pre-registered confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, "
+     "confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, "
      "beyond what each base does on its own."),
     ("a)", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. "
      f"PCAWG tumours were split 50/50 by donor: interactions found in one half ({N_FROZEN} frozen pairs) were re-tested in the other half, "
@@ -105,7 +105,7 @@ LEG = [
      "closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched "
      "(odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1."),
     ("e)", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
-     f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in external tumours; {r_pc:.2f} in PCAWG validation), "
+     f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in external tumours; {r_pc:.2f} in held-out PCAWG donors), "
      f"so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC "
      f"purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² {lad[0][1][2]:.0f} in all sites, {lad[1][1][2]:.0f} with every hairpin removed, and "
      f"{lad[2][1][2]:.0f} (p = {fs.fmt_p(lad[2][1][3])}) in hairpin-free TCA only."),

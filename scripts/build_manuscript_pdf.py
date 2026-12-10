@@ -3,16 +3,21 @@
 
     python3 scripts/build_manuscript_pdf.py                 # -> manuscript/weft_repair_manuscript.pdf
     python3 scripts/build_manuscript_pdf.py --tex out.tex   # also keep the generated LaTeX
-    python3 scripts/build_manuscript_pdf.py --lint-only     # run the §2.3 pre-typeset lint gate only
+    python3 scripts/build_manuscript_pdf.py --lint-only     # run the §2.3 + §2.4 pre-typeset lint gate only
 
 Sources of truth: ``manuscript/draft.md`` (title block, structured abstract, prose, equations,
 tables, references, Extended Data Note 1, Supplementary Tables) and ``figures/*.pdf`` (main and
 Extended Data figures, each carrying its canonical ``Fig. N | Title`` + ``a)``/``b)`` legend).
 
-Pipeline (MANUSCRIPT_PROTOCOL §2.3):
-  1. Pre-typeset lint gate (author, structured abstract <= 275 words, zero process tokens in the
-     Abstract and Results, zero body backticks / bold-for-emphasis, no duplicate figure-legend
-     section, numbered citations in order of first appearance). Any failure aborts the build.
+Pipeline (MANUSCRIPT_PROTOCOL §2.3 + §2.4):
+  1. Pre-typeset lint gate. §2.3: author, structured abstract <= 275 words, zero process tokens in
+     the Abstract and Results, zero body backticks / bold-for-emphasis, no duplicate figure-legend
+     section, numbered citations in order of first appearance. §2.4: GitHub URL in Code and data
+     availability, zero computer e-notation, zero raw underscores outside math/code/URLs and the
+     traceability table, monotonic Table 1, 2 / S1, S2 ... order, an "Extended Data Note 1 |"
+     header, bracketed [n] references with https://doi.org/ links, zero US spellings in the prose
+     and in the figure scripts' strings, and no process labels in main-figure text. Any failure
+     aborts the build.
   2. A small dependency-free Markdown -> LaTeX converter for the exact Markdown subset used by
      draft.md (headings, paragraphs, numbered lists, pipe tables, $...$/$$...$$ math, *italic*,
      **bold** abstract labels and reference volumes, `code`, bare URLs).
@@ -20,6 +25,11 @@ Pipeline (MANUSCRIPT_PROTOCOL §2.3):
      Mono, 24 mm margins, 1.12 leading, booktabs, navy links, no line numbers), compiled with
      XeLaTeX via ``tectonic``. SOURCE_DATE_EPOCH is pinned to the last git commit touching
      draft.md, so the PDF is byte-reproducible.
+
+House style (§2.4): table captions "Table N | Title." in bold with the last two words tied; bold
+column headers; automatic \\busyrowsep grey rules whenever any body row wraps; italic statistical
+symbols and no-break spaces inside short relational / numeric / unit expressions; references in the
+template's preprintrefs list, with DOIs that break only at "/" boundaries.
 
 Layout: main figures are full-page floats placed right after the Results paragraph that first
 cites them (180 mm wide, overhanging the 162 mm text block to 15 mm side margins); Extended Data
@@ -67,6 +77,7 @@ EXTRA_PREAMBLE = r"""
 \urlstyle{same}
 \setlength{\emergencystretch}{3em}
 \clubpenalty=10000 \widowpenalty=10000
+\relpenalty=10000 \binoppenalty=10000  % never split a short inline relation such as $p = 0.04$
 \setcounter{totalnumber}{4}\renewcommand{\floatpagefraction}{0.5}
 % The template's \fullpagefigure wraps the image in a center environment whose extra vertical
 % space overflows the page for figures taller than ~262 mm, leaving a blank page before them.
@@ -76,7 +87,20 @@ EXTRA_PREAMBLE = r"""
   \newgeometry{top=12mm,bottom=14mm,left=15mm,right=15mm,footskip=6mm}%
   \thispagestyle{plain}%
   \vspace*{\fill}%
-  \noindent\makebox[\textwidth][c]{\includegraphics[width=180mm,height=\dimexpr\textheight-4mm\relax,keepaspectratio]{#1}}\par
+  \noindent\makebox[\textwidth][c]{\includegraphics[width=180mm,height=\dimexpr\textheight-12mm\relax,keepaspectratio]{#1}}\par
+  \vspace*{\fill}%
+  \clearpage
+  \restoregeometry
+}
+% Same fix for the banner variant (the Extended Data heading atop Extended Data Fig. 1).
+\renewcommand{\fullpagefigurebanner}[2]{%
+  \clearpage
+  \newgeometry{top=12mm,bottom=14mm,left=15mm,right=15mm,footskip=6mm}%
+  \thispagestyle{plain}%
+  \phantomsection\pdfbookmark[0]{#1}{edbanner}%
+  {\normalfont\large\bfseries #1\par}\vspace{4pt}%
+  \vspace*{\fill}%
+  \noindent\makebox[\textwidth][c]{\includegraphics[width=180mm,height=\dimexpr\textheight-14mm\relax,keepaspectratio]{#2}}\par
   \vspace*{\fill}%
   \clearpage
   \restoregeometry
@@ -87,6 +111,17 @@ EXTRA_PREAMBLE = r"""
 PROCESS_TOKENS = r"pre-regist|cryptograph|single-shot|one-shot|single-pass|unseal|VAL_DEV|VAULT_FINAL|" \
                  r"intermediate validation|post-audit|retir.*hypothesis|post-unblind|validation holdout|locked test set"
 ABSTRACT_MAX_WORDS = 275
+# §2.4.5 / §2.4.8(viii): common US spellings; quoted external identifiers (reference titles, code
+# paths, URLs, matplotlib keywords) are exempt.
+US_SPELLING = (r"\b(?:tumors?|colors?|colored|analyz\w*|model(?:ing|ed)|localiz\w*|artifacts?|generaliz\w*|"
+               r"regulariz\w*|characteriz\w*|standardiz\w*|favor(?:s|ed|ing|able)?|neighbor\w*|cent(?:er|ered|ers)|"
+               r"summariz\w*|organiz\w*|normaliz\w*|stabiliz\w*|optimiz\w*|minimiz\w*|maximiz\w*|recogniz\w*|"
+               r"esophag\w*|behavior\w*|label(?:ed|ing)|randomiz\w*|parameteriz\w*|utiliz\w*|emphasiz\w*|"
+               r"polariz\w*|visualiz\w*|prioritiz\w*|harmoniz\w*|catalogs?|"
+               r"\w{3,}(?<![sS])iz(?:e|ed|es|ing|ations?)|\w+yz(?:e|ed|es|ing))\b")  # generic -ize / -yze
+MPL_KEYWORDS = {"center", "lower center", "upper center", "center left", "center right", "center_baseline"}
+DOI_EXEMPT = {12: "ISBN", 39: "jstor.org"}  # a book, and a 1979 journal article without a DOI
+MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal"
 LABELS = ("**Motivation:**", "**Results:**", "**Conclusion:**")
 
 
@@ -117,6 +152,32 @@ def cite_order(text: str) -> list[int]:
     return seen
 
 
+def strip_exempt(text: str) -> str:
+    """Drop math, code spans and URLs: identifiers exempt from the prose checks."""
+    text = re.sub(r"\$\$.+?\$\$|\$[^$]+\$", " ", text)
+    text = re.sub(r"`[^`]*`", " ", text)
+    return re.sub(r"https?://\S+", " ", text)
+
+
+def figure_script_strings() -> list[tuple[str, int, str]]:
+    """Every string literal in the figure scripts (legends, labels, annotations), minus docstrings."""
+    import io
+    import tokenize
+    out = []
+    for p in sorted((ROOT / "scripts").glob("plot_*.py")) + [ROOT / "scripts" / "figstyle.py"]:
+        prev = None
+        for t in tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline):
+            if t.type == tokenize.STRING:
+                body = re.sub(r"^[rRfFbBuU]*(\"\"\"|'''|\"|')|(\"\"\"|'''|\"|')$", "", t.string)
+                docstring = t.string.lstrip("rRfFbBuU").startswith(('"""', "'''")) and \
+                    (prev is None or prev.type in (tokenize.NEWLINE, tokenize.INDENT, tokenize.NL))
+                if body not in MPL_KEYWORDS and not docstring:
+                    out.append((p.name, t.start[0], body))
+            if t.type not in (tokenize.COMMENT, tokenize.NL):
+                prev = t
+    return out
+
+
 def lint(md: str) -> list[str]:
     errs = []
     if AUTHOR not in md[: md.index("## Abstract")]:
@@ -135,8 +196,8 @@ def lint(md: str) -> list[str]:
     for name, txt in (("Abstract", abstract), ("Results", results)):
         for m in re.finditer(PROCESS_TOKENS, txt, re.I):
             errs.append(f"process token '{m.group(0)}' in {name}: …{txt[max(0, m.start() - 40):m.end() + 20]}…")
-    body = section(md, "## Abstract", "## Code and Data Availability") + \
-        section(md, "### Extended Data Note 1", "## Supplementary Material")
+    body = section(md, "## Abstract", "## Code and data availability") + \
+        section(md, "### Extended Data Note 1", "## Supplementary material")
     for ln in body.splitlines():
         if ln.startswith(("|", "#")):
             continue
@@ -147,13 +208,52 @@ def lint(md: str) -> list[str]:
             errs.append(f"bold-for-emphasis in body prose: {bold}")
     if re.search(r"^##+ .*Figure (Captions|Legends)", md, re.M | re.I):
         errs.append("duplicate '## Figure Captions/Legends' section present")
-    cited = section(md, "# ", "## References") + section(md, "## Extended Data", "## Supplementary Material")
+    cited = section(md, "# ", "## References") + section(md, "## Extended Data", "## Supplementary material")
     seen = cite_order(cited)
     if seen != list(range(1, len(seen) + 1)):
         errs.append(f"citations not numbered by first appearance: {seen}")
-    nref = len(re.findall(r"^\d+\. ", section(md, "## References", "## Extended Data"), re.M))
-    if nref != len(seen):
-        errs.append(f"{nref} references listed but {len(seen)} cited")
+    # ---- §2.4.8 extended gate
+    refs = section(md, "## References", "## Extended Data")
+    if re.search(r"^\d+\. ", refs, re.M):
+        errs.append("references must be bracketed '[n]' entries, not '1.'")
+    entries = re.findall(r"^\[(\d+)\] (.+)$", refs, re.M)
+    if [int(n) for n, _ in entries] != list(range(1, len(seen) + 1)):
+        errs.append(f"{len(entries)} '[n]' references listed for {len(seen)} cited, or out of order")
+    for n, ref in entries:
+        if not re.match(r".+? \(\d{4}\)\. \S", ref):
+            errs.append(f"reference [{n}] not in the 'Authors (Year). Title.' house format")
+        if "https://doi.org/" not in ref and DOI_EXEMPT.get(int(n), "\x00") not in ref:
+            errs.append(f"reference [{n}] lacks an https://doi.org/ link")
+    cda = section(md, "## Code and data availability", "## References")
+    if "https://github.com/ojr-projects/" not in cda:
+        errs.append("Code and data availability lacks the https://github.com/ojr-projects/<repo> URL")
+    trace = md[md.index("### Supplementary Table S5"):]  # the provenance / traceability table (last block)
+    prose = strip_exempt(md.replace(refs, "").replace(trace, ""))
+    for m in re.finditer(r"\b\d+(?:\.\d+)?e[-+]?\d+\b", prose):
+        errs.append(f"computer e-notation '{m.group(0)}'")
+    for ln in prose.splitlines():
+        if "_" in ln:
+            errs.append(f"raw underscore outside math/code/URLs: {ln.strip()[:80]}…")
+    for kind, rx, head in (("main", r"\bTable (\d+)\b", r"^### Table (\d+) \| \S"),
+                           ("supplementary", r"\bTable S(\d+)\b", r"^### Supplementary Table S(\d+) \| \S")):
+        first: list[int] = []
+        for m in re.finditer(rx, md):
+            if int(m.group(1)) not in first:
+                first.append(int(m.group(1)))
+        if first != list(range(1, len(first) + 1)):
+            errs.append(f"{kind} tables not cited/placed in monotonic order: {first}")
+        heads = [int(k) for k in re.findall(head, md, re.M)]
+        if heads != list(range(1, len(heads) + 1)):
+            errs.append(f"{kind} table captions not '... N | Title' in order: {heads}")
+    if not re.search(r"^### Extended Data Note 1 \| \S", md, re.M):
+        errs.append("missing 'Extended Data Note 1 | Title' pipe header")
+    for m in re.finditer(US_SPELLING, strip_exempt(md.replace(refs, "")), re.I):
+        errs.append(f"US spelling '{m.group(0)}' in manuscript prose")
+    for name, line, txt in figure_script_strings():
+        for m in re.finditer(US_SPELLING, txt, re.I):
+            errs.append(f"US spelling '{m.group(0)}' in {name}:{line}")
+        if name.startswith("plot_fig") and ".json" not in txt and re.search(MAIN_FIG_PROCESS, txt):
+            errs.append(f"process label in main-figure text {name}:{line}: {txt[:60]}")
     return errs
 
 
@@ -174,7 +274,7 @@ def esc_code(s: str) -> str:
     for ch in s:
         e = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
              "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\^{}", "$": r"\$"}.get(ch, ch)
-        out.append(e + (r"\allowbreak{}" if ch in "/_,.{-" else ""))
+        out.append(e + (r"\allowbreak{}" if ch in "/_," else ""))  # §2.4.3: never strand ".json" alone
     if out and out[-1].endswith(r"\allowbreak{}"):  # never break between a path and its closing punctuation
         out[-1] = out[-1][: -len(r"\allowbreak{}")]
     return r"\texttt{" + "".join(out) + "}"
@@ -192,12 +292,18 @@ def inline(s: str, cell: bool = False) -> str:
     s = re.sub(r"\$(.+?)\$", lambda m: stash("$" + m.group(1) + "$"), s)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: m.group(1), s)  # links -> text
     s = re.sub(r"https?://\S+?(?=[\s)]*$|\s)", lambda m: stash(r"\url{" + m.group(0) + "}"), s)
+    # §2.4.6 italic statistical symbols (p, r, n, N, Z, R, t, q, K, M, T, P) before a relation and a number
+    s = re.sub(r"(?<![\w*\\{$|])([prnNZRtqKMTP])(?=\s*[=<>≤≥]\s*[−+\-\d.\x00])", "\x02\\1\x03", s)
+    # §2.4.3 bind short relational / numeric / unit expressions with no-break spaces
+    s = re.sub(r"(?<=\S) ([=<>≤≥≈±×]) (?=\S)", "\x01\\1\x01", s)
+    s = re.sub(r"(\d%?) (CI\b)", "\\1\x01\\2", s)
     s = esc_text(s)
+    s = s.replace("\x01", "~").replace("\x02", r"\textit{").replace("\x03", "}")
     if cell:  # table cells: allow line breaks after slashes in long slash-joined names
-        s = s.replace("/", r"/\allowbreak{}")
-    s = re.sub(r"\b(Figs?\.|Tables?|Table S\d|§|Methods §) (?=[\dS])", r"\1~", s)
+        s = re.sub(r"/(?![\d ])", r"/\\allowbreak{}", s)  # never inside "5/5" fractions
+    s = re.sub(r"\b(Figs?\.|Figs|Tables?|Table S\d|§|Methods|Methods §) (?=[\dS])", r"\1~", s)
     s = re.sub(r"(Extended Data|Supplementary) (?=(Fig|Table|Note))", r"\1~", s)
-    s = re.sub(r"(\d) (bp|nt|kb|df|donors\b)", r"\1~\2", s)
+    s = re.sub(r"(\d) (bp|nt|kb|df|nats|SNVs|donors\b|samples\b|clones\b)", r"\1~\2", s)
     s = re.sub(r"(?<![\w*\\])\*\*(?!\s)(.+?)(?<!\s)\*\*(?![\w*])", r"\\textbf{\1}", s)
     s = re.sub(r"(?<![\w*\\])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\\textit{\1}", s)
     return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], s)
@@ -236,7 +342,27 @@ def main_figure_float(n: int) -> str:
 
 
 def ed_figures() -> str:
-    return "\n".join(rf"\fullpagefigure{{{figpath(stem).as_posix()}}}" for stem in ED_FIGS.values())
+    """Extended Data heading atop ED Fig. 1 (no orphan stub page), then the other ED figures."""
+    stems = list(ED_FIGS.values())
+    return "\n".join([rf"\fullpagefigurebanner{{Extended Data}}{{{figpath(stems[0]).as_posix()}}}"]
+                     + [rf"\fullpagefigure{{{figpath(st).as_posix()}}}" for st in stems[1:]])
+
+
+def doi_link(url: str) -> str:
+    """Clickable navy DOI that can break only at its '/' boundaries, so no 2-4 trailing characters
+    ever strand on a new line (§2.4.3)."""
+    parts = re.split(r"(?<=/)", url.replace("https://", ""))
+    shown = r"\allowbreak{}".join(r"\mbox{\nolinkurl{" + ("https://" if k == 0 else "") + p + "}}"
+                                  for k, p in enumerate(parts) if p)
+    return r"\href{" + url.replace("%", r"\%").replace("#", r"\#") + "}{" + shown + "}"
+
+
+def reference(item: str) -> str:
+    body = re.sub(r"^\[\d+\] ", "", item)
+    m = re.search(r" (https?://\S+)$", body)
+    if not m:
+        return inline(body)
+    return inline(body[: m.start()]) + " " + doi_link(m.group(1))
 
 
 def fig_mentions(text: str) -> set[int]:
@@ -247,17 +373,39 @@ def fig_mentions(text: str) -> set[int]:
 
 
 # ---------------------------------------------------------------- block conversion
-def table(rows: list[str], small: str, cap: str, rules: bool = False) -> str:
+TEXT_MM = 162.0                                         # 210 mm A4 minus 2 x 24 mm margins
+CHAR_MM = {r"\footnotesize": 1.30, r"\scriptsize": 1.13}  # mean Latin Modern glyph advance at 8 / 7 pt
+
+
+def cell_len(c: str) -> int:
+    """Approximate rendered character count (math by its visible glyphs, e.g. 5.058 x 10^-36 = 11)."""
+    def math_len(m: re.Match) -> str:
+        vis = re.sub(r"\\mathrm|\\mathbb|[{}^_ ]", "", m.group(0)[1:-1])
+        return "x" * len(re.sub(r"\\[A-Za-z]+", "x", vis))
+    return len(re.sub(r"\$[^$]*\$", math_len, c).replace("`", "").replace("*", ""))
+
+
+def wrapped_lines(cell: str, col_mm: float, char_mm: float) -> int:
+    per_line = max(1, int((col_mm - 2 * 1.23) / char_mm))  # minus 3.5 pt tabcolsep each side
+    return -(-cell_len(cell) // per_line)
+
+
+def table(rows: list[str], small: str, cap: str) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
     n = len(head)
-    raw = [max(len(re.sub(r"\$[^$]*\$|`|\\\w+", "xx", r[j])) for r in [head] + body) for j in range(n)]
+    raw = [max(cell_len(r[j]) for r in [head] + body) for j in range(n)]
     w = [min(max(x, 6), 70) ** 0.5 for x in raw]
     w = [n * x / sum(w) for x in w]
     spec = "".join(rf">{{\hsize={x:.3f}\hsize}}Y" for x in w)
+    # §2.4.2: thin grey \busyrowsep between body rows whenever any body row wraps to > 1 line
+    body_lines = [max(wrapped_lines(r[j], w[j] * TEXT_MM / n, CHAR_MM[small]) for j in range(n)) for r in body]
+    busy = max(body_lines) > 1
     hdr = " & ".join(r"\textbf{" + inline(c, cell=True) + "}" for c in head) + r" \\"
-    capr = rf"\multicolumn{{{n}}}{{@{{}}p{{\linewidth}}@{{}}}}{{\small {cap}}}\\[3pt]"
-    lab = cap.split("}")[0] + "}"
+    capr = (rf"\multicolumn{{{n}}}{{@{{}}p{{\linewidth}}@{{}}}}{{\small\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 "
+            rf"{cap}}}\\[3pt]")
+    lab = re.match(r"\\textbf\{(.*?) \\textbar", cap).group(1)  # "Table~1" / "Supplementary~Table~S2"
+    lab = r"\textbf{" + lab + "}"
     contr = r"\multicolumn{%d}{@{}l@{}}{\small %s (continued)}\\[3pt]" % (n, lab)
     keep_whole = len(body) <= 15  # short tables are one unbreakable block that moves whole to the next page
     if keep_whole:
@@ -269,15 +417,30 @@ def table(rows: list[str], small: str, cap: str, rules: bool = False) -> str:
                  r"\bottomrule", r"\endlastfoot"]
     for k, r in enumerate(body):
         lines.append(" & ".join(inline(c, cell=True) for c in r) + r" \\")
-        if rules and k < len(body) - 1:  # thin grey row separators (main tables are dense)
-            lines.append(r"\arrayrulecolor{black!30}\specialrule{0.3pt}{2pt}{2pt}\arrayrulecolor{black}")
+        if busy and k < len(body) - 1:
+            lines.append(r"\busyrowsep")
     lines.append(r"\bottomrule\end{tabularx}}\par\medskip" if keep_whole else r"\end{xltabular}}\par\medskip")
+    BUSY_LOG.append((lab, max(body_lines), busy))
     return "\n".join(lines)
 
 
+BUSY_LOG: list[tuple[str, int, bool]] = []
+
+
+def tie_last(md_text: str) -> str:
+    """§2.4.3: tie the last two words of a title / heading / caption unless the last is >= 12 chars."""
+    head, sep, last = md_text.rstrip().rpartition(" ")
+    if not sep or len(re.sub(r"[*$\\{}]", "", last)) >= 12 or "$" in head.rsplit(" ", 1)[-1] + last:
+        return md_text
+    return head + "\x01" + last
+
+
 def caption(txt: str) -> str:
+    """'Table 1 | Title' -> bold 'Table 1 | Title.' (trailing period), last two words tied."""
     lab, _, rest = txt.partition("|")
-    return r"\textbf{" + inline(lab.strip()) + r"} \textbar{} \textbf{" + inline(rest.strip()) + "}"
+    rest = rest.strip()
+    rest = rest if rest.endswith(".") else rest + "."
+    return (r"\textbf{" + inline(lab.strip()) + r" \textbar{} " + inline(tie_last(rest)).replace("\x01", "~") + "}")
 
 
 def convert(md: str) -> tuple[str, str, str]:
@@ -303,7 +466,7 @@ def convert(md: str) -> tuple[str, str, str]:
                 i += 1
             assert meta and meta[0] == AUTHOR, meta
             date = meta[1] if len(meta) > 1 else ""
-            out.append(rf"\preprinttitleblock{{{inline(title)}}}{{{inline(date)}}}")
+            out.append(rf"\preprinttitleblock{{{inline(tie_last(title))}}}{{{inline(date)}}}")
             continue
         if re.match(r"### (Supplementary )?Table ", st):
             pending_caption = caption(st[4:])
@@ -314,21 +477,18 @@ def convert(md: str) -> tuple[str, str, str]:
             txt = st.lstrip("#").strip()
             bm += 1
             if lvl == "section":
-                zone = "results" if txt == "2. Results" else "supp" if txt == "Supplementary Material" else \
+                zone = "results" if txt == "2. Results" else "supp" if txt == "Supplementary material" else \
                     "back" if zone == "results" else zone
-                if txt == "Supplementary Material":
+                if txt == "Supplementary material":
                     out.append(r"\clearpage")
+            i += 1
+            if txt == "Extended Data":  # the heading rides atop Extended Data Fig. 1 (\fullpagefigurebanner)
+                out.append(ed_figures())
+                continue
             if txt.startswith("Extended Data Note"):
                 out.append(r"\clearpage")
-            out.append(rf"\{lvl}*{{\texorpdfstring{{{inline(txt)}}}{{{plain(txt)}}}}}"
+            out.append(rf"\{lvl}*{{\texorpdfstring{{{inline(tie_last(txt))}}}{{{plain(txt)}}}}}"
                        + rf"\pdfbookmark[{0 if lvl == 'section' else 1}]{{{plain(txt)}}}{{s{bm}}}")
-            i += 1
-            if txt == "Extended Data":  # intro sentence, then the Extended Data figure pages
-                while not lines[i].strip():
-                    i += 1
-                out.append(inline(lines[i].strip()) + "\n")
-                i += 1
-                out.append(ed_figures())
             continue
         if st.startswith("|"):
             rows = []
@@ -336,9 +496,18 @@ def convert(md: str) -> tuple[str, str, str]:
                 rows.append(lines[i])
                 i += 1
             assert pending_caption, f"table without a '### Table N | Title' caption near line {i}"
-            out.append(table(rows, r"\scriptsize" if zone == "supp" else r"\footnotesize", pending_caption,
-                             rules=zone != "supp"))
+            out.append(table(rows, r"\scriptsize" if zone == "supp" else r"\footnotesize", pending_caption))
             pending_caption = None
+            continue
+        if re.match(r"\[\d+\] ", st):  # bracketed reference list -> template preprintrefs (§2.4.4)
+            items = []
+            while i < len(lines) and (re.match(r"\[\d+\] ", lines[i].strip()) or not lines[i].strip()):
+                if lines[i].strip():
+                    items.append(lines[i].strip())
+                i += 1
+            out.append(r"\begin{preprintrefs}\raggedright")
+            out += [r"\item " + reference(it) for it in items]
+            out.append(r"\end{preprintrefs}")
             continue
         if re.match(r"\d+\. ", st):
             items = []
@@ -352,9 +521,7 @@ def convert(md: str) -> tuple[str, str, str]:
                     i += 1
                 else:
                     break
-            refs = "References" in out[-1]
-            out.append((r"{\small" if refs else "{") + r"\begin{enumerate}"
-                       + ("[leftmargin=2.2em,itemsep=1pt]" if refs else ""))
+            out.append(r"{\begin{enumerate}")
             out += [rf"\item[{num}.] " + inline(body) for num, body in items]
             out.append(r"\end{enumerate}}")
             continue
@@ -402,7 +569,7 @@ def main() -> None:
     a = ap.parse_args()
     md = DRAFT.read_text(encoding="utf-8")
     errs = lint(md)
-    print(f"lint gate (§2.3): {'PASS' if not errs else 'FAIL'}  (abstract {words(abstract_text(md))} words)")
+    print(f"lint gate (§2.3 + §2.4): {'PASS' if not errs else 'FAIL'}  (abstract {words(abstract_text(md))} words)")
     for e in errs:
         print("  -", e)
     if errs:
@@ -435,6 +602,8 @@ def main() -> None:
     print(f"missing glyphs: {missing or 'none'}")
     print(f"overfull hboxes > 1pt: {len(bad)}" + (f" {bad[:12]}" if bad else ""))
     print(f"overfull vboxes: {vbad or 0}; oversize floats: {big or 0}")
+    for lab, mx, busy in BUSY_LOG:
+        print(f"  {plain(lab):<26} max body lines {mx}: {'busyrowsep' if busy else 'open booktabs'}")
     if missing:
         sys.exit("missing glyphs — fix font coverage")
 
