@@ -505,3 +505,17 @@
 - **Briefs & Manuscript Updated (`manuscript/FIGURE_SPEC.md`, `manuscript/draft.md`, `manuscript/MANUSCRIPT_CHECKLIST.md`):**
   - Added new **`Extended Data Figure 1`** Section 1 brief + Opus handoff instructions (`scripts/plot_edfig1_pancancer_atlas.py` → `figures/edfig1_pancancer_atlas.{png,pdf}`, Panels a–c only), and renumbered the governance audit cycle figure to **`Extended Data Figure 2`** (`scripts/plot_edfig2_governance.py` → `figures/edfig2_governance.{png,pdf}`) across [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md), [`manuscript/draft.md`](manuscript/draft.md) (§2.1, §4.1, §4.7, §6), and [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md).
   - Kept `scripts/plot_edfig1_governance.py` and `figures/` untouched here for Claude Opus to regenerate cleanly during his figure / `M6.5` pass.
+
+
+---
+
+## Entry 020 — Governance Sync (`faa545b`/`7a359f2`) & New `Extended Data Fig. 2` (Exploratory Human-Cell Knockouts) Handoff — 2026-12-10
+
+- **Governance Audit Against Upstream Commits `faa545b` & `7a359f2`:**
+  - Verified Claude Opus's pass 6 (`8a3753a`/`390b168`) already built `Extended Data Fig. 1` (`figures/edfig1_pancancer_atlas.{png,pdf}`), moved governance → `Extended Data Fig. 2`, and scrubbed `DEV`/`VAL_DEV`/`VAULT_FINAL`/hypothesis prefixes from all `Figs 1–5` & `ED Fig. 1` plotting scripts.
+  - Verified **"Shape of the Data" panorama panels (`faa545b`)** are satisfied by `Fig. 1b`, `Fig. 2d`, and `Extended Data Fig. 1a`, and **inner statistical/numerical mechanism (`7a359f2`)** is exposed visually by `Fig. 1a,c`, `Fig. 2a–c`, `Fig. 3a,c`, `Fig. 4a`, and `Fig. 5d–e`.
+  - Under the **remaining interesting verified biology audit (`7a359f2`)**, O.J.R. approved elevating the exploratory human cell-line knockout benchmarks ([`results/v02_petljak_causal_ko.json`](results/v02_petljak_causal_ko.json), [`results/v02_zou2021_lowdf_rescue.json`](results/v02_zou2021_lowdf_rescue.json)) into a dedicated **`Extended Data Fig. 2`** (`edfig2_exploratory_ko`), explicitly badged `Exploratory · development-set benchmark (not pre-registered)` and preserving all `REV1_KO`, `UNG2_KO`, `ATP2B4`, and low-N caveats, while renumbering the governance audit cycle figure → **`Extended Data Fig. 3`** (`edfig3_governance`).
+- **Updates Committed:**
+  - [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md): Added `Suite-Level Mechanism & Biology Coverage Check`, wrote the abstract brief for new `Extended Data Fig. 2`, renumbered governance brief → `Extended Data Fig. 3`, added the 3 new `faa545b`/`7a359f2` audit checkboxes to Section 2, and updated the top-of-Section-2 Opus Handoff Note (`scripts/plot_edfig2_exploratory_ko.py` + `scripts/plot_edfig3_governance.py`).
+  - [`manuscript/draft.md`](manuscript/draft.md): Added exploratory human-cell knockout summary citing `Extended Data Fig. 2` in `§2.3`, shifted all 6 governance references in `§4.1` → `Extended Data Fig. 3`, and updated `§4.7` and `§6`. Re-verified `0` body bold spans, `0` stray backticks, `0` dev-token leaks, Abstract `213`w, §4.1 `434`w, and `34/34` matched citations.
+  - [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md) & [`STATUS.md`](STATUS.md): Synced with `docs/templates/MANUSCRIPT_CHECKLIST.md` (`faa545b`/`7a359f2`).
