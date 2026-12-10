@@ -519,3 +519,14 @@
   - [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md): Added `Suite-Level Mechanism & Biology Coverage Check`, wrote the abstract brief for new `Extended Data Fig. 2`, renumbered governance brief → `Extended Data Fig. 3`, added the 3 new `faa545b`/`7a359f2` audit checkboxes to Section 2, and updated the top-of-Section-2 Opus Handoff Note (`scripts/plot_edfig2_exploratory_ko.py` + `scripts/plot_edfig3_governance.py`).
   - [`manuscript/draft.md`](manuscript/draft.md): Added exploratory human-cell knockout summary citing `Extended Data Fig. 2` in `§2.3`, shifted all 6 governance references in `§4.1` → `Extended Data Fig. 3`, and updated `§4.7` and `§6`. Re-verified `0` body bold spans, `0` stray backticks, `0` dev-token leaks, Abstract `213`w, §4.1 `434`w, and `34/34` matched citations.
   - [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md) & [`STATUS.md`](STATUS.md): Synced with `docs/templates/MANUSCRIPT_CHECKLIST.md` (`faa545b`/`7a359f2`).
+
+
+---
+
+## Entry 021 — Governance Sync (`42dc119`: Ultra-Brief §4.1 + `Extended Data Note 1` + Competitor-Contrast Check) — 2026-12-10
+
+- **Upstream Governance Diff (`42dc119`):** Shortened `Methods §X.1` to ~1 paragraph (`~80–120` words) breaking the complete procedural AI-hillclimbing & anti-sandbagging provenance record into dedicated **`Extended Data Note 1`**, and added the mandatory real-data competitor-improvement / head-to-head contrast plot rule (`§1.2`).
+- **Updates Completed (`manuscript/draft.md`, `manuscript/FIGURE_SPEC.md`, `manuscript/MANUSCRIPT_CHECKLIST.md`, `STATUS.md`):**
+  1. Condensed **Methods §4.1** in [`manuscript/draft.md`](manuscript/draft.md) to one `~112`-word paragraph pointing directly to `Extended Data Fig. 3` and `Extended Data Note 1` with a clean handoff into §4.2–§4.7, and moved the full five-control AI-governance & anti-sandbagging text verbatim into **Section 8 (`Extended Data Note 1`)**. Verified `§2.2` formatting (`0` prose `**...**` bold spans, `0` stray backticks outside `§4.7`/`Table S5`, `0` dev-token leaks before `Table S5`, `Extended Data Note 1` free of stray backticks/bold/dev leaks).
+  2. Verified real-data competitor-contrast requirement (`42dc119`) is already met cleanly by `Fig. 1a,c` (`pmsignature`, `mutation_motif ±2 bp`, `±4 bp` 9-mer blind spots & `252/275` external WGS replication), `Fig. 2b,c,e` (`M2` additive & zero-odd controls, 32 synthetic mixtures), and `Extended Data Fig. 2e–f` (frozen 1-df vs 9-df across 50 KO evaluations); documented explicitly in [`manuscript/FIGURE_SPEC.md`](manuscript/FIGURE_SPEC.md) and [`manuscript/MANUSCRIPT_CHECKLIST.md`](manuscript/MANUSCRIPT_CHECKLIST.md).
+- **Next Stage:** Executing independent **Neon Stage `M6`** (`manuscript/refcheck_neon.md`, paired with [`manuscript/refcheck_opus.md`](manuscript/refcheck_opus.md)) prior to folding citation fixes and handing off to Claude Opus for `M6.5` single-PDF compilation.
