@@ -56,17 +56,7 @@ AUTHOR = "Oliver J. Rimington"
 MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_polbar", 3: "fig3_germline", 4: "fig4_somatic", 5: "fig5_normal_yeast"}
 ED_FIGS = {1: "edfig1_governance", 2: "edfig2_pancancer_atlas", 3: "edfig3_exploratory_ko"}
 
-# tectonic resolves fonts from its bundle by file name, not by family name: same Latin Modern
-# families as the canonical template, addressed by their OpenType file names.
-FONT_OVERRIDE = {
-    r"\setmainfont{Latin Modern Roman}":
-        r"\setmainfont{lmroman10}[Extension=.otf,UprightFont=*-regular,ItalicFont=*-italic,"
-        r"BoldFont=*-bold,BoldItalicFont=*-bolditalic]",
-    r"\setmathfont{Latin Modern Math}": r"\setmathfont{latinmodern-math.otf}",
-    r"\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]": r"\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]",
-    # amssymb redefines symbols unicode-math already provides (fatal "\eth already defined" under XeLaTeX)
-    r"\usepackage{amsmath,amssymb}": r"\usepackage{amsmath}",
-}
+# Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
 
 EXTRA_PREAMBLE = r"""
 % ---- build-script additions (tables, URLs, page breaking) ----
@@ -555,9 +545,7 @@ def source_date_epoch() -> str:
 
 def preamble(title: str, date: str) -> str:
     pre = PREAMBLE.read_text(encoding="utf-8")
-    for a, b in FONT_OVERRIDE.items():
-        assert a in pre, f"template font line changed: {a}"
-        pre = pre.replace(a, b)
+    assert "lmroman10" in pre and "latinmodern-math.otf" in pre and "amsmath,amssymb" not in pre and r"\usepackage{amssymb}" not in pre
     return pre.replace("__TITLE__", plain(title)).replace("__DATE__", date) + EXTRA_PREAMBLE + "\n\\begin{document}\n"
 
 
