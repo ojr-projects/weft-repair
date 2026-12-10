@@ -92,7 +92,7 @@ B_ODD = np.zeros((9, 3))
 B_ODD[[5, 6], 0] = [_s2, -_s2]
 B_ODD[[3, 4], 1] = [_s2, _s2]
 B_ODD[[7, 8], 2] = [_s2, _s2]
-for _k, _v in ATL.items():  # parity with the stored RC-odd projections of every DEV arm
+for _k, _v in ATL.items():  # parity with the stored RC-odd projections of every development-set arm
     _o = _v["opp_norm_full"]
     assert np.abs(B_ODD.T @ np.array(_o["theta_9"]) - np.array(_o["theta_odd_marg"])).max() < 1e-4, _k
 EX = "SBS17b T>G"

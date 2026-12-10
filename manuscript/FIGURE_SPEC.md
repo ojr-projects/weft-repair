@@ -104,6 +104,8 @@
 > 2. Renumber existing `scripts/plot_edfig2_governance.py` → `scripts/plot_edfig3_governance.py` (`figures/edfig3_governance.{png,pdf}`, title `Extended Data Fig. 3 | ...`) and update its cross-references cleanly in `scripts/plot_edfig3_governance.py` and Section 2 below.
 > 3. Optionally drop the one lingering `# ... DEV arm` comment on `scripts/plot_fig2_polbar.py:95` if convenient, verify the 3 new `faa545b`/`7a359f2` checkboxes below, and record `ED Fig. 2` / `ED Fig. 3` design notes + verbatim legends in Section 2 before `M6.5`.
 >
+> **Done by Opus (design pass 7, below).**
+>
 > *(Earlier Pass-6 Note: 2026-12-08 `ED Fig. 1` + Figs 1–5 Rule 4 scrub completed by Opus in `8a3753a` / `390b168`.)*
 
 **Stage M2 delivered by Claude Opus.** All figures are 180 mm (Nature double-column) composites, laid out in millimetres from a shared toolkit (`scripts/figstyle.py`): Arial 5–7 pt, 8 pt bold lowercase panel letters, Wong colour-blind-safe palette with fixed semantic roles (RC-even blue, RC-odd vermillion, SBS2 pink, SBS13 green, controls grey), and WEFT-draft base colours (A green, C blue, G gold, T red) for DNA tiles and 4×4 tables. Every number drawn is read from the committed JSON/TSV artifacts named in each script's header; where a cross-check is possible the script `assert`s it (e.g. 244/275, 252/275, 237/244, 159/244, 26/43 → 27/43). Each legend is rendered inside the canvas directly below the panels at the axis-label size (6.5 pt). Re-render with `python3 scripts/plot_<fig>.py` (matplotlib + numpy only).
@@ -121,6 +123,11 @@
   - Fig 1f: the hairpin cartoon is corrected to a 3-nt loop −2..0 with the C at its 3′ end and the closing pair (−3,+1). The "3-way (−4,−3,+2)" evidence bullet is removed.
   - ~~Figs 2–5: legends map the figure H-codes to the text's prefixed names.~~ Superseded in pass 6: the §2.2 Rule 4 overhaul dropped codes from the text, so the figures now use descriptive names too.
   - Fig 2: the title and opening legend no longer say the *RC-odd* interaction generalises. The ledger tests the whole 9-number interaction (M3 vs M2); only the classifier scores the RC-odd part.
+- **Design pass 7 (Neon handoff after the `faa545b`/`7a359f2` charter sync, 2026-12-10):**
+  - New ED Fig. 2: exploratory human-cell knockouts (`scripts/plot_edfig2_exploratory_ko.py`), see below. It carries a top badge "Exploratory · development-set benchmark (not pre-registered)".
+  - Governance renumbered to ED Fig. 3 (`git mv` of script and figures to `edfig3_governance`). Its content is unchanged; it was re-rendered with a freshly installed matplotlib after the scratchpad environment was wiped, and checked visually.
+  - Fig 2 script line 95: the comment now says "development-set arm" (comment only; figure not re-rendered).
+  - The suite-level "remaining biology" check is now ticked.
 - **Design pass 6 (Neon handoff after the §§2.1–2.2 governance overhaul, 2026-12-08):**
   - New ED Fig. 1 (Stage-0 pan-cancer atlas, panels a–c of WEFT v1 fig4; panel d / 10.3-bp wave excluded), see below. `p5_pcawg/p5_confirmed_order2.tsv` (already tracked) was checked byte-identical to `../WEFT` (sha256 `652df9db…`).
   - The governance figure was renumbered to ED Fig. 2 (`git mv` to `scripts/plot_edfig2_governance.py`; old `figures/edfig1_governance.*` removed). The script now also asserts 24 BLOCKING steers, matching §4.1 (75 directives, 24 blocking, 4 waivers, 19 untagged v1 checks). Its legend glosses DEV / VAL_DEV / VAULT_FINAL as development set / validation holdout / final test set; the repository names stay in this one figure for traceability, as §2.2 Rule 4 allows.
@@ -203,7 +210,30 @@
   - POLE: 17 significant offsets (11 up / 6 down), cutoff 11.09, 5/378 pairs all within +2..+6, and the 91 / 196 / 91 split.
 - **Size:** 180 × 204 mm including the legend.
 
-### Extended Data Figure 2 — `figures/edfig2_governance.{png,pdf}` · `scripts/plot_edfig2_governance.py`
+### Extended Data Figure 2 — `figures/edfig2_exploratory_ko.{png,pdf}` · `scripts/plot_edfig2_exploratory_ko.py`
+- **Design rationale (pass 7):** two halves, each with a mechanism panel and a robustness panel, under one exploratory badge.
+  - **Petljak 2022 (a–d):**
+    - **a:** TCN spectrum stacked bars for 8 genotypes (C>T / C>G / C>A in the class colours of Figs 3 and 5). This is the shape-of-the-data view: UNG2 KO gives 96.6% C>T against 74.5% in wild type.
+    - **b:** a mechanism scatter of the frozen (+2,+3) projection z against the conditional RC-odd χ² (3 df) for 14 conditions. It shows why a positive projection is not enough: the non-APOBEC VCN control has z = 3.05 but RC-odd χ² = 0.54.
+    - **c:** downstream pairs (+2,+3)…(+6,+7) as z bars (REV1-intact filled, wild type open), with clone-resampled z printed above and the 21-pair family-wise line (z = 2.82).
+    - **d:** γ forest covering the 5 cell lines, the isogenic REV1 comparison (including the KO − WT difference, [−0.51, 0.59]) and the two UNG2 C>T-only comparisons with clone CIs.
+  - **Zou 2021 (e–g):**
+    - **e:** matched-α hit counts (9-df vs 1-df two-sided vs one-sided) at 4 thresholds, labelled with the one-sided ratio.
+    - **f:** a panorama of all 50 knockout × template tests (35 biological, 11 ATP2B4, 4 UNG), plotted as 9-df −log10 p against 1-df z with p 0.01 lines. Quadrant labels mark "frozen direction only" and "both". ATP2B4 is shown as grey diamonds; arms under 300 mutations are hollow.
+    - **g:** per-subclone z for each of the 15 frozen-direction hits, with a leave-one-subclone-out minimum bar.
+  - Colours: APOBEC-active = vermillion (as RC-odd elsewhere), knockouts / mismatch repair = sky, OGG1 = orange, UNG = green, controls = grey.
+- **Asserted in the script:**
+  - 194 clones / 125,930 SNVs;
+  - UNG2 KO 96.61% C>T vs 74.47% wild type;
+  - downstream z from 3.34 to 15.78, all passing the 21-pair threshold;
+  - VCN conditional χ² 0.54;
+  - REV1 KO − WT CI [−0.5126, 0.5878];
+  - Zou: 35 biological tests, recount 12 one-sided 1-df hits vs 6 9-df hits (p < 0.01), ATP2B4 2/11, OGG1 − ATP2B4 z = −0.239, 13,318 matched SNVs;
+  - leave-one-out minima behind the panel g wording (OGG1 2.78, ATP2B4 2.58, MSH6 T-site hits > 1.96, EXO1 / MSH6 C / OGG1 (−3,−2) < 1.96).
+- **Inputs:** `results/v02_petljak_causal_ko.json`, `results/v02_zou2021_lowdf_rescue.json`.
+- **Size:** 180 × 265 mm including the legend.
+
+### Extended Data Figure 3 — `figures/edfig3_governance.{png,pdf}` · `scripts/plot_edfig3_governance.py`
 - **Design rationale (pass 4, O.J.R.: "a much more high-res, multi-track version of the audit cycle, including the sandbox phase"):**
   - Three left-to-right swim lanes:
     - a: the WEFT v1 engine/discovery, then the weft-hillclimb sandbox triage. This covers the 8 hills and their tiers, the 12-item graveyard, and the F01–F11 ideation fates.
@@ -235,7 +265,7 @@
 - [x] Focused on the main finding of each figure, with methods diagrams only where they explain a test.
 - [x] At least one major "shape of the data" panorama panel (`Fig. 1b`, `Fig. 2d`, `ED Fig. 1a`) shows the full permitted dataset/results topography with key results contextualized onto it.
 - [x] Inner statistical/numerical mechanism of the method is meaningfully exposed visually (`Fig. 1a,c`, `Fig. 2a–c`, `Fig. 3a,c`, `Fig. 4a`, `Fig. 5d–e`; plus `ED Fig. 2` low-df rescue pending Opus).
-- [ ] Remaining interesting verified biology audited and visually represented where warranted *(pending Opus build of `ED Fig. 2` exploratory knockouts + renumbering `ED Fig. 3` governance)*.
+- [x] Remaining interesting verified biology audited and visually represented where warranted (`ED Fig. 2` exploratory knockouts built in pass 7; governance is now `ED Fig. 3`).
 - [x] Rich for-dummies legend rendered directly below each image at font size == axis labels (6.5 pt).
 - [x] Plain scientific terminology across all titles, axes, ticks, and legends (`§2.2 Rule 4` completed across `Figs 1–5` & `ED Fig. 1` in pass 6).
 - [x] Honest scales, clear uncertainty/baselines, and exact parity with verified source artifacts:
@@ -255,30 +285,32 @@
 8. **POG570 per-donor panel** was not drawn, because dust-floor donors dominate it visually.
 9. **PCAWG split counts 920/911:** ~~appear only in the MD~~ **Resolved (M5):** they are in `splits/pcawg_v1/pcawg_split_v1_summary.json` (`n_donors_discovery` 920, `n_donors_validation` 911). My earlier search missed that file.
 10. **Moore 2021 concentration:** the brief says "89.5% 3-donor share". The JSON gives top-3 = 89.49% and top donor PD28690 = 54.36%. Both are shown/stated; K_eff = 2.77.
-11. **ED Fig 2 (governance) brief numbers:** "426 parity checks across 4 verifiers" and "32 Rust/Python unit tests" could not be found in any committed doc or artifact, so they were left out of the figure. Supply a source to restore them. Audit-to-gate mapping is also drawn generically ("audit" at each gate) rather than guessing AUDIT numbers per gate. **Resolved (M5):** I re-ran the four verifiers at HEAD 445b1d3: 57/57, 105/105, 179/179 and 85/85 = 426 PASS. `tests/` holds 19 Python test functions (5 + 6 + 8). The 13 Rust tests were not re-run (no cargo run in this session). Kept out of the figure; the text (§4.7) carries them.
+11. **ED Fig 3 (governance) brief numbers:** "426 parity checks across 4 verifiers" and "32 Rust/Python unit tests" could not be found in any committed doc or artifact, so they were left out of the figure. Supply a source to restore them. Audit-to-gate mapping is also drawn generically ("audit" at each gate) rather than guessing AUDIT numbers per gate. **Resolved (M5):** I re-ran the four verifiers at HEAD 445b1d3: 57/57, 105/105, 179/179 and 85/85 = 426 PASS. `tests/` holds 19 Python test functions (5 + 6 + 8). The 13 Rust tests were not re-run (no cargo run in this session). Kept out of the figure; the text (§4.7) carries them.
 12. **Fig 1b honesty note:** clock-like SBS1 (G² 98) and SBS5 (G² 53) also carry a confirmed (+2,+3) pair, and SBS40 does too (G² 280). The APOBEC-specific claim must therefore rest on the SBS2-vs-SBS13 divergence and the hairpin stem, not on (+2,+3) existing. The legend says so; the M3 text should match.
 13. **Fig 4a tile sign:** the 4×4 θ comes from the v01 exploratory DEV run (raw-MAF pipeline; its γ differs slightly from the v03 confirmatory values in 4c). The legend does not claim which colour favours which outcome, because the sign convention is not recorded in the JSON.
 14. **Reference figures:** apart from the attached Nature figure and the WEFT draft, external Nature composite examples could not be fetched (paywall/captcha). Design followed the Nature figure guide from memory (inference).
 15. **Fig 2d atlas vs confirmatory arm choice:** in the PCAWG DEV atlas, two arms carried into H1a (SBS40 C>A and SBS1 C>T) have an RC-odd share *below* 1/3. Arm selection therefore did not simply follow RC-odd dominance. The figure shows this as-is (bold blue dots). The M3 text should not imply that the tested arms were picked for a high odd share. The atlas is exploratory DEV data and is labelled as such.
 16. **Fig 2a example source:** the SBS17b 4×4 tables are PCAWG DEV (exploratory) θ, used only to illustrate the decomposition. The confirmatory VAULT_FINAL JSON stores no per-cell 4×4 tables.
-17. **ED Fig 2 steer kinds:** the six colour classes (held-out/pre-registration, inference, controls/mixtures, provenance, reporting, wording) are Opus's own reading of each steer title. The legend says so. Neon or Fable may wish to reclassify.
-18. **ED Fig 2 sources outside this repo:** three inputs live only in read-only sibling repos and are not vendored here:
+17. **ED Fig 3 steer kinds:** the six colour classes (held-out/pre-registration, inference, controls/mixtures, provenance, reporting, wording) are Opus's own reading of each steer title. The legend says so. Neon or Fable may wish to reclassify.
+18. **ED Fig 3 sources outside this repo:** three inputs live only in read-only sibling repos and are not vendored here:
     - the WEFT v1 audit passes 1–7 and the 19 untagged steers (`../WEFT/docs/interim_audit.md`);
     - the 8-hill triage and graveyard (`../weft-hillclimb/TRIAGE.md`);
     - the F01–F11 intake (`../weft-hillclimb/workspaces/tier2_lab/`).
 
-    Consider vendoring them if ED Fig 2 is kept.
-19. **ED Fig 2 provenance notes:**
+    Consider vendoring them if ED Fig 3 is kept.
+19. **ED Fig 3 provenance notes:**
     - The POLE SBS10a → PolBar link is stated only in `weft_v1_discovery/README.md` (written at merge), and the F01 intake does not cite it. The figure draws it dotted, as "stated only at merge".
     - `weft_v1_discovery/README.md` and `A2_MECHANISTIC_RESULTS.md` still quote the A2 stem series (3.80×) and the (−4,−3,+2) three-way framing, both of which WEFT v1 audit steer 8 withdrew.
     - T03-S1 ("held-out splits burned by v1") was re-scoped by the O.J.R. within-track holdout ruling; the burned-claims ledger was kept voluntarily.
-20. **ED Fig 2 (governance) gaps:**
+20. **ED Fig 3 (governance) gaps:**
     - P3-D (lesion-intermediate sequencing) and P3-F were never run, and no document says why.
     - P3-E "Option A" is never defined.
     - The Track 03 AUDIT 3 log header is dated 4 Dec, but the promotion commit is dated 6 Dec.
     - Per-pass AUDIT 1 dates come from the log headers only.
 21. **ED Fig 1b denominator:** 244 PCAWG-confirmed pairs, of which 232 are plotted. The other 12 belong to SBS12, SBS36 and SBS40_C, which have no external-WGS scan file, in WEFT v1 or here. The draft's "232 matched pairs" is correct; the legend states the 12 exclusions.
 22. **ED Fig 1c peaks:** the brief lists the order-1 peaks as −2 (2,411), +2 (1,453) and +3 (821). The second-largest is actually −4 (743), and 11 of the 17 significant offsets are upstream. The figure labels all four, which strengthens "bilateral single-position enrichment". No text change is needed.
+23. **ED Fig 2 (Zou) threshold label:** the brief says "`ATP2B4` 2/11 hits at `p < 0.001`". In `v02_zou2021_lowdf_rescue.json` the keys named `p001` (`neg_ctrl_ATP2B4_prespecified_all_at_p001`, `hits_1df_frozen_p001`, `uncorrected_p_lt_001`) actually use p < 0.01 (one-sided z > 2.326). The recount in the script asserts 12 one-sided 1-df and 6 9-df biological hits, plus 2/11 ATP2B4, all at p < 0.01. The figure and legend say p 0.01. `draft.md` has no "p < 0.001" wording (checked), so only the brief text is affected.
+24. **ED Fig 2 (Zou) denominators:** the JSON holds 50 knockout × template evaluations: 35 biological, 11 ATP2B4 and 4 UNG. UNG (286 matched mutations, below the 300 asymptotic floor) is excluded from the 35 by the stored summary. Panel f shows it hollow; it is not counted.
 
 ### Verbatim baked-in legends
 
@@ -335,8 +367,19 @@
 > **b,** Each dot is one pair confirmed on held-out PCAWG validation donors, placed by its interaction strength there (x) and in the external tumours (y). Strength is the interaction-only part of the Kullback–Leibler divergence (KL$_2$, nats), an effect size rather than a significance score, so it does not grow with cohort size. Points on the dashed 1:1 line would have identical strength in both cohorts; the dotted line marks the median ratio (0.89×). Open red rings: 13 pairs not significant in the external scan. Of the 244 confirmed pairs, 12 (SBS12, SBS36, SBS40) have no external scan to compare with and are not shown.
 > **c,** POLE exonuclease-domain mutations (SBS10a) against SBS5, external exomes. Top: each single flank position tested on its own (order 1; coloured = FWER ≤ 0.05; dashed line = permutation cutoff, G² = 11.1). 17 positions on both sides of the mutated base are enriched, with the strongest at −2. Bottom: the pairwise test. All 5 significant pairs lie downstream, within +2..+6, although 91 upstream, 196 straddling and 91 downstream pairs were tested. Bilateral single-position enrichment with downstream-only pairs is the pattern that motivated the polymerase-barrier tests in Fig. 2.
 
-#### scripts/plot_edfig2_governance.py
-> **Extended Data Fig. 2 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.**
+#### scripts/plot_edfig2_exploratory_ko.py
+> **Extended Data Fig. 2 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.**
+> Exploratory benchmarks on published human cell-line data, analysed on the development set only and not pre-registered. Every test projects a new sample onto a template frozen from PCAWG development-set tumours (the '1-df frozen projection': one number, so one degree of freedom), and γ is defined as in Fig. 4. Nothing here entered the confirmatory tests of Figs 2–5.
+> **a,** APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and C>A. Deleting UNG2, the enzyme that removes uracil, leaves 96.6% C>T (wild type 74.5%): without uracil excision almost no transversions are made. Numbers = TCN mutations per genotype.
+> **b,** The same (+2,+3) C>G-vs-C>T test in each condition. x: how strongly the sample follows the frozen PCAWG template (z). y: how much of the (+2,+3) interaction is RC-odd after allowing for every RC-even term (conditional χ², 3 df; dashed line = p 0.05). APOBEC-active lines (orange) are high on both. The non-APOBEC control (VCN sites, grey) scores positive on x, but its signal is entirely RC-even (χ² = 0.54), so a positive projection alone is not proof of the RC-odd pattern. Low-burden knockouts (blue) sit low on both axes.
+> **c,** Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair family-wise 0.05 threshold, dashed). Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; open bars are wild-type cells only.
+> **d,** γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, so REV1 is not required for it. However, the knockout-minus-isogenic-wild-type difference (−0.51 to 0.59) is too wide to rule out a large drop, and its RC-odd part weakens. UNG2 knockout compared with wild type alone is not distinguishable from zero; only the comparison against wild type plus extra APOBEC3B differs. Intervals use model errors, except rows marked 'clones', which resample clones.
+> **e,** Human iPSC repair knockouts (Zou 2021; 35 knockout × template tests, 13,318 matched mutations). At four matched error thresholds, the single frozen direction finds about 1.5–2.7 times as many effects as an unconstrained 9-df test of the same pair.
+> **f,** Every knockout × template test. x: the unconstrained 9-df test; y: the frozen 1-df projection; dashed lines = p 0.01. Points above the horizontal line but left of the vertical one are effects found only with the frozen direction. Grey diamonds: ATP2B4, a knockout of an unrelated gene used as background; 2 of its 11 tests also cross the line (SBS18, an oxidative-damage signature present in all these cells), and OGG1 does not differ from ATP2B4 directly (z = −0.24). Hollow points: arms below 300 mutations, where the 9-df test's asymptotics are unreliable (UNG and part of ATP2B4; UNG is not among the 35).
+> **g,** Is each frozen-direction hit carried by all subclones of the knockout or by one? Dots: z within each subclone; black bar: the lowest overall z left after dropping any one subclone (dashed line, z = 1.96). OGG1 (+2,+3) and the four MSH6 T-site hits stay above it whichever subclone is dropped; EXO1, MSH6 at C sites and OGG1 (−3,−2) fall below it, so they rest on fewer subclones. The ATP2B4 (+2,+3) background hit is nearly as robust (2.58 vs 2.78), which is why OGG1 is not claimed as an oxidative-repair-specific effect.
+
+#### scripts/plot_edfig3_governance.py
+> **Extended Data Fig. 3 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.**
 > How the work was actually done, with every audit request and every dropped idea. Read each row left to right. Rows b and c share one column grid: free exploration on the development set (DEV); an external, read-only audit (AUDIT 1) that must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked look at the final test set (VAULT_FINAL), after which it counts as spent (repository names are kept here so the logs can be traced); then new pre-registered data (b) or the merge packet (c). All three rows join at the merge on the right. Search and model-building were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) that read code and results but never edited them. Procedural context for Methods §4.1, not a result in its own right.
 > **Audits and steers.** Circles are audit passes; the small squares under each are the auditor's numbered requests ('steers': 75 tagged in rows b–c, 19 untagged in row a). Square colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed (24 of them); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R.
 > **Arms and dead ends.** Lines above each row are separate arms of investigation (dashed = exploratory only). Red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = dropped or never run. The labels hanging under each row list further claims closed at that point.

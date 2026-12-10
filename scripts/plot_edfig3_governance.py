@@ -1,4 +1,4 @@
-"""Extended Data Figure 2 — The research and audit cycle, drawn as three swim lanes.
+"""Extended Data Figure 3 — The research and audit cycle, drawn as three swim lanes.
 
   a  WEFT v1 engine and discovery (28–30 Nov) -> weft-hillclimb sandbox triage (3–5 Dec)
   b  Track 03 WEFT-Repair: sandbox -> AUDIT 1 (5 passes) -> VAL_DEV -> VAULT_FINAL -> Phase 3 -> AUDIT 4
@@ -209,7 +209,7 @@ LEG = [
 
 PH = 210.0
 cv = fs.Canvas(panel_h_mm=PH, legend=LEG,
-               title="Extended Data Fig. 2 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
+               title="Extended Data Fig. 3 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
 A = cv.blank(0, 0, 180, PH)
 
 from matplotlib.font_manager import FontProperties  # noqa: E402
@@ -814,4 +814,4 @@ key_row(KY + 5.8, [(None, "Audit:", True)] + [(lambda x, y, v=v: audit(x, y, "",
          (lambda x, y: (dot(x - 0.4, y, True, 0.9), dot(x + 0.7, y, False, 0.9)), "  test passed / failed", False),
          (lambda x, y: connector(x, y, "1", r=0.9), "off-row link", False)])
 
-cv.save("edfig2_governance")
+cv.save("edfig3_governance")

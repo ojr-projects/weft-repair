@@ -13,7 +13,7 @@
 - [ ] **M2 / M6.5 Figure Extensions & Visual Polish (Claude Opus)**
   - [x] Main publication composites built & audited (`figures/`), including mandatory **"Shape of the Data" panorama panels** (`Fig. 1b`, `Fig. 2d`, `ED Fig. 1a`) and **inner-mechanism exposure** (`Fig. 2a–c`, `Fig. 3a/c`, `Fig. 4a`, `Fig. 5d–e`).
   - [x] Pass 6 completed (`8a3753a`/`390b168`): built **`Extended Data Fig. 1` (`figures/edfig1_pancancer_atlas.{png,pdf}` via `scripts/plot_edfig1_pancancer_atlas.py`)**, moved governance → `edfig2_governance`, and scrubbed residual `DEV`/`VAL_DEV`/`VAULT_FINAL`/hypothesis prefixes from `Figs 1–5`.
-  - [ ] *Pending Opus (`faa545b`/`7a359f2` + ED Fig. 2):* Build **`Extended Data Fig. 2` (`figures/edfig2_exploratory_ko.{png,pdf}` via `scripts/plot_edfig2_exploratory_ko.py`)** badged `Exploratory · development-set benchmark`, renumber **`edfig2_governance` → `Extended Data Fig. 3` (`figures/edfig3_governance.{png,pdf}` via `scripts/plot_edfig3_governance.py`)**, and update `FIGURE_SPEC.md` §2 checklists & legends.
+  - [x] *Done by Opus (design pass 7, see `FIGURE_SPEC.md` §2):* Build **`Extended Data Fig. 2` (`figures/edfig2_exploratory_ko.{png,pdf}` via `scripts/plot_edfig2_exploratory_ko.py`)** badged `Exploratory · development-set benchmark`, renumber **`edfig2_governance` → `Extended Data Fig. 3` (`figures/edfig3_governance.{png,pdf}` via `scripts/plot_edfig3_governance.py`)**, and update `FIGURE_SPEC.md` §2 checklists & legends.
   - Rich, slightly for-dummies legend rendered directly below every image in axis-label font size.
   - Figure descriptions + legends delivered in `manuscript/FIGURE_SPEC.md` (Section 2).
 - [x] **M3 — Full Manuscript Draft Anchored to Figures (Gemini Neon)**
