@@ -54,7 +54,7 @@
     - *Manuscript role:* Second trio DNM cohort (`CEPH 2019`, `P3A-2`, underpowered `0/4` primary at `N = 9,372` with directional alignment and significant pooled transversion secondary).
 18. **Bergström, A. et al.** *Insights into human genetic variation and population history from 929 diverse genomes.* **Science** 367, eaay5012 (2020). DOI: `10.1126/science.aay5012`  
     - *Manuscript role:* Independent PCR-free germline individuals on unused chromosome (`HGDP 929` `chr21`, `P3A-3`, `4/4` PASS incl. `AC == 1` singletons; `REF->ALT` unpolarised disclosure).
-19. **Wang, Y. et al.** *Somatic mutagenesis in the human small intestine.* **Nature Genetics** 55 (2023). DOI: `10.1038/s41588-022-01296-5`  
+19. **Wang, Y. et al.** *APOBEC mutagenesis is a common process in normal human small intestine.* **Nature Genetics** 55, 246–254 (2023). DOI: `10.1038/s41588-022-01296-5`  
     - *Manuscript role:* Normal small-intestine crypt WGS (`P3C-1A`, `APOBEC_positive` crypts; `1.3:1` `C>G:C>A` `SBS18` co-occurrence disclosure).
 20. **Lawson, A. R. J. et al.** *Extensive heterogeneity in somatic mutation and selection in the human bladder.* **Science** 370, 75–82 (2020). DOI: `10.1126/science.aba8347`  
     - *Manuscript role:* Normal bladder urothelium WGS (`P3C-1B`, `6.1:1` `C>G:C>A`; fragile `K_inf = 10`, sign-flip `p = 0.06445` always co-reported).

@@ -545,3 +545,16 @@
   - Caught that **Cameron & Miller 2015** (`CR1` clustered variance) and **Schuirmann 1987** (`TOST` equivalence) from `references_seed.md` had been accidentally dropped when `[24]` Seplyarskiy / `[25]` Liu were inserted in §5; also flagged missing canonical **IPF** citation (**Deming & Stephan 1940** / **Darroch & Ratcliff 1972**).
   - Confirmed **Lawson *et al.* 2020** is freely readable on PubMed Central (`PMC7895240`), narrowing Category A paywall triage solely to **Pleasance *et al.* 2020** (`POG570`, *Nat. Cancer* 1, 452–468).
 - **Next Step:** Await O.J.R. decision on Category A paywall item (`Pleasance 2020`), verify minor dataset attributions (`Puzon 2026 mph1Δ`, `Taylor 2013 AID*/A3G*`), fold all merged M6 citation/ordering fixes into [`manuscript/draft.md`](manuscript/draft.md) (and [`manuscript/references_seed.md`](manuscript/references_seed.md)), and hand off to Claude Opus for **Stage `M6.5`** single-PDF typesetting.
+
+
+---
+
+## Entry 023 — Stage `M6` Fixes Folded & Strict Sequential Citation Lock Ready for Opus `M6.5` — 2026-12-10
+
+- **Merged `M6` Fold-In ([`manuscript/draft.md`](manuscript/draft.md), [`manuscript/references_seed.md`](manuscript/references_seed.md)):**
+  - Resolved all 6 `[VERIFY_DOI_IN_M6]` placeholders (`[2]` PCAWG, `[11]` Amari, `[12]` Westfall & Young Wiley ISBN `978-0-471-55761-6`, `[13]` Knijnenburg, `[17]` Palsson 2025, `[33]` Puzon 2026 *PNAS* **123**, e2609794123).
+  - Corrected Wang *et al.* 2023 (`[29]` in `draft.md`, `#19` in `references_seed.md`) wrong title and pagination (`"APOBEC mutagenesis is a common process in normal human small intestine"`, *Nat. Genet.* **55**, **246–254**), replaced Holm 1979 (`[39]`) non-resolving DOI with `https://www.jstor.org/stable/4615733`.
+  - Restored Cameron & Miller 2015 (`[37]` `CR1`), Schuirmann 1987 (`[38]` `TOST`), and added Alexandrov 2013 (`[3]` trinucleotide signatures), Deming & Stephan 1940 (`[10]` `IPF`), and Hoopes *et al.* 2016 (`[25]` lagging-strand APOBEC).
+  - Fixed all in-text attributions (`[1–3]` general spectra, `[2]` PCAWG only at §2.1, `[10–13]` on IPF/perm/GPD, `[21]` Petljak vs `[22]` Zou separated in §2.3, `[23–25]` lagging strand, `[26, 27]` OK-Seq, `[28]` Chan on `YTCN`/`RTCN`, bracketed cohort refs in §4.6), confirmed directly in [`splits/P3E_CAUSAL_YEAST_AID_PREREG.md`](splits/P3E_CAUSAL_YEAST_AID_PREREG.md) and [`scripts/p3e_causal_yeast_aid_confirmatory.py`](scripts/p3e_causal_yeast_aid_confirmatory.py) that *mph1Δ* clones originate in Puzon 2026 (`pnas.2609794123.sd03.xlsx`) and `AID*/A3G*` clones originate in Taylor 2013 (`elife-00534-supp1-v1.xlsx`), and renumbered `[1]`–`[39]` strictly sequentially by first appearance.
+  - Paywall triage resolved: O.J.R. opted not to fetch paywalled `Pleasance 2020` (`POG570` somatic/RNA data already directly sequence-verified).
+- **Next Stage:** Cleanly locked and handed off to **Claude Opus for Stage `M6.5`** single-PDF typesetting (`manuscript/weft_repair_manuscript.pdf`).
