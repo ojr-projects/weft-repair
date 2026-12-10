@@ -53,18 +53,18 @@ ceph_tv = ceph["secondary"]["pooled_transversion_vcn"]["tv_vs_ct"]["Z_odd_cond_r
 LEG = [
     ("", "All data here are germline: inherited variation in 1000 Genomes and HGDP, and brand-new (de novo) mutations found by sequencing parents and "
      "children (deCODE, CEPH). De novo mutations have not yet been filtered by natural selection, so they show the raw mutation process."),
-    ("a,", "The same symmetry split as Fig. 2a, applied to two places around the mutated C (red ring); both strands shown, the lower one faded. Upstream pairs (−5,−4) and (−5,−3) are tested for the RC-even "
+    ("a)", "The same symmetry split as Fig. 2a, applied to two places around the mutated C (red ring); both strands shown, the lower one faded. Upstream pairs (−5,−4) and (−5,−3) are tested for the RC-even "
      "part, which a fixed 3-number DNA-shape model (stacking energy ΔG, Roll, Twist) captures. The downstream pair (+2,+3) is tested for the RC-odd part, "
      "which should separate transversions (C>G, C>A) from transitions (C>T)."),
-    ("b,", "How many mutations each dataset contributes (log scale). The three 1000G chromosomes come from the same people, so they replicate across the genome "
+    ("b)", "How many mutations each dataset contributes (log scale). The three 1000G chromosomes come from the same people, so they replicate across the genome "
      "but not across individuals; deCODE and HGDP add new individuals. CEPH is about 22 times smaller than deCODE."),
-    ("c,", "Upstream: for each dataset, how strongly the RC-even (blue) and RC-odd (orange) parts explain the (−5,−4) and (−5,−3) pair, as a conditional χ² "
+    ("c)", "Upstream: for each dataset, how strongly the RC-even (blue) and RC-odd (orange) parts explain the (−5,−4) and (−5,−3) pair, as a conditional χ² "
      "(RC-even has 6 degrees of freedom, RC-odd 3; the number is their ratio). Light-blue triangles: a 3-number physical model (stacking energy ΔG, Roll, Twist) "
      "on its own. Blue sits far right of orange everywhere it has power: the upstream effect is mostly symmetric DNA mechanics."),
-    ("d,", "Downstream: z-score of the RC-odd (+2,+3) term for C>G vs C>T (black circles) and C>A vs C>T (blue squares); grey diamonds compare the two "
+    ("d)", "Downstream: z-score of the RC-odd (+2,+3) term for C>G vs C>T (black circles) and C>A vs C>T (blue squares); grey diamonds compare the two "
      "transversions with each other. The shaded zone is |z| < 1.96 (not significant). Both transversions differ from C>T, but not from each other. CEPH points the same way but is "
      f"underpowered (its pre-registered pooled-transversion test reaches z = {ceph_tv:+.2f}). Hollow row: HGDP singletons (variants seen once)."),
-    ("e,", "deCODE mutations split by the parent they came from (black circles C>G vs C>T, blue squares C>A vs C>T; bars = 95% CI). Fathers contribute about four times more mutations "
+    ("e)", "deCODE mutations split by the parent they came from (black circles C>G vs C>T, blue squares C>A vs C>T; bars = 95% CI). Fathers contribute about four times more mutations "
      f"({par['paternal']['n_pass_noncpg_snvs']:,} vs {par['maternal']['n_pass_noncpg_snvs']:,}), so maternal estimates are noisier, "
      f"but the (+2,+3) pattern does not differ between parents (2×2 test p = {p_dd_cg:.2f} for C>G, {p_dd_ca:.2f} for C>A)."),
 ]

@@ -88,28 +88,28 @@ null_ma = e6[0]["orders"]
 
 # ---------------------------------------------------------------- legend
 LEG = [
-    ("Stage 0.", "Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later "
+    ("", "Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later "
      "pre-registered confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, "
      "beyond what each base does on its own."),
-    ("a,", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. "
+    ("a)", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. "
      f"PCAWG tumours were split 50/50 by donor: interactions found in one half ({N_FROZEN} frozen pairs) were re-tested in the other half, "
      f"then in independent external tumours."),
-    ("b,", f"Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). "
+    ("b)", f"Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). "
      f"Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns "
      f"mark the ±2 and ±4 bp reach of existing models; {n_beyond2} of {N_CONF} interactions lie outside ±2 bp and {n_beyond4} outside ±4 bp. The tallest "
      f"APOBEC arc is the hairpin stem pair (−4,+2); the closing pair (−3,+1) touches +1, which the scan leaves out by design. A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters "
      f"but that it differs between SBS2 and SBS13 (e)."),
-    ("c,", f"Top: share of the {N_CONF} confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. "
+    ("c)", f"Top: share of the {N_CONF} confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. "
      f"The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise."),
-    ("d,", "APOBEC prefers a C sitting at the 3′ end of a 3-base hairpin loop (−2..0). Stem length (x axis) counts Watson–Crick pairs outward from the "
+    ("d)", "APOBEC prefers a C sitting at the 3′ end of a 3-base hairpin loop (−2..0). Stem length (x axis) counts Watson–Crick pairs outward from the "
      "closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched "
      "(odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1."),
-    ("e,", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
+    ("e)", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
      f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in external tumours; {r_pc:.2f} in PCAWG validation), "
      f"so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC "
      f"purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² {lad[0][1][2]:.0f} in all sites, {lad[1][1][2]:.0f} with every hairpin removed, and "
      f"{lad[2][1][2]:.0f} (p = {fs.fmt_p(lad[2][1][3])}) in hairpin-free TCA only."),
-    ("f,", "Summary model: hairpin recognition is shared by SBS2 and SBS13 (upstream positions), whereas which mutation results is decided later by downstream "
+    ("f)", "Summary model: hairpin recognition is shared by SBS2 and SBS13 (upstream positions), whereas which mutation results is decided later by downstream "
      "context. Mapping the outcome step onto uracil processing is the canonical model and is tested directly in Figs 4–5."),
 ]
 

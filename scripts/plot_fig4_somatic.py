@@ -60,19 +60,19 @@ h1b_vals = [c[2]["H1b_causal_triangle_CA_vs_CT_upper025"]["gamma_hat"] for c in 
 vd = val["H3_RFD_TOST_equivalence"]
 
 LEG = [
-    ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split. "
+    ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split; "
      "γ measures how differently two mutation types use that downstream context (0 = no difference). The external tumours were also "
-     "used in Fig. 2, so those two results are not independent of each other. POG570 is a later pre-registered extension cohort."),
-    ("a,", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A, whereas C>A "
+     "used in Fig. 2, so those two results are not independent of each other, and POG570 is a later pre-registered extension cohort."),
+    ("a)", "SBS13 makes C>G and C>A; SBS2 makes C>T. The pre-registered prediction is a lopsided triangle: C>G differs strongly from C>A, whereas C>A "
      "and C>T stay close (|γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; "
      "purple and orange cells favour opposite outcomes of the pair; PCAWG development set, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one "
      "strong pattern; the C>A-vs-C>T table is almost blank."),
-    ("b,", "At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected "
+    ("b)", "At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected "
      "this exposure, γ should change between lagging and leading strand. OK-Seq maps tell us which strand is lagging."),
-    ("c,", f"C>G vs C>A (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; C>A vs C>T (grey) stays inside "
+    ("c)", f"C>G vs C>A (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; C>A vs C>T (grey) stays inside "
      "the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC "
      "(YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA)."),
-    ("d,", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the pre-registered ±{margin:.2f} equivalence zone; "
+    ("d)", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the pre-registered ±{margin:.2f} equivalence zone; "
      f"the PCAWG validation interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
      f"'bounded', not 'zero'. Right: lagging strands still receive {min(ratios):.2f}–{max(ratios):.2f}× more APOBEC mutations. The hollow grey row is the "
      "archived first POG570 run, whose strand-orientation bug flattened the lagging excess and failed the test; the corrected rerun was made after "

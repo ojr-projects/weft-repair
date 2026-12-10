@@ -1,4 +1,4 @@
-"""Extended Data Figure 3 — The research and audit cycle, drawn as three swim lanes.
+"""Extended Data Figure 1 — The research and audit cycle, drawn as three swim lanes.
 
   a  WEFT v1 engine and discovery (28–30 Nov) -> weft-hillclimb sandbox triage (3–5 Dec)
   b  Track 03 WEFT-Repair: sandbox -> AUDIT 1 (5 passes) -> VAL_DEV -> VAULT_FINAL -> Phase 3 -> AUDIT 4
@@ -187,29 +187,28 @@ assert (P3_FIRST, P3_FIXED, P3_N) == (26, 27, 43)
 
 # =============================================================================== legend
 LEG = [
-    ("", "How the work was actually done, with every audit request and every dropped idea. Read each row left to right. Rows b "
-         "and c share one column grid: free exploration on the development set (DEV); an external, read-only audit (AUDIT 1) that "
-         "must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked look at the "
-         "final test set (VAULT_FINAL), after which it counts as spent (repository names are kept here so the logs can be traced); then new pre-registered data (b) or the merge packet (c). All three rows join at the merge on the right. "
-         "Search and model-building were AI-assisted (Gemini Neon); every audit was by a separate model (Claude Fable) that "
-         "read code and results but never edited them. Procedural context for Methods §4.1, not a result in its own right."),
-    ("Audits and steers.", f"Circles are audit passes; the small squares under each are the auditor's numbered requests "
-         f"('steers': {N_TAGGED} tagged in rows b–c, 19 untagged in row a). Square colour = the kind of problem raised (our own "
-         f"grouping); filled = BLOCKING, the next step could not go ahead until it was fixed ({N_BLOCK} of them); outline = "
-         "WORDING, a change to how a result may be described; black dot = partly waived by O.J.R."),
-    ("Arms and dead ends.", "Lines above each row are separate arms of investigation (dashed = exploratory only). Red × = "
-         "failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = dropped or never run. The labels "
-         "hanging under each row list further claims closed at that point."),
-    ("Tests.", f"Dots by each one-shot run are its pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show "
-         f"all {P3_N} Phase 3 tests, with P3-B before (top) and after (bottom) the post-unblinding strand fix "
-         f"({P3_FIRST}/{P3_N} → {P3_FIXED}/{P3_N}). Lanes under rows b and c show each data tier sealed (hatched), looked at once "
-         "(white dot) and spent (black). Rows b and c use the same PCAWG, external-tumour (nonPCAWG) and 1000 Genomes data, so their agreement is "
-         "not independent replication."),
+    ("", "How the work was actually done, with every audit request and every dropped idea; read each row left to right, and all three rows join at "
+         "the merge on the right. Search and model-building were AI-assisted (Gemini Neon), every audit was by a separate read-only model (Claude Fable), "
+         "and repository names (DEV, VAL_DEV, VAULT_FINAL) are kept here so the logs can be traced."),
+    ("a)", f"The WEFT v1 engine and discovery scan, then sandbox triage of new ideas. Circles are audit passes; the small squares under each are "
+         f"the auditor's numbered requests ('steers': 19 untagged in this row, {N_TAGGED} tagged in rows b–c). Square colour = the kind of problem "
+         f"raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed ({N_BLOCK} in all); outline = "
+         "WORDING, a change to how a result may be described; black dot = partly waived by O.J.R. Lines above each row are separate arms of "
+         "investigation (dashed = exploratory only); red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = "
+         "dropped or never run; labels hanging under each row list further claims closed at that point."),
+    ("b)", f"Track 03, the biophysical repair arm. Rows b and c share one column grid: free exploration on the development set (DEV); an external, "
+         "read-only audit (AUDIT 1) that must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked "
+         "look at the final test set (VAULT_FINAL), after which it counts as spent; then new pre-registered data. Dots by each one-shot run are its "
+         f"pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show all {P3_N} Phase 3 tests, with P3-B before (top) and after "
+         f"(bottom) the post-unblinding strand fix ({P3_FIRST}/{P3_N} → {P3_FIXED}/{P3_N})."),
+    ("c)", "Track 11, the pan-signature arm, ending in the merge packet. Lanes under rows b and c show each data tier sealed (hatched), looked at "
+         "once (white dot) and spent (black). Rows b and c use the same PCAWG, external-tumour (nonPCAWG) and 1000 Genomes data, so their "
+         "agreement is not independent replication."),
 ]
 
 PH = 210.0
 cv = fs.Canvas(panel_h_mm=PH, legend=LEG,
-               title="Extended Data Fig. 3 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
+               title="Extended Data Fig. 1 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
 A = cv.blank(0, 0, 180, PH)
 
 from matplotlib.font_manager import FontProperties  # noqa: E402
@@ -814,4 +813,4 @@ key_row(KY + 5.8, [(None, "Audit:", True)] + [(lambda x, y, v=v: audit(x, y, "",
          (lambda x, y: (dot(x - 0.4, y, True, 0.9), dot(x + 0.7, y, False, 0.9)), "  test passed / failed", False),
          (lambda x, y: connector(x, y, "1", r=0.9), "off-row link", False)])
 
-cv.save("edfig3_governance")
+cv.save("edfig1_governance")

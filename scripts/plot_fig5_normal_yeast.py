@@ -68,22 +68,22 @@ def clipped_ci(ax, y, g, lo, hi, xl, color, marker="o", ms=3.0, mfc=None, lw=0.9
 LEG = [
     ("", "The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. "
      "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically)."),
-    ("a,", f"Normal tissue that carries APOBEC mutations. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
+    ("a)", f"Normal tissue that carries APOBEC mutations. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
      f"the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on {law_k} donors and its exact sign-flip test gives p = {law_sf:.3f}, "
      f"so treat it as supportive, not decisive. Wang fails the C>A-vs-C>T bound (red ×): its C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A "
      "(for example SBS18) diluting the class. Hollow = both cohorts pooled (secondary). Grey = low-burden duplex NanoSeq (Abascal 2021), "
      "exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge."),
-    ("b,", "Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty "
+    ("b)", "Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty "
      "(abasic) site is copied by error-prone polymerases that insert C or A, giving C>G or C>A. Deleting UNG1 (ung1Δ) closes the lower route."),
-    ("c,", "Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 pre-registered tests. Contrasts that cross the Ung1 step (orange) "
+    ("c)", "Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 pre-registered tests. Contrasts that cross the Ung1 step (orange) "
      "are positive, while C>T-vs-C>T controls with and without Ung1 sit at 0. This is consistent with the signal arising after uracil excision; it "
      "does not prove it. Taylor 2013 yeast AID/APOBEC3G and Machado 2022 human B-cell AID were not detected, but their intervals are so wide that "
      "this is 'not measurable at this sample size', not 'absent'."),
-    ("d,", f"Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give "
+    ("d)", f"Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give "
      f"{mo['top3_cum_share_pct']:.1f}% of calls (effective donors ≈ {mo['k_eff_inv_herfindahl_calls']:.1f}), and those same 3 donors are also in "
      "Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p for the four Fig. 3 tests (two upstream shape pairs; downstream C>G and C>A, each vs C>T); Moore "
      "passes 3/4, NanoSeq 0/4. In NanoSeq, donor-clustered errors could not be evaluated (effective clusters ≈ 1)."),
-    ("e,", "Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled "
+    ("e)", "Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled "
      "points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the ±0.25 C>A-vs-C>T bound. "
      "The Machado B-cell vs non-AID contrast (a difference of differences with no single count) is omitted."),
 ]

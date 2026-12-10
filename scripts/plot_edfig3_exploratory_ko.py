@@ -1,4 +1,4 @@
-"""Extended Data Figure 2 — Exploratory human-cell knockout benchmarks scored against frozen
+"""Extended Data Figure 3 — Exploratory human-cell knockout benchmarks scored against frozen
 PCAWG development-set templates: Petljak 2022 APOBEC/repair knockouts in cancer cell lines and
 Zou 2021 iPSC repair knockouts (low-df rescue). Exploratory, development-set only, not pre-registered.
 Deterministic; reads only committed artifacts.
@@ -73,39 +73,39 @@ def mm(v, nd=2):
 
 # ---- legend ------------------------------------------------------------------------------------
 LEG = [
-    ("", "Exploratory benchmarks on published human cell-line data, analysed on the development set only and not pre-registered. "
-     "Every test projects a new sample onto a template frozen from PCAWG development-set tumours (the '1-df frozen projection': "
-     "one number, so one degree of freedom), and γ is defined as in Fig. 4. Nothing here entered the confirmatory tests of Figs 2–5."),
-    ("a,", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
+    ("", "Exploratory benchmarks on published human cell-line data, analysed on the development set only, not pre-registered, and not part of "
+     "the confirmatory tests of Figs 2–5. Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
+     "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 4."),
+    ("a)", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
      f"C>A. Deleting UNG2, the enzyme that removes uracil, leaves {SPEC['UNG2_KO']['frac_CT']:.1%} C>T (wild type {SPEC['WT']['frac_CT']:.1%}): "
      "without uracil excision almost no transversions are made. Numbers = TCN mutations per genotype."),
-    ("b,", "The same (+2,+3) C>G-vs-C>T test in each condition. x: how strongly the sample follows the frozen PCAWG template (z). y: how much of "
+    ("b)", "The same (+2,+3) C>G-vs-C>T test in each condition. x: how strongly the sample follows the frozen PCAWG template (z). y: how much of "
      "the (+2,+3) interaction is RC-odd after allowing for every RC-even term (conditional χ², 3 df; dashed line = p 0.05). APOBEC-active "
      "lines (orange) are high on both. The non-APOBEC control (VCN sites, grey) scores positive on x, but its signal is entirely RC-even "
      f"(χ² = {vcn['T_cond_rc_odd_given_even']:.2f}), so a positive projection alone is not proof of the RC-odd pattern. Low-burden knockouts (blue) "
      "sit low on both axes."),
-    ("c,", "Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair "
+    ("c)", "Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair "
      "family-wise 0.05 threshold, dashed). Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; "
      "open bars are wild-type cells only."),
-    ("d,", "γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, so REV1 is not required for it. "
+    ("d)", "γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, so REV1 is not required for it. "
      f"However, the knockout-minus-isogenic-wild-type difference ({mm(rev_dd['ci95_gamma_dd'][0])} to {mm(rev_dd['ci95_gamma_dd'][1])}) is too wide to rule "
      "out a large drop, and its RC-odd part weakens. UNG2 knockout compared with wild type alone is not distinguishable from zero; only the "
      "comparison against wild type plus extra APOBEC3B differs. Intervals use model errors, except rows marked 'clones', which resample clones."),
-    ("e,", f"Human iPSC repair knockouts (Zou 2021; {MA['n_bio_pairs']} knockout × template tests, 13,318 matched mutations). At four matched "
+    ("e)", f"Human iPSC repair knockouts (Zou 2021; {MA['n_bio_pairs']} knockout × template tests, 13,318 matched mutations). At four matched "
      "error thresholds, the single frozen direction finds about 1.5–2.7 times as many effects as an unconstrained 9-df test of the same pair."),
-    ("f,", f"Every knockout × template test. x: the unconstrained 9-df test; y: the frozen 1-df projection; dashed lines = p 0.01. Points above the "
+    ("f)", f"Every knockout × template test. x: the unconstrained 9-df test; y: the frozen 1-df projection; dashed lines = p 0.01. Points above the "
      f"horizontal line but left of the vertical one are effects found only with the frozen direction. Grey diamonds: ATP2B4, a knockout of an "
      f"unrelated gene used as background; {sum(r['z'] > Z01 for r in atp)} of its {len(atp)} tests also cross the line (SBS18, an oxidative-damage "
      f"signature present in all these cells), and OGG1 does not differ from ATP2B4 directly (z = {mm(d_og['Z_1df_ogg1_minus_atp2b4'])}). Hollow points: "
      "arms below 300 mutations, where the 9-df test's asymptotics are unreliable (UNG and part of ATP2B4; UNG is not among the 35)."),
-    ("g,", "Is each frozen-direction hit carried by all subclones of the knockout or by one? Dots: z within each subclone; black bar: the lowest "
+    ("g)", "Is each frozen-direction hit carried by all subclones of the knockout or by one? Dots: z within each subclone; black bar: the lowest "
      f"overall z left after dropping any one subclone (dashed line, z = 1.96). OGG1 (+2,+3) and the four MSH6 T-site hits stay above it whichever "
      "subclone is dropped; EXO1, MSH6 at C sites and OGG1 (−3,−2) fall below it, so they rest on fewer subclones. The ATP2B4 (+2,+3) background "
      f"hit is nearly as robust ({mm(lo_atp)} vs {mm(lo_ogg)}), which is why OGG1 is not claimed as an oxidative-repair-specific effect."),
 ]
 
 cv = fs.Canvas(panel_h_mm=178, legend=LEG,
-               title="Extended Data Fig. 2 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.")
+               title="Extended Data Fig. 3 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.")
 fig = cv.fig
 fs.stage_tag(fig, cv.fx(4), cv.fy(2.6), "Exploratory · development-set benchmark (not pre-registered)", C["ctrl_dark"],
              fs=ANNOT_PT)
@@ -346,4 +346,4 @@ Gx.tick_params(axis="x", length=0, pad=1.5)
 Gx.set_ylabel("z per subclone", fontsize=AX_LABEL_PT)
 Gx.text(len(hits) - 0.5, Gx.get_ylim()[1], "bar = lowest z after\ndropping one subclone", ha="right", va="top",
         fontsize=SMALL_PT - 0.8, color=C["ink"], linespacing=1.1)
-cv.save("edfig2_exploratory_ko")
+cv.save("edfig3_exploratory_ko")

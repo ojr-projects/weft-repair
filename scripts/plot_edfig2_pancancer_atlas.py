@@ -1,4 +1,4 @@
-"""Extended Data Figure 1 — Stage-0 pan-cancer pairwise interaction atlas across 11
+"""Extended Data Figure 2 — Stage-0 pan-cancer pairwise interaction atlas across 11
 mutational processes, external-tumour effect-size replication, and the POLE
 downstream-only footprint. Adapted (re-drawn, not copied) from panels a-c of the
 WEFT v1 atlas figure; WEFT v1 panel d (10.3-bp nucleosome wave) is deliberately
@@ -114,23 +114,22 @@ g_at = dict(zip(off1, g1))
 
 # ---- legend ------------------------------------------------------------------
 LEG = [
-    ("", "Exploratory, Stage 0 work carried over from the earlier WEFT v1 study. It came before, and motivated, the pre-registered tests in the "
-     "main figures, and is shown here only as background. Each process is compared with a matched baseline process that mutates the same "
-     "central base (C-centred processes against clock-like SBS5; T-centred ones against SBS3). A pairwise interaction means that the bases at "
-     "two flank positions jointly change how often the process strikes, beyond what each position does on its own. Positions ±1 are left out "
-     "because they are part of the signature's own trinucleotide definition."),
-    ("a,", "One tile per process, all in tumours outside PCAWG (external whole genomes; POLE from external exomes). The horizontal line is the "
+    ("", "Exploratory Stage 0 work carried over from the earlier WEFT v1 study, shown as background to the main figures; each process is compared "
+     "with a matched baseline process that mutates the same central base (C-centred processes against clock-like SBS5, T-centred ones against SBS3). "
+     "A pairwise interaction means that two flank positions jointly change how often the process strikes, beyond what each does on its own; "
+     "positions ±1 are left out because they define the signature's own trinucleotide."),
+    ("a)", "One tile per process, all in tumours outside PCAWG (external whole genomes; POLE from external exomes). The horizontal line is the "
      "±15 bp window around the mutated base (dark block, offset 0). Each arc joins two positions whose interaction survives genome-wide "
      "family-wise error control (FWER ≤ 0.05, 378 pairs tested per tile). Taller, thicker arcs = larger G² (likelihood-ratio strength), on "
      f"one log scale shared by all tiles (key in the last tile). Arc colour: both positions upstream (blue), both downstream (orange), or one "
      "either side (grey). Processes differ in how many pairs they show (4 to 58), how far the arcs reach, and which side they sit on. The "
      "SBS1-vs-SBS5 control, two clock-like processes, gives no pairs at all."),
-    ("b,", f"Each dot is one pair confirmed on held-out PCAWG validation donors, placed by its interaction strength there (x) and in the "
+    ("b)", f"Each dot is one pair confirmed on held-out PCAWG validation donors, placed by its interaction strength there (x) and in the "
      f"external tumours (y). Strength is the interaction-only part of the Kullback–Leibler divergence (KL$_2$, nats), an effect size rather than a significance score, so it does not grow with "
      f"cohort size. Points on the dashed 1:1 line would have identical strength in both cohorts; the dotted line marks the median ratio "
      f"({med:.2f}×). Open red rings: {n_unrep} pairs not significant in the external scan. Of the 244 confirmed pairs, {n_noscan} "
      f"(SBS12, SBS36, SBS40) have no external scan to compare with and are not shown."),
-    ("c,", f"POLE exonuclease-domain mutations (SBS10a) against SBS5, external exomes. Top: each single flank position tested on its own "
+    ("c)", f"POLE exonuclease-domain mutations (SBS10a) against SBS5, external exomes. Top: each single flank position tested on its own "
      f"(order 1; coloured = FWER ≤ 0.05; dashed line = permutation cutoff, G² = {thr1:.1f}). {int(s1.sum())} positions on both sides of the "
      f"mutated base are enriched, with the strongest at −2. Bottom: the pairwise test. All 5 significant pairs lie downstream, within +2..+6, "
      f"although 91 upstream, {n_sp} straddling and 91 downstream pairs were tested. Bilateral single-position enrichment with "
@@ -138,7 +137,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=142, legend=LEG,
-               title="Extended Data Fig. 1 | Stage-0 pan-cancer flank-interaction atlas, external replication and POLE footprint.")
+               title="Extended Data Fig. 2 | Stage-0 pan-cancer flank-interaction atlas, external replication and POLE footprint.")
 fig = cv.fig
 
 # ===== panel a =================================================================
@@ -267,4 +266,4 @@ for lab, xc, col in ((f"0 / {n_up} upstream", -9.0, UP), (f"0 / {n_sp} straddlin
     Cb.text(xc, 2.6, lab, ha="center", va="center", fontsize=SMALL_PT, color=col)
 Cb.text(11.8, 2.6, f"5 / {n_dn} downstream", ha="center", va="center", fontsize=SMALL_PT, color=DOWN)
 
-cv.save("edfig1_pancancer_atlas")
+cv.save("edfig2_pancancer_atlas")

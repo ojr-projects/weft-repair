@@ -114,29 +114,28 @@ def mf(v):
 
 
 LEG = [
-    ("", "WEFT-PolBar asks whether the (+2,+3) / (−3,−2) neighbour-pair effect is a general feature of many mutational processes or just an artefact "
-     "of mixing signatures. The ledger (e) tests the whole 9-number interaction (M3 vs M2); the classifier (c) scores tumours on its strand-polar "
-     "'RC-odd' part. Confirmatory data (b, c, e), external tumours outside PCAWG and 1000 Genomes chromosome 20, "
+    ("", "Is the (+2,+3) / (−3,−2) neighbour-pair effect a general feature of many mutational processes, or an artefact of mixing signatures? "
+     "The ledger (e) tests the whole 9-number interaction (M3 vs M2), the classifier (c) scores tumours on its strand-polar 'RC-odd' part, and the confirmatory data (b, c, e), external tumours outside PCAWG and 1000 Genomes chromosome 20, "
      "were analysed once, after the analysis plan was frozen (the locked test set)."),
-    ("a,", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
+    ("a)", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
      f"(+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing "
      f"single-position effects; PCAWG development set) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined "
      f"pair: {mf(M_even[cell1])} and {mf(M_even[cell2])}); in the RC-odd part they always carry opposite values ({mf(M_odd[cell1])} and "
      f"{mf(M_odd[cell2])}). The split uses no fitted weights. Bottom: the nested models; each adds one ingredient to the last."),
-    ("b,", "Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
+    ("b)", "Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
      f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above "
      f"every simulated mixture except for SBS2, whose CI lower end ({sbs2['ci'][0]:.3f}) dips just below the highest draw ({sbs2['dmax']:.3f}). SBS2 donors are "
      "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: earlier PCAWG validation holdout."),
-    ("c,", f"Can a frozen RC-odd template tell which process made a new sample's mutations? AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
+    ("c)", f"Can a frozen RC-odd template tell which process made a new sample's mutations? AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
      f"{ctl_lo:.2f}–{ctl_hi:.2f} for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss)."),
-    ("d,", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
+    ("d)", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
      "interaction carried by the 3 RC-odd directions; with no preference it would be about 1/3 (dashed). Filled = RC-odd term significant with "
      "donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = arms carried into the confirmatory test (e)."),
-    ("e,", "Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); "
+    ("e)", "Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); "
      "signature-class and single-trinucleotide arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
      "germline cells pass above +5 nats (dashed line). "
-     f"SBS40 C>A is the one honest miss ({sbs40['folds_dLL_M3_vs_M2']} folds, n = {sbs40['n_mut']:,} mutations in {sbs40['K']} samples)."),
-    ("Withdrawn.", f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in the validation holdout "
+     f"SBS40 C>A is the one honest miss ({sbs40['folds_dLL_M3_vs_M2']} folds, n = {sbs40['n_mut']:,} mutations in {sbs40['K']} samples). "
+     f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in the validation holdout "
      f"(one-sided permutation p = {H3['val_dev_p_one_perm']:.2f}) and was withdrawn before the final test, so it is not claimed."),
 ]
 
