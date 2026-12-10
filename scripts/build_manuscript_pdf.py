@@ -63,6 +63,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \setmathfont{texgyretermes-math.otf}
 \setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
 \linespread{1.18}
+\usepackage{xcolor,colortbl}
 \usepackage{graphicx,xltabular,booktabs,array,enumitem,caption,titlesec,lineno}
 \usepackage[hidelinks,bookmarksnumbered=false]{hyperref}
 \urlstyle{same}
@@ -78,7 +79,6 @@ PREAMBLE = r"""\documentclass[11pt,a4paper]{article}
 \renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\linenumberfont}{\normalfont\tiny\color{black!45}}
-\usepackage{xcolor}
 \hypersetup{pdftitle={%(title)s},pdfauthor={weft-repair},pdfcreator={scripts/build_manuscript_pdf.py (tectonic/XeLaTeX)}}
 \begin{document}
 """
@@ -144,7 +144,7 @@ def plain(s: str) -> str:
 
 
 # ---------------------------------------------------------------- block conversion
-def table(rows: list[str], small: str, cap: str) -> str:
+def table(rows: list[str], small: str, cap: str, rules: bool = False) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], [r for r in cells[2:]]
     n = len(head)
@@ -164,6 +164,8 @@ def table(rows: list[str], small: str, cap: str) -> str:
     for k, r in enumerate(body):
         end = r" \\*" if keep_whole and k < len(body) - 1 else r" \\"
         lines.append(" & ".join(inline(c) for c in r) + end)
+        if rules and k < len(body) - 1:  # thin grey row separators (main tables are dense)
+            lines.append(r"\arrayrulecolor{black!30}\specialrule{0.3pt}{2pt}{2pt}\arrayrulecolor{black}")
     lines.append(r"\end{xltabular}}")
     return "\n".join(lines)
 
@@ -242,7 +244,7 @@ def convert(md: str) -> tuple[str, str]:
             else:
                 table_no += 1
                 cap = rf"\textbf{{Table {table_no}}}"
-            out.append(table(rows, r"\scriptsize" if in_supp else r"\footnotesize", cap))
+            out.append(table(rows, r"\scriptsize" if in_supp else r"\footnotesize", cap, rules=not in_supp))
             out.append(r"\medskip")
             continue
         if re.match(r"\d+\. ", st):
