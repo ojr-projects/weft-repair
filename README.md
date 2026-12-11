@@ -92,7 +92,7 @@ All 9 primary hypotheses were pre-registered before unsealing `VAL_DEV` and `VAU
 - `weft_v1_discovery/` — Stage-0 exploratory somatic discovery & FWER calibration prologue archived from `WEFT v1.0.0` (with `10.3-bp` nucleosome phasing excised; zero splicing, zero ML residual-auditing, zero nucleosome studies).
 - `splits/` — Dated pre-registrations (`SPLIT_PROTOCOL.md`, `P3*.md`, and `splits/pcawg_v1/` locked 50/50 PCAWG donor split).
 - `docs/audit/` — Complete external audit logs and handoffs across `WEFT-Repair` (`TRACK03`, `AUDIT 4`) and `WEFT-PolBar` (`TRACK11`).
-- `tests/` — Unit, algebraic-invariant, inference, and parity test suite (`19` tests).
+- `tests/` — Unit, algebraic-invariant, inference, germline example, and parity test suite (`20` tests).
 
 ---
 
@@ -111,6 +111,16 @@ python -m unittest discover -s tests -v
 weft-repair-verify
 python scripts/verify_phase3_parity.py
 python scripts/verify_polbar_archive_parity.py
+```
+
+### 3) Run the One-Command Germline Projection Example or Post-Hoc Sensitivity Controls
+```bash
+# Reproduce 1000G chr20 VCN (+2,+3) RC-odd | RC-even6 conditional statistics from any VCF + FASTA:
+python examples/run_germline_projection.py --synthetic-demo
+python examples/run_germline_projection.py --vcf /path/to/chr20.vcf.gz --fasta /path/to/hg38.fa.gz --chrom chr20
+
+# Post-hoc sensitivity controls (locked protocol: splits/POSTHOC_TCR_YTCA_SPEC.md):
+python scripts/p3_posthoc_ytca_and_tcr.py --synthetic-demo
 ```
 
 Unfrozen `DEV` and exploratory scripts accept optional environment overrides when external reference cohorts live outside the default locations:
