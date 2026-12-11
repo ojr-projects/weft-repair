@@ -74,8 +74,8 @@ def mm(v, nd=2):
 # ---- legend ------------------------------------------------------------------------------------
 LEG = [
     ("", "Exploratory analyses of published human cell-line data, using development-set templates only, and not part of "
-     "the main tests (Figs 2–3). Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
-     "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 2."),
+     "the main tests (Fig. 3). Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
+     "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 3."),
     ("a)", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
      f"C>A. Deleting UNG2, the enzyme that removes uracil, leaves {SPEC['UNG2_KO']['frac_CT']:.1%} C>T (wild type {SPEC['WT']['frac_CT']:.1%}): "
      "without uracil excision almost no transversions are made. Numbers = TCN mutations per genotype."),

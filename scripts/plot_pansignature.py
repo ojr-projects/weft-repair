@@ -1,4 +1,4 @@
-"""Extended Data Figure 4 — Pan-signature generalisation and calibrated mixture checks: nested models,
+"""Repository figure (not in the paper) — Pan-signature generalisation and calibrated mixture checks: nested models,
 mixture comparison, an internal transfer check, the exploratory RC-odd atlas and held-out gains.
 Deterministic; reads only committed artefacts.
 
@@ -82,7 +82,7 @@ CONF_ARMS = {k.split("__")[0] for k in H1A["arms"]}
 
 LEG = [
     ("", "Supporting checks beyond APOBEC: do other mutational processes show (+2,+3) or (−3,−2) structure, and could signature mixing explain it? External tumours here overlap "
-     "those in Fig. 2, so this is not independent evidence for the main result."),
+     "those in Fig. 3, so this is not independent evidence for the main result."),
     ("a)", "The models compared, each adding one ingredient to the last. M0: how often each sequence occurs in the genome (opportunity). M1: plus single-site effects of each flanking base. "
      "M2: single-site effects plus the 6 RC-even interaction terms. M3: the full 9-term model, adding the 3 RC-odd terms. M3 vs M2 therefore tests what the RC-odd part adds."),
     ("b)", "Mixture check. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
@@ -103,7 +103,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=136, legend=LEG,
-               title="Extended Data Fig. 4 | Pan-signature generalisation and calibrated mixture checks: related structure in other processes, with its limits.")
+               title="Repository figure (not in the paper) | Pan-signature generalisation and calibrated mixture checks: related structure in other processes, with its limits.")
 fig = cv.fig
 
 cv.label("a", 0, 0)
@@ -255,7 +255,7 @@ Cc.text(5.4, h4a - 0.95, "germline threshold (+5 nats)", fontsize=4.6, color=C["
 p1 = H1A["pass_count"], H1A["total"]
 p3 = H1C["pass_count"], H1C["total"]
 p4 = H4["pass_count"], H4["total"]
-cv.text(6, 75.4, f"replicated: signature classes {p1[0]}/{p1[1]} · single trinucleotides {p3[0]}/{p3[1]} · germline {p4[0]}/{p4[1]}", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
+cv.text(6, 75.4, f"Held-out replications: classes {p1[0]}/{p1[1]} · single trinucleotides {p3[0]}/{p3[1]} · germline {p4[0]}/{p4[1]}", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
 
 assert abs(H3v["spearman_rho"] - H3["val_dev_rho"]) < 1e-3
-cv.save("edfig4_pansignature")
+cv.save("pansignature")

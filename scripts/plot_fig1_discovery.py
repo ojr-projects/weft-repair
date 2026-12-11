@@ -102,7 +102,7 @@ def mf(v):
 cG, cA = (2, 3), (0, 1)  # (G,T) and its strand partner (A,C)
 LEG = [
     ("", "Background for the paper: how the parity split works, what the exploratory scan finds, and why APOBEC raises two separate questions "
-     "(which cytosine is hit, and which mutation results). All data here are exploratory or external replication; the main tests are in Figs 2 and 3."),
+     "(which cytosine is hit, and which mutation results). All data here are exploratory or external replication; the main tests are in Fig. 3."),
     ("a)", f"Left: weft tests every pair of flanking positions within ±15 bp of a mutated base (C) for an effect beyond the two bases acting separately. "
      f"Right: the parity split. Read from the opposite strand, the dinucleotide (G,T) becomes (A,C). Any 4×4 interaction table, here C>G vs C>A at (+2,+3), "
      f"is the exact sum of an RC-even table, in which strand partners are equal (outlined: {mf(M_even[cG])} and {mf(M_even[cA])}), and an RC-odd table, in "

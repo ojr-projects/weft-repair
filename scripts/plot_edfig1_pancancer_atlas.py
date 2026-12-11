@@ -133,7 +133,7 @@ LEG = [
      f"(order 1; coloured = FWER ≤ 0.05; dashed line = permutation cutoff, G² = {thr1:.1f}). {int(s1.sum())} positions on both sides of the "
      f"mutated base are enriched, with the strongest at −2. Bottom: the pairwise test. All 5 significant pairs lie downstream, within +2..+6, "
      f"although 91 upstream, {n_sp} straddling and 91 downstream pairs were tested. Bilateral single-position enrichment with "
-     "downstream-only pairs is exploratory; the calibrated mixture checks of other signatures are in Extended Data Fig. 4."),
+     "downstream-only pairs is exploratory."),
 ]
 
 cv = fs.Canvas(panel_h_mm=142, legend=LEG,

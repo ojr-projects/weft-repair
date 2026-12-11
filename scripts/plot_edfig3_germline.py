@@ -86,7 +86,7 @@ assert [round(v, 2) for v in eo32] == [0.16, 0.35], eo32
 LEG = [
     ("", "Boundary checks. Germline and de novo mutations are a separate case: they come from many processes, so these panels do not test APOBEC. They mark the limits of what strand parity can tell us. "
      "All tests in a, b, d and e are post hoc."),
-    ("a)", f"Where mutations occur, compared with matched sites nearby. Bars as in Fig. 2a (χ² per degree of freedom; blue RC-even, orange RC-odd; numbers are even/odd ratios; axes differ). "
+    ("a)", f"Where mutations occur, compared with matched sites nearby. Bars as in Fig. 3a (χ² per degree of freedom; blue RC-even, orange RC-odd; numbers are even/odd ratios; axes differ). "
      f"The mirror pairs rule out a simple 'upstream even, downstream odd' rule: RC-odd dominates upstream at (−3,−2) in all three datasets (even/odd {eo32[0]:.2f}–{eo32[1]:.2f}; unexplained), and RC-even leads downstream at (+2,+3)."),
     ("b)", "Is the (−5,−4) RC-even signal specific to DNA shape (stacking energy ΔG, Roll, Twist)? Those 3 numbers capture a share of the signal (diamonds), but so do 3 random directions: grey bars = mean ± s.d. of "
      f"10,000 random draws, ticks = their 95th percentile. Only HGDP exceeds chance (p = {HAAR[2][1]['haar_null_sand']['p_haar_ge_obs_sand']:.3f}); "

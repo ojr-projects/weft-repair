@@ -67,7 +67,7 @@ def clipped_ci(ax, y, g, lo, hi, xl, color, marker="o", ms=3.0, mfc=None, lw=0.9
 # ------------------------------------------------------------------ legend
 LEG = [
     ("", "Is the (+2,+3) effect seen outside cancer? Supporting evidence from normal human tissue and from yeast carrying human APOBEC, with the limits of what "
-     "these smaller datasets can show. γ is defined as in Fig. 2 (0 = two mutation types use (+2,+3) identically)."),
+     "these smaller datasets can show. γ is defined as in Fig. 3 (0 = two mutation types use (+2,+3) identically)."),
     ("a)", f"Normal tissue. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and C>G vs C>T is positive in both. "
      f"Lawson rests on {law_k} donors (exact sign-flip p = {law_sf:.3f}), so it is supportive, not decisive. Wang fails the C>A vs C>T bound (×): its "
      f"C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A such as SBS18. Hollow = pooled (secondary); "

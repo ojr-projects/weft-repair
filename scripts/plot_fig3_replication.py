@@ -1,4 +1,4 @@
-"""Figure 2 — Both co-primary APOBEC C>G contrasts at (+2,+3) in four tumour cohorts: mirrored
+"""Figure 3 — Residual (non-additive) strand-polar term for both co-primary APOBEC C>G contrasts at (+2,+3) in four tumour cohorts: mirrored
 (-3,-2) control, outcome triangle, frozen-template replication (with purity and homopolymer
 sensitivity) and the dual-contrast equivalence controls.
 Deterministic; reads only committed artefacts.
@@ -114,15 +114,15 @@ assert kat_ext["delta_gamma"] == 0.2506 and kat_ext["ci95"] == [0.0751, 0.4261]
 p95 = {k: (B1[k]["P_ge_095"][CA]["gamma_hat"], B1[k]["P_ge_095"][CT]["gamma_hat"]) for k in ("nonPCAWG_WGS", "POG570_WGS")}
 
 LEG = [
-    ("", "Does the (+2,+3) effect replicate, is it specific to that position, and does it survive the obvious confounders? Two comparisons are treated as equally primary: "
-     "C>G vs C>A and C>G vs C>T. γ scores how differently two mutation types use (+2,+3), along one RC-odd direction fixed in the first PCAWG split "
+    ("", "Everything here is what remains after the single-base effects of Fig. 2 are removed, for two equally primary comparisons: C>G vs C>A and C>G vs C>T. "
+     "γ scores how differently two mutation types use pairs of bases at (+2,+3), along one RC-odd direction fixed in the first PCAWG split "
      "(0 = no difference; 1 = as large as in that split)."),
     ("a)", "Position test. Bars: evidence (χ² per degree of freedom, each part tested given the other) for the RC-even (blue) and RC-odd (orange) parts at four pairs of positions. "
      f"Numbers: even/odd ratio, below 1 when RC-odd leads. At (+2,+3) both parts are present (RC-even share {min(EVEN_SHARE):.0%}–{max(EVEN_SHARE):.0%}). At the mirror position (−3,−2) the RC-odd part falls "
      f"{min(ODD_DROP[CA]):.1f}–{max(ODD_DROP[CA]):.1f}-fold for C>G vs C>A and {min(ODD_DROP[CT]):.0f}–{max(ODD_DROP[CT]):.0f}-fold for C>G vs C>T, without vanishing. "
-     f"Line under each plot: total evidence on all 9 df, which falls {min(T9_DROP[CT]):.1f}–{max(T9_DROP[CT]):.1f}-fold for C>G vs C>T but only {min(T9_DROP[CA]):.1f}–{max(T9_DROP[CA]):.1f}-fold for C>G vs C>A. "
+     f"Line under each plot: total evidence for pairwise effects (all 9 df), which falls {min(T9_DROP[CT]):.1f}–{max(T9_DROP[CT]):.1f}-fold for C>G vs C>T but only {min(T9_DROP[CA]):.1f}–{max(T9_DROP[CA]):.1f}-fold for C>G vs C>A. "
      "A property that looks the same from both strands can therefore not be the sole explanation. Axes differ."),
-    ("b)", "The (+2,+3) table for each pair of outcomes (log-odds; purple favours the first-named outcome; PCAWG development set). C>G differs from both others in the same way; C>A and C>T barely differ. "
+    ("b)", "The pairwise (+2,+3) table for each pair of outcomes (log-odds, single-base effects removed; purple favours the first-named outcome; PCAWG development set). C>G differs from both others in the same way; C>A and C>T barely differ. "
      "C>G vs C>A compares two outcomes that both follow uracil excision; C>G vs C>T has far more mutations, but C>T mixes direct copying of uracil with post-excision bypass (Fig. 1d)."),
     ("c)", f"Replication. Both C>G vs C>A (orange circles) and C>G vs C>T (black squares) are positive in every cohort; C>A vs C>T (grey diamonds) stays near 0, below its +0.25 bound. "
      "K = number of informative donors or samples for the two primary comparisons. Hollow: sensitivity checks. Keeping only mutations assigned to the signature with probability "
@@ -136,7 +136,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=163, legend=LEG,
-               title="Fig. 2 | Both primary C>G comparisons replicate at (+2,+3) in four tumour cohorts, weaken at the mirror position and largely resist confounders.")
+               title="Fig. 3 | What single bases leave unexplained: a strand-polar (+2,+3) term that replicates in four cohorts, weakens at the mirror position and largely resists confounders.")
 
 # ================================================================ panel a — mirrored position test
 cv.label("a", 0, 0)
@@ -385,4 +385,4 @@ cv.fig.legend(handles=h, loc="upper left", bbox_to_anchor=(cv.fx(86), cv.fy(70.3
               handletextpad=0.2, borderaxespad=0, ncol=2, columnspacing=0.8)
 print("panel d flags:", FLAGS)
 
-cv.save("fig2_apobec")
+cv.save("fig3_replication")

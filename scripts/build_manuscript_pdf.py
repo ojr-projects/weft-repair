@@ -18,7 +18,8 @@ Pipeline (MANUSCRIPT_PROTOCOL §2.3 + §2.4):
      traceability table, monotonic Table 1, 2 / S1, S2 ... order, a "Supplementary Note 1 |"
      header, vertically centred (m-type) table columns, bracketed [n] references with https://doi.org/ links, zero US spellings in the prose
      and in the figure scripts' strings, and no process labels or development-benchmark words
-     (Stage-0, PASS, guardrails, arms, anchor, ledger, benchmark) in figure text. Any failure
+     (Stage-0, PASS, guardrails, arms, anchor, ledger, benchmark) in figure text; withdrawn phrases
+     (WITHDRAWN) and citations of Extended Data figures that do not exist. Any failure
      aborts the build.
   2. A small dependency-free Markdown -> LaTeX converter for the exact Markdown subset used by
      draft.md (headings, paragraphs, numbered lists, pipe tables, $...$/$$...$$ math, *italic*,
@@ -55,8 +56,8 @@ OUT_PDF = ROOT / "manuscript" / "weft_repair_manuscript.pdf"
 FIGDIR = ROOT / "figures"
 AUTHOR = "Oliver J. Rimington"
 
-MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_apobec", 3: "fig3_effect_sizes", 4: "fig4_normal_yeast"}
-ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko", 3: "edfig3_germline", 4: "edfig4_pansignature"}
+MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_effect_sizes", 3: "fig3_replication", 4: "fig4_normal_yeast"}
+ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko", 3: "edfig3_germline"}
 
 # Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
 
@@ -115,10 +116,14 @@ US_SPELLING = (r"\b(?:tumors?|colors?|colored|analyz\w*|model(?:ing|ed)|localiz\
                r"polariz\w*|visualiz\w*|prioritiz\w*|harmoniz\w*|catalogs?|"
                r"\w{3,}(?<![sS])iz(?:e|ed|es|ing|ations?)|\w+yz(?:e|ed|es|ing))\b")  # generic -ize / -yze
 MPL_KEYWORDS = {"center", "lower center", "upper center", "center left", "center right", "center_baseline"}
-DOI_EXEMPT = {16: "arxiv.org", 17: "arxiv.org", 25: "ISBN", 50: "jstor.org"}  # preprints, a book, a 1979 article
+DOI_EXEMPT = {16: "arxiv.org", 17: "arxiv.org", 26: "ISBN", 51: "jstor.org"}  # preprints, a book, a 1979 article
 MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal|Extended Data Note|Stage[ -]0"
 # development-benchmark vocabulary that must not reach a rendered legend, label or annotation
 FIG_BENCH_WORDS = r"\bStage[ -]?0\b|\bPASS(?:ED)?\b|\bguardrails?\b|\barms?\b|\banchor(?:s|ed)?\b|\bledgers?\b|\bbenchmark\w*"
+# phrases withdrawn from the paper: refused in the draft and anywhere in the plotting scripts (comments and
+# docstrings included; file paths exempt). "mechanism" is refused in the title only.
+WITHDRAWN = (r"plain-language|\bround-\d|minor-groove|replicated: signature classes|signature classes 6/7|"
+             r"confirmatory tallies|pre-specified confirmatory counts|\bbenchmark(?:s|ed|ing)?\b(?!/)")
 LABELS = ("**Motivation:**", "**Results:**", "**Conclusion:**")
 
 
@@ -263,6 +268,18 @@ def lint(md: str) -> list[str]:
         if name.startswith(("plot_fig", "plot_edfig")) and " " in txt and ".json" not in txt:
             for m in re.finditer(FIG_BENCH_WORDS, txt):
                 errs.append(f"benchmark word '{m.group(0)}' in figure text {name}:{line}: {txt[:60]}")
+    title = re.match(r"# (.+)", md).group(1)
+    if re.search(r"mechanis", title, re.I):
+        errs.append(f"'mechanism' in the title: {title}")
+    scan = [("draft.md", strip_exempt(md.replace(refs, "")))] + \
+        [(p.name, p.read_text(encoding="utf-8")) for p in sorted((ROOT / "scripts").glob("plot_*.py"))
+         if p.name != "plot_process_governance.py"]  # repository-only diagram: it quotes the audit logs
+    for name, t in scan:
+        for m in re.finditer(WITHDRAWN, t, re.I):
+            errs.append(f"withdrawn phrase '{m.group(0)}' in {name}:{t.count(chr(10), 0, m.start()) + 1}")
+    cited_ed = {int(k) for k in re.findall(r"Extended Data Fig\. (\d)", md + " ".join(x for n_, _, x in figure_script_strings() if n_ != "plot_process_governance.py"))}
+    if not cited_ed <= set(ED_FIGS):
+        errs.append(f"reference to a non-existent Extended Data figure: {sorted(cited_ed - set(ED_FIGS))}")
     for stem in list(MAIN_FIGS.values()) + list(ED_FIGS.values()):
         if not (ROOT / "scripts" / f"plot_{stem}.py").exists():
             errs.append(f"no plotting script scripts/plot_{stem}.py for embedded figure {stem}")
@@ -414,22 +431,6 @@ def bold_word_mm(word: str, char_mm: float) -> float:
                            0.89 if ch in "<>=+" else 0.45 for ch in word)
 
 
-def header_safe_widths(head: list[str], w: list[float], char_mm: float) -> list[float]:
-    """Default column weights, widened where needed so that every bold header's longest word fits its
-    column (a narrow numeric column must never let its header run into its neighbour); the width is
-    taken from the other columns in proportion to what they hold above their own minimum."""
-    n = len(w)
-    unit = TEXT_MM / n
-    pad = 2 * 1.23 + 0.3
-    floor = [max(bold_word_mm(t, char_mm) for t in re.sub(r"[*$`]", "", h).split()) + pad for h in head]
-    mm = [x * unit for x in w]
-    if sum(floor) >= TEXT_MM or all(m >= f for m, f in zip(mm, floor)):
-        return w
-    extra = [max(m - f, 0.0) for m, f in zip(mm, floor)]
-    free = TEXT_MM - sum(floor)
-    return [(f + e * free / sum(extra)) / unit for f, e in zip(floor, extra)]
-
-
 def table(rows: list[str], small: str, cap: str) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
@@ -441,7 +442,15 @@ def table(rows: list[str], small: str, cap: str) -> str:
     # after the paragraph that cites it and stranding a row or two on the next page
     long_main = small == r"\footnotesize" and len(body) > 15
     if long_main:
-        w = header_safe_widths(head, w, CHAR_MM[small])
+        # one size down, with every column wide enough for its typical (median) row on one line; the
+        # row-label column takes what is left
+        small = r"\scriptsize"
+        need = [sorted(cell_len(r[j]) for r in body)[len(body) // 2] * CHAR_MM[small] * 1.2 + 3.0 for j in range(n)]
+        floor = [max(bold_word_mm(x, CHAR_MM[small]) for x in re.sub(r"[*$`]", "", h).split()) + 2.8 for h in head]
+        mm = [max(a, b) for a, b in zip(need, floor)]
+        mm[0] += TEXT_MM - sum(mm)
+        assert mm[0] >= floor[0], f"long table too wide: {mm}"
+        w = [x * n / TEXT_MM for x in mm]
     spec = "".join(rf">{{\hsize={x:.3f}\hsize}}Y" for x in w)
     # §2.4.2: thin grey \busyrowsep between body rows whenever any body row wraps to > 1 line
     body_lines = [max(wrapped_lines(r[j], w[j] * TEXT_MM / n, CHAR_MM[small]) for j in range(n)) for r in body]
