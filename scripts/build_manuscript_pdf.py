@@ -17,7 +17,8 @@ Pipeline (MANUSCRIPT_PROTOCOL §2.3 + §2.4):
      availability, zero computer e-notation, zero raw underscores outside math/code/URLs and the
      traceability table, monotonic Table 1, 2 / S1, S2 ... order, a "Supplementary Note 1 |"
      header, vertically centred (m-type) table columns, bracketed [n] references with https://doi.org/ links, zero US spellings in the prose
-     and in the figure scripts' strings, and no process labels in main-figure text. Any failure
+     and in the figure scripts' strings, and no process labels or development-benchmark words
+     (Stage-0, PASS, guardrails, arms, anchor, ledger, benchmark) in figure text. Any failure
      aborts the build.
   2. A small dependency-free Markdown -> LaTeX converter for the exact Markdown subset used by
      draft.md (headings, paragraphs, numbered lists, pipe tables, $...$/$$...$$ math, *italic*,
@@ -54,8 +55,8 @@ OUT_PDF = ROOT / "manuscript" / "weft_repair_manuscript.pdf"
 FIGDIR = ROOT / "figures"
 AUTHOR = "Oliver J. Rimington"
 
-MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_apobec", 3: "fig3_normal_yeast", 4: "fig4_germline"}
-ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko", 3: "edfig3_pansignature"}
+MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_apobec", 3: "fig3_effect_sizes", 4: "fig4_normal_yeast"}
+ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko", 3: "edfig3_germline", 4: "edfig4_pansignature"}
 
 # Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
 
@@ -116,6 +117,8 @@ US_SPELLING = (r"\b(?:tumors?|colors?|colored|analyz\w*|model(?:ing|ed)|localiz\
 MPL_KEYWORDS = {"center", "lower center", "upper center", "center left", "center right", "center_baseline"}
 DOI_EXEMPT = {16: "arxiv.org", 17: "arxiv.org", 25: "ISBN", 50: "jstor.org"}  # preprints, a book, a 1979 article
 MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal|Extended Data Note|Stage[ -]0"
+# development-benchmark vocabulary that must not reach a rendered legend, label or annotation
+FIG_BENCH_WORDS = r"\bStage[ -]?0\b|\bPASS(?:ED)?\b|\bguardrails?\b|\barms?\b|\banchor(?:s|ed)?\b|\bledgers?\b|\bbenchmark\w*"
 LABELS = ("**Motivation:**", "**Results:**", "**Conclusion:**")
 
 
@@ -256,6 +259,15 @@ def lint(md: str) -> list[str]:
         if name.startswith(("plot_fig", "plot_edfig")) and ".json" not in txt and \
                 re.search(MAIN_FIG_PROCESS, txt):
             errs.append(f"process label in figure text {name}:{line}: {txt[:60]}")
+        # prose strings only (those with a space): bare identifiers such as JSON keys are never rendered
+        if name.startswith(("plot_fig", "plot_edfig")) and " " in txt and ".json" not in txt:
+            for m in re.finditer(FIG_BENCH_WORDS, txt):
+                errs.append(f"benchmark word '{m.group(0)}' in figure text {name}:{line}: {txt[:60]}")
+    for stem in list(MAIN_FIGS.values()) + list(ED_FIGS.values()):
+        if not (ROOT / "scripts" / f"plot_{stem}.py").exists():
+            errs.append(f"no plotting script scripts/plot_{stem}.py for embedded figure {stem}")
+    if any("process_governance" in st or "governance" in st for st in list(MAIN_FIGS.values()) + list(ED_FIGS.values())):
+        errs.append("the repository process diagram must never be embedded in the manuscript PDF")
     return errs
 
 
@@ -395,6 +407,29 @@ def wrapped_lines(cell: str, col_mm: float, char_mm: float) -> int:
     return -(-cell_len(cell) // per_line)
 
 
+def bold_word_mm(word: str, char_mm: float) -> float:
+    """Approximate width of a bold header word: capitals and relation signs are far wider than the mean glyph."""
+    em = char_mm / 0.46
+    return 1.05 * em * sum(0.56 if ch.islower() else 0.83 if ch.isupper() else 0.575 if ch.isdigit() else
+                           0.89 if ch in "<>=+" else 0.45 for ch in word)
+
+
+def header_safe_widths(head: list[str], w: list[float], char_mm: float) -> list[float]:
+    """Default column weights, widened where needed so that every bold header's longest word fits its
+    column (a narrow numeric column must never let its header run into its neighbour); the width is
+    taken from the other columns in proportion to what they hold above their own minimum."""
+    n = len(w)
+    unit = TEXT_MM / n
+    pad = 2 * 1.23 + 0.3
+    floor = [max(bold_word_mm(t, char_mm) for t in re.sub(r"[*$`]", "", h).split()) + pad for h in head]
+    mm = [x * unit for x in w]
+    if sum(floor) >= TEXT_MM or all(m >= f for m, f in zip(mm, floor)):
+        return w
+    extra = [max(m - f, 0.0) for m, f in zip(mm, floor)]
+    free = TEXT_MM - sum(floor)
+    return [(f + e * free / sum(extra)) / unit for f, e in zip(floor, extra)]
+
+
 def table(rows: list[str], small: str, cap: str) -> str:
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     head, body = cells[0], cells[2:]
@@ -402,6 +437,11 @@ def table(rows: list[str], small: str, cap: str) -> str:
     raw = [max(cell_len(r[j]) for r in [head] + body) for j in range(n)]
     w = [min(max(x, 6), 70) ** 0.5 for x in raw]
     w = [n * x / sum(w) for x in w]
+    # a long main-text table is set whole as a top-of-page float (the text flows past it) instead of breaking
+    # after the paragraph that cites it and stranding a row or two on the next page
+    long_main = small == r"\footnotesize" and len(body) > 15
+    if long_main:
+        w = header_safe_widths(head, w, CHAR_MM[small])
     spec = "".join(rf">{{\hsize={x:.3f}\hsize}}Y" for x in w)
     # §2.4.2: thin grey \busyrowsep between body rows whenever any body row wraps to > 1 line
     body_lines = [max(wrapped_lines(r[j], w[j] * TEXT_MM / n, CHAR_MM[small]) for j in range(n)) for r in body]
@@ -413,7 +453,7 @@ def table(rows: list[str], small: str, cap: str) -> str:
     lab = re.match(r"\\textbf\{(.*?) \\textbar", cap).group(1)  # "Table~1" / "Supplementary~Table~S2"
     lab = r"\textbf{" + lab + "}"
     contr = r"\multicolumn{%d}{@{}l@{}}{\small %s (continued)}\\[3pt]" % (n, lab)
-    keep_whole = len(body) <= 15  # short tables are one unbreakable block that moves whole to the next page
+    keep_whole = len(body) <= 15 or long_main  # one unbreakable block: short tables move whole to the next page
     if keep_whole:
         lines = [rf"\par\medskip\noindent{{{small}\begin{{tabularx}}{{\linewidth}}{{@{{}}{spec}@{{}}}}", capr,
                  r"\toprule", hdr, r"\midrule"]
@@ -426,6 +466,8 @@ def table(rows: list[str], small: str, cap: str) -> str:
         if busy and k < len(body) - 1:
             lines.append(r"\busyrowsep")
     lines.append(r"\bottomrule\end{tabularx}}\par\medskip" if keep_whole else r"\end{xltabular}}\par\medskip")
+    if long_main:
+        lines = [r"\begin{table}[!tp]"] + lines + [r"\end{table}"]
     BUSY_LOG.append((lab, max(body_lines), busy))
     return "\n".join(lines)
 
@@ -540,7 +582,7 @@ def convert(md: str) -> tuple[str, str, str]:
         out.append(tex + "\n")
         if zone == "results":  # main figures float right after the paragraph that first cites them
             for n in sorted(fig_mentions(" ".join(para)) - placed):
-                # never float a figure ahead of a lower-numbered one (Fig. 4 is cited in passing before Fig. 3)
+                # never float a figure ahead of a lower-numbered one
                 if n in MAIN_FIGS and n == len(placed) + 1:
                     out.append(main_figure_float(n))
                     placed.add(n)

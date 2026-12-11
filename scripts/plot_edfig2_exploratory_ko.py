@@ -1,4 +1,4 @@
-"""Extended Data Figure 2 — Exploratory human-cell knockout benchmarks scored against frozen
+"""Extended Data Figure 2 — Exploratory human-cell knockouts scored against frozen
 PCAWG development-set templates: Petljak 2022 APOBEC/repair knockouts in cancer cell lines and
 Zou 2021 iPSC repair knockouts (low-df rescue). Exploratory, development-set only.
 Deterministic; reads only committed artefacts.
@@ -73,7 +73,7 @@ def mm(v, nd=2):
 
 # ---- legend ------------------------------------------------------------------------------------
 LEG = [
-    ("", "Exploratory benchmarks on published human cell-line data, analysed with development-set templates only, and not part of "
+    ("", "Exploratory analyses of published human cell-line data, using development-set templates only, and not part of "
      "the main tests (Figs 2–3). Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
      "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 2."),
     ("a)", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
@@ -84,8 +84,8 @@ LEG = [
      "lines (orange) are high on both. The non-APOBEC control (VCN sites, grey) scores positive on x, but its signal is entirely RC-even "
      f"(χ² = {vcn['T_cond_rc_odd_given_even']:.2f}), so a positive projection alone is not proof of the RC-odd pattern. Low-burden knockouts (blue) "
      "sit low on both axes."),
-    ("c)", "Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair "
-     "family-wise 0.05 threshold, dashed). Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; "
+    ("c)", "Every downstream pair from (+2,+3) out to (+6,+7) also follows its own frozen template in the REV1-intact lines (bars = z; all clear a 21-pair "
+     "family-wise 0.05 threshold, dashed), so the effect marks a 3′-side window and not (+2,+3) alone. Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; "
      "open bars are wild-type cells only."),
     ("d)", "γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, but its role stays open: "
      f"the knockout-minus-isogenic-wild-type difference ({mm(rev_dd['ci95_gamma_dd'][0])} to {mm(rev_dd['ci95_gamma_dd'][1])}) is too wide to rule "
@@ -97,7 +97,7 @@ LEG = [
      f"horizontal line but left of the vertical one are effects found only with the frozen direction. Grey diamonds: ATP2B4, a knockout of an "
      f"unrelated gene used as background; {sum(r['z'] > Z01 for r in atp)} of its {len(atp)} tests also cross the line (SBS18, an oxidative-damage "
      f"signature present in all these cells), and OGG1 does not differ from ATP2B4 directly (z = {mm(d_og['Z_1df_ogg1_minus_atp2b4'])}). Hollow points: "
-     "arms below 300 mutations, where the 9-df test's asymptotics are unreliable (UNG and part of ATP2B4; UNG is not among the 35)."),
+     "tests with fewer than 300 mutations, where the 9-df test's asymptotics are unreliable (UNG and part of ATP2B4; UNG is not among the 35)."),
     ("g)", "Is each frozen-direction hit carried by all subclones of the knockout or by one? Dots: z within each subclone; black bar: the lowest "
      f"overall z left after dropping any one subclone (dashed line, z = 1.96). OGG1 (+2,+3) and the four MSH6 T-site hits stay above it whichever "
      "subclone is dropped; EXO1, MSH6 at C sites and OGG1 (−3,−2) fall below it, so they rest on fewer subclones. The ATP2B4 (+2,+3) background "
@@ -105,9 +105,9 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=178, legend=LEG,
-               title="Extended Data Fig. 2 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.")
+               title="Extended Data Fig. 2 | Exploratory human cell-line knockouts scored against frozen tumour templates.")
 fig = cv.fig
-fs.stage_tag(fig, cv.fx(4), cv.fy(2.6), "Exploratory · development-set benchmark", C["ctrl_dark"],
+fs.stage_tag(fig, cv.fx(4), cv.fy(2.6), "Exploratory · development-set templates", C["ctrl_dark"],
              fs=ANNOT_PT)
 cv.text(176, 1.4, "Petljak 2022 · cancer cell lines, APOBEC and repair knockouts (a–d)", ha="right", fontsize=ANNOT_PT,
         color=C["muted"], style="italic")

@@ -1,5 +1,5 @@
-"""Figure 3 — Normal human epithelium, yeast Ung1 stage dissection, and the
-sample-size boundaries of the Phase 3 extensions. Deterministic; reads only
+"""Figure 4 — Normal human epithelium, yeast Ung1 stage dissection, and the
+sample-size boundaries of the follow-up cohorts. Deterministic; reads only
 committed artefacts.
 
 Inputs
@@ -74,10 +74,10 @@ LEG = [
      "grey = duplex NanoSeq (Abascal 2021), exploratory and too imprecise to read. Arrowheads: interval cut at the panel edge."),
     ("b)", "Why yeast helps. Uracil copied directly gives C>T. If Ung1 cuts it out, the base inserted opposite the abasic site decides the outcome: A gives C>T, T gives C>A, C gives C>G. "
      "Deleting UNG1 (ung1Δ) closes the abasic route, leaving only direct copying; deleting MPH1 (mph1Δ) closes the error-free detour, so more sites reach error-prone copying. "
-     "C>T therefore mixes two routes, and C>G vs C>A is the clean post-excision contrast."),
-    ("c)", "Yeast APOBEC clones (Puzon 2026). C>G vs C>A, the clean contrast, is positive but imprecise; C>G vs C>T is positive but smaller than in tumours. C>T with Ung1 does not differ detectably from C>T without it. "
+     "C>T therefore mixes two routes, and C>G vs C>A is the purely post-excision comparison."),
+    ("c)", "Yeast APOBEC clones (Puzon 2026). C>G vs C>A, the post-excision comparison, is positive but imprecise; C>G vs C>T is positive but smaller than in tumours. C>T with Ung1 does not differ detectably from C>T without it. "
      "Consistent with the effect acting after excision; a small A-insertion effect is not excluded. Yeast (Taylor 2013) and B-cell (Machado 2022) AID data are too imprecise to tell."),
-    ("d)", f"Germline-style tests (Fig. 4) on all normal somatic mutations. Top: share of mutations per donor. In Moore 2021, 3 donors give "
+    ("d)", f"Germline-style tests (Extended Data Fig. 3) on all normal somatic mutations. Top: share of mutations per donor. In Moore 2021, 3 donors give "
      f"{mo['top3_cum_share_pct']:.1f}% of calls (effective donors ≈ {mo['k_eff_inv_herfindahl_calls']:.1f}) and are also in Wang 2023 (hatched), so Moore is not "
      "independent. Bottom: Holm-adjusted p for four tests; Moore passes 3, NanoSeq none."),
     ("e)", "Limits of detection. Each point is one estimate: x, informative mutations; y, half-width of its 95% CI; filled if the interval excludes 0. An effect of yeast size (γ ≈ 0.25) is "
@@ -85,7 +85,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=128, legend=LEG,
-               title="Fig. 3 | Supporting (+2,+3) evidence in normal human epithelium and yeast, and the limits of detection.")
+               title="Fig. 4 | Supporting (+2,+3) evidence in normal human epithelium and yeast, and the limits of detection.")
 
 # ================================================================ panel a — normal tissue forest (3 small multiples)
 cv.label("a", 0, 0)
@@ -307,4 +307,4 @@ h = [Line2D([], [], marker="o", ls="", color=colmap[k], ms=3, label=l)
      for k, l in (("normal", "normal tissue"), ("nano", "NanoSeq"), ("yeast", "yeast APOBEC"), ("aid", "AID (yeast, B cell)"))]
 E.legend(handles=h, loc="upper right", frameon=False, fontsize=4.4, handletextpad=0.1, borderaxespad=0.1, labelspacing=0.25)
 
-cv.save("fig3_normal_yeast")
+cv.save("fig4_normal_yeast")

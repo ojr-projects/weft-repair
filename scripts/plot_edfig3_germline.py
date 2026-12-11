@@ -1,10 +1,10 @@
-"""Figure 4 — Separate germline and de novo observations: mirrored rate contrasts per degree of freedom,
+"""Extended Data Figure 3 — Separate germline and de novo observations: mirrored rate contrasts per degree of freedom,
 the random-subspace null for the DNA-shape model, the inverted outcome geometry, and what drives the
 (-5,-4) RC-even excess.  Deterministic; reads only committed artefacts.
 
 Inputs
   results/p3_posthoc_r2_diagnostics.json          (post hoc: mirrored pairs, Haar null, 16 cells, homopolymers)
-  results/p3_posthoc_ytca_and_tcr.json            (post hoc: chr20 transcribed / non-transcribed / intergenic arms)
+  results/p3_posthoc_ytca_and_tcr.json            (post hoc: chr20 transcribed / non-transcribed / intergenic subsets)
   results/v03_dev_dryrun_confirmatory.json        (1000G chr22, DEV)
   results/v03_val_dev_confirmatory.json           (1000G chr18, VAL_DEV)
   results/v04_vault_final_confirmatory.json       (1000G chr20, VAULT_FINAL)
@@ -74,25 +74,35 @@ VP = g20["outcome_mirrored_2x2_VCN"]
 tcr20 = next(v for k, v in fs.load("results/p3_posthoc_ytca_and_tcr.json")["analysis_B_TCR_conditional_delta_gamma"].items()
              if "VCN_CG_vs_CT" in v)
 
+eo32 = sorted(eo(g["rate_mirrored_2x2"]["pairs"]["(-3,-2)"])[0] / eo(g["rate_mirrored_2x2"]["pairs"]["(-3,-2)"])[1] for *_, g in GER)
+eo32 = (eo32[0], eo32[-1])
+zts = tuple(tcr20[k]["TS"]["Z_sand"] for k in ("VCN_CG_vs_CT", "VCN_CA_vs_CT"))
+znts = tuple(tcr20[k]["NTS"]["Z_sand"] for k in ("VCN_CG_vs_CT", "VCN_CA_vs_CT"))
+hp_flip = (eo(R20["(-5,-4)"])[0] / eo(R20["(-5,-4)"])[1], eo(hp_up)[0] / eo(hp_up)[1])
+assert [round(v, 2) for v in zts] == [4.28, 3.35] and [round(v, 2) for v in znts] == [1.5, 1.83], (zts, znts)
+assert [round(v, 2) for v in hp_flip] == [2.47, 0.62], hp_flip
+assert [round(v, 2) for v in eo32] == [0.16, 0.35], eo32
+
 LEG = [
-    ("", "Germline mutations are a separate case: they come from many processes, so these panels do not test APOBEC. They mark the limits of what strand parity can tell us. "
+    ("", "Boundary checks. Germline and de novo mutations are a separate case: they come from many processes, so these panels do not test APOBEC. They mark the limits of what strand parity can tell us. "
      "All tests in a, b, d and e are post hoc."),
-    ("a)", "Where mutations occur, compared with matched sites nearby. Bars as in Fig. 2a (χ² per degree of freedom; blue RC-even, orange RC-odd; numbers are even/odd ratios; axes differ). "
-     "The mirror pairs rule out a simple 'upstream even, downstream odd' rule: RC-odd dominates upstream at (−3,−2) in all three datasets, and RC-even leads downstream at (+2,+3)."),
+    ("a)", f"Where mutations occur, compared with matched sites nearby. Bars as in Fig. 2a (χ² per degree of freedom; blue RC-even, orange RC-odd; numbers are even/odd ratios; axes differ). "
+     f"The mirror pairs rule out a simple 'upstream even, downstream odd' rule: RC-odd dominates upstream at (−3,−2) in all three datasets (even/odd {eo32[0]:.2f}–{eo32[1]:.2f}; unexplained), and RC-even leads downstream at (+2,+3)."),
     ("b)", "Is the (−5,−4) RC-even signal specific to DNA shape (stacking energy ΔG, Roll, Twist)? Those 3 numbers capture a share of the signal (diamonds), but so do 3 random directions: grey bars = mean ± s.d. of "
      f"10,000 random draws, ticks = their 95th percentile. Only HGDP exceeds chance (p = {HAAR[2][1]['haar_null_sand']['p_haar_ge_obs_sand']:.3f}); "
      f"1000G (p = {HAAR[0][1]['haar_null_sand']['p_haar_ge_obs_sand']:.2f}) and deCODE (p = {HAAR[1][1]['haar_null_sand']['p_haar_ge_obs_sand']:.2f}) do not."),
     ("c)", "Which mutation results, at non-APOBEC sites, scored on the APOBEC RC-odd direction. The geometry is inverted: in APOBEC tumours C>G stands apart, in the germline C>T does, while C>G and C>A match (diamonds near 0). "
-     "Shaded: |z| < 1.96. Hollow rows are secondary or post hoc; within chr20 genes the non-transcribed strand alone is not significant, and the mirror pair (−3,−2) also differs. "
+     f"Shaded: |z| < 1.96. Hollow rows are secondary or post hoc. Within chr20 genes the transcribed strand is significant (z = {zts[0]:+.2f} and {zts[1]:+.2f}) and the non-transcribed strand alone is not "
+     f"({znts[0]:+.2f} and {znts[1]:+.2f}), although the two strands do not differ significantly from each other; the mirror pair (−3,−2) also differs. "
      f"Right: deCODE by parent of origin (95% CI); no difference detected (p = {p_dd_cg:.2f} and {p_dd_ca:.2f})."),
     ("d)", f"Which dinucleotides at (−5,−4) depart from expectation (z-score per cell; purple = more mutation, orange = less). The steadiest feature is depletion at AT "
      f"(z = {at_z[0]:.1f}, {at_z[1]:.1f}, {at_z[2]:.1f}), one of four self-complementary steps (outlined), which are RC-even by construction."),
-    ("e)", f"Removing sites near runs of 4 or more identical bases (1000G chr20) flips (−5,−4) from RC-even to RC-odd and removes the (+4,+5) signal, so both depend partly on such runs."),
+    ("e)", f"Removing sites near runs of 4 or more identical bases (1000G chr20) flips (−5,−4) from RC-even to RC-odd (even/odd {hp_flip[0]:.2f} to {hp_flip[1]:.2f}) and removes the (+4,+5) signal, so both depend partly on such runs."),
 ]
 LEG = [(l, b.replace("z = -", "z = −").replace(", -", ", −")) for l, b in LEG]
 
 cv = fs.Canvas(panel_h_mm=142, legend=LEG,
-               title="Fig. 4 | Germline context effects are distinct from APOBEC and do not follow a simple upstream–downstream rule.")
+               title="Extended Data Fig. 3 | Boundary checks: germline and de novo context effects are distinct from APOBEC and follow no simple upstream–downstream rule.")
 fig = cv.fig
 
 
@@ -263,4 +273,4 @@ H.set_ylabel("χ² per df, 1000G chr20", fontsize=SMALL_PT)
 for x_, t in ((0.5, "(−5,−4)"), (2.9, "(+4,+5)")):
     H.text(x_, 9.1, t, ha="center", va="bottom", fontsize=SMALL_PT, fontweight="bold")
 
-cv.save("fig4_germline")
+cv.save("edfig3_germline")

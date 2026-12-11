@@ -1,5 +1,5 @@
-"""Extended Data Figure 3 — Pan-signature checks: nested models, calibrated mixture comparison, an
-internal transfer check, the exploratory RC-odd atlas and the held-out gain ledger.
+"""Extended Data Figure 4 — Pan-signature generalisation and calibrated mixture checks: nested models,
+mixture comparison, an internal transfer check, the exploratory RC-odd atlas and held-out gains.
 Deterministic; reads only committed artefacts.
 
 Inputs
@@ -83,32 +83,33 @@ CONF_ARMS = {k.split("__")[0] for k in H1A["arms"]}
 LEG = [
     ("", "Supporting checks beyond APOBEC: do other mutational processes show (+2,+3) or (−3,−2) structure, and could signature mixing explain it? External tumours here overlap "
      "those in Fig. 2, so this is not independent evidence for the main result."),
-    ("a)", "The models compared. Each adds one ingredient to the last: M2 already contains the 6 RC-even numbers, so M3 vs M2 tests what the 3 RC-odd numbers add."),
+    ("a)", "The models compared, each adding one ingredient to the last. M0: how often each sequence occurs in the genome (opportunity). M1: plus single-site effects of each flanking base. "
+     "M2: single-site effects plus the 6 RC-even interaction terms. M3: the full 9-term model, adding the 3 RC-odd terms. M3 vs M2 therefore tests what the RC-odd part adds."),
     ("b)", "Mixture check. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
      f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI for SBS17b and SBS13, which stays near 1 and "
      f"sits above every simulated mixture. Dark grey rows are not counted as evidence: all SBS2 samples are also SBS13 samples and its CI lower end ({sbs2['ci'][0]:.3f}) dips "
      f"below the highest draw ({sbs2['dmax']:.3f}), and SBS7a lost its signal in held-out PCAWG donors. Open circles: held-out PCAWG donors."),
     ("c)", f"Internal transfer check, not a comparison with existing signature tools. A frozen RC-odd template separates signature pairs in new samples: AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
      f"{ctl_lo:.2f}–{ctl_hi:.2f} with the RC-odd term set to zero, which gives about 0.5 by construction (open circles)."),
-    ("d)", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
+    ("d)", f"Exploratory atlas of {len(ATL)} signature × mutation-class combinations (PCAWG development set, used to choose those tested later). x: share of each combination's 9-term "
      "interaction carried by the 3 RC-odd directions; with no preference it would be about 1/3 (dashed). Filled = RC-odd term significant with "
-     "donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = arms carried into the confirmatory test (e)."),
+     "donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = combinations carried into the held-out test (e)."),
     ("e)", "Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); "
-     "signature-class and single-trinucleotide arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
-     "germline cells pass above +5 nats (dashed line). "
+     "signature-class and single-trinucleotide tests succeed when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; "
+     "germline tests succeed above +5 nats (dashed line). "
      f"SBS40 C>A did not replicate ({sbs40['folds_dLL_M3_vs_M2']} folds, n = {sbs40['n_mut']:,} mutations in {sbs40['K']} samples). "
      f"A cross-signature correlation seen in the discovery split (ρ = {H3['dev_rho']:.2f}) shrank to {H3['val_dev_rho']:.2f} in held-out PCAWG donors "
      f"(one-sided permutation p = {H3['val_dev_p_one_perm']:.2f}) and is not claimed."),
 ]
 
 cv = fs.Canvas(panel_h_mm=136, legend=LEG,
-               title="Extended Data Fig. 3 | Pan-signature checks: related structure in other processes, with its limits.")
+               title="Extended Data Fig. 4 | Pan-signature generalisation and calibrated mixture checks: related structure in other processes, with its limits.")
 fig = cv.fig
 
 cv.label("a", 0, 0)
 # nested model ladder
 L = cv.blank(3, 1, 176, 13)
-labels = [("M0", "pentanucleotide opportunity"), ("M1", "+ single-site flanks"), ("M2", "+ RC-even (6)"), ("M3", "+ RC-odd (3)")]
+labels = [("M0", "genome opportunity"), ("M1", "+ single-site marginals"), ("M2", "+ RC-even (6 df)"), ("M3", "+ RC-odd (3 df) = full 9 df")]
 bw, gap = 30.0, 4.5
 L.text(0, 1.2, "nested models compared on held-out samples:", fontsize=SMALL_PT, color=C["muted"], va="center")
 for i, (m, d) in enumerate(labels):
@@ -254,7 +255,7 @@ Cc.text(5.4, h4a - 0.95, "germline threshold (+5 nats)", fontsize=4.6, color=C["
 p1 = H1A["pass_count"], H1A["total"]
 p3 = H1C["pass_count"], H1C["total"]
 p4 = H4["pass_count"], H4["total"]
-cv.text(6, 75.4, f"pass: signature classes {p1[0]}/{p1[1]} · single trinucleotides {p3[0]}/{p3[1]} · germline {p4[0]}/{p4[1]}", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
+cv.text(6, 75.4, f"replicated: signature classes {p1[0]}/{p1[1]} · single trinucleotides {p3[0]}/{p3[1]} · germline {p4[0]}/{p4[1]}", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
 
 assert abs(H3v["spearman_rho"] - H3["val_dev_rho"]) < 1e-3
-cv.save("edfig3_pansignature")
+cv.save("edfig4_pansignature")

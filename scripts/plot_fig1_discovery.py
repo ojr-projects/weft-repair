@@ -102,15 +102,15 @@ def mf(v):
 cG, cA = (2, 3), (0, 1)  # (G,T) and its strand partner (A,C)
 LEG = [
     ("", "Background for the paper: how the parity split works, what the exploratory scan finds, and why APOBEC raises two separate questions "
-     "(which cytosine is hit, and which mutation results). All data here are exploratory or external replication; the main tests are in Fig. 2."),
+     "(which cytosine is hit, and which mutation results). All data here are exploratory or external replication; the main tests are in Figs 2 and 3."),
     ("a)", f"Left: weft tests every pair of flanking positions within ±15 bp of a mutated base (C) for an effect beyond the two bases acting separately. "
      f"Right: the parity split. Read from the opposite strand, the dinucleotide (G,T) becomes (A,C). Any 4×4 interaction table, here C>G vs C>A at (+2,+3), "
      f"is the exact sum of an RC-even table, in which strand partners are equal (outlined: {mf(M_even[cG])} and {mf(M_even[cA])}), and an RC-odd table, in "
      f"which they are opposite ({mf(M_odd[cG])} and {mf(M_odd[cA])}). A property of double-stranded DNA that looks the same from both strands can only be RC-even."),
     ("b)", f"Left: every confirmed pair as an arc joining its two positions (thicker = stronger). Above: APOBEC signatures SBS2 (pink) and SBS13 "
      f"(green). Below: clock-like SBS1 + SBS5 (black) and other cohorts (grey). Right, top: share of the {N_FROZEN} pairs found in half of PCAWG that recur in unseen "
-     f"data. Right, bottom: how many confirmed pairs reach beyond a given distance, with landmarks from earlier work. Zhu et al. 2017 also tested pairs and scanned single positions to ±10 bp; they "
-     f"reported that effects beyond ±2 bp were weak in general spectra (their finding, not a limit of their software)."),
+     f"data. Right, bottom: how many confirmed pairs reach beyond a given distance, with landmarks from earlier work. Zhu et al. 2017 also tested pairs and scanned to ±10 bp, comparing "
+     f"each mutation spectrum with its genomic background, and found effects beyond ±2 bp weak. They did not contrast one APOBEC outcome with another or examine hairpins, which is where the long-range pairs here arise."),
     ("c)", "Left: targeting. Stems are counted from the pair (−3,+1) that closes a 3-base loop with the target C at its 3′ end. Both APOBEC signatures rise together "
      "to about 4× at ≥5 stem pairs, while SBS5 stays near 1 (bars = 95% CI). Middle: outcome. Cells show which (+2,+3) bases favour SBS13 (green) or "
      f"SBS2 (pink); the pattern is nearly the same without a hairpin as in one (r = {r_np:.2f} external, {r_pc:.2f} held-out PCAWG). Right: at P ≥ 0.95 purity the (+2,+3) difference weakens "
@@ -260,7 +260,7 @@ dist = np.arange(0, 16)
 beyond = np.array([sum(v["n"] for v in pairs.values() if v["maxabs"] > d_) for d_ in dist])
 RC.step(dist, beyond, where="post", color=C["ink"], lw=1.1)
 RC.fill_between(dist, beyond, step="post", color=C["band"], lw=0)
-for d_, lab, dx, dy in ((2, "Zhu 2017: weak\nbeyond ±2", 0.7, 2), (4, "9-mer models ±4", 0.7, 6), (10, "Zhu 2017 scan\nto ±10", 0.6, 22)):
+for d_, lab, dx, dy in ((2, "Zhu 2017 (spectra vs\ngenome): weak beyond ±2", 0.7, 2), (4, "9-mer models ±4", 0.7, 6), (10, "Zhu 2017 scan\nto ±10", 0.6, 22)):
     v = beyond[d_]
     RC.plot(d_, v, "o", ms=3, color=C["rc_even"], zorder=4)
     RC.text(d_ + dx, v + dy, f"{v} · {lab}", fontsize=4.8, color=C["rc_even"], ha="left", va="bottom", linespacing=1.0)
