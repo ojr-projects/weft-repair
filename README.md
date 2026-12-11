@@ -119,10 +119,11 @@ python scripts/verify_polbar_archive_parity.py
 python examples/run_germline_projection.py --synthetic-demo
 python examples/run_germline_projection.py --vcf /path/to/chr20.vcf.gz --fasta /path/to/hg38.fa.gz --chrom chr20
 
-# Post-hoc sensitivity & Round-2/3 diagnostic/stratification controls:
+# Post-hoc sensitivity, stratification & marginal/mirror decomposition controls:
 python scripts/p3_posthoc_ytca_and_tcr.py --synthetic-demo
 python scripts/p3_posthoc_r2_diagnostics.py --synthetic-demo
 python scripts/p3_posthoc_r3_stratification.py --synthetic-demo
+python scripts/p3_posthoc_r4_marginal_and_mirror.py --synthetic-demo
 ```
 
 Unfrozen `DEV` and exploratory scripts accept optional environment overrides when external reference cohorts live outside the default locations:
