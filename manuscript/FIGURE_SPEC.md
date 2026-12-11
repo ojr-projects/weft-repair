@@ -141,6 +141,11 @@
   - Main-figure text was cleared of process labels; the verbatim legends below were regenerated.
   - Fig. 3e was moved down 3 mm so it is vertically centred on panel d (O.J.R. request).
   - All 8 figures were re-rendered and their legend blocks inspected.
+- **Design pass 10 (M6.5 Pass 2, `684bc78` sync, 2026-12-11):**
+  - Governance diagram renamed to repository-only `process_governance`; scientific Extended Data figures are now 1 (atlas) and 2 (knockouts).
+  - Fig. 1c: comparator bars reframed as complementary model scope. "Stage 0" tags removed (they clashed with Stages 1–2 in Fig. 1f).
+  - Fig. 2b: SBS2 is drawn grey and labelled "subset of SBS13". Overview corrected: the ledger (e) tests the RC-odd term (M3 vs M2), not the whole 9-df interaction.
+  - Fig. 4c: YTCN/RTCN replaced by true YTCA/RTCA (post hoc). Fig. 4d: transcription-strand Δγ rows added (post hoc, hollow). Title now "changes little between DNA strands".
 - **Design pass 8 (§2.3 preprint standard, `bb7ab26`, 2026-12-10):**
   - Legends follow the §2.3 classic format. Line 1 is the bold `Fig. N | Title.`; an optional plain overview follows, at most 2 sentences; then each panel starts on its own line with a bold `a)`, `b)`, etc.
   - Bold sidebar leads were folded into the panel lines: Fig 1 "Stage 0.", Fig 2 "Withdrawn.", and the governance figure's "Audits and steers." / "Arms and dead ends." / "Tests.".
@@ -214,7 +219,7 @@
   - e: a detection-boundary scatter (CI half-width vs informative mutations), so the AID failures read as "not measurable at this N".
 - **Inputs:** `results/p3c_normal_tissue_confirmatory.json`, `results/p3e_causal_yeast_aid_confirmatory.json`, `results/p3_posthoc_audit4_repro.json` (post-hoc donor-concentration audit).
 
-### Extended Data Figure 2 (was ED Fig. 1 until pass 8) — `figures/edfig2_pancancer_atlas.{png,pdf}` · `scripts/plot_edfig2_pancancer_atlas.py`
+### Extended Data Figure 1 (pass 10 numbering) — `figures/edfig1_pancancer_atlas.{png,pdf}` · `scripts/plot_edfig1_pancancer_atlas.py`
 - **Design rationale (pass 6):** a re-drawing of WEFT v1 fig4 panels a–c in this paper's toolkit and palette, not a copy.
   - **a:** a 4 × 3 small-multiple arc atlas: 11 processes plus the SBS1-vs-SBS5 control tile.
     - All tiles share one log-G² height scale; the empty control tile doubles as the height key.
@@ -235,7 +240,7 @@
   - POLE: 17 significant offsets (11 up / 6 down), cutoff 11.09, 5/378 pairs all within +2..+6, and the 91 / 196 / 91 split.
 - **Size:** 180 × 204 mm including the legend.
 
-### Extended Data Figure 3 (was ED Fig. 2 until pass 8) — `figures/edfig3_exploratory_ko.{png,pdf}` · `scripts/plot_edfig3_exploratory_ko.py`
+### Extended Data Figure 2 (pass 10 numbering) — `figures/edfig2_exploratory_ko.{png,pdf}` · `scripts/plot_edfig2_exploratory_ko.py`
 - **Design rationale (pass 7):** two halves, each with a mechanism panel and a robustness panel, under one exploratory badge.
   - **Petljak 2022 (a–d):**
     - **a:** TCN spectrum stacked bars for 8 genotypes (C>T / C>G / C>A in the class colours of Figs 3 and 5). This is the shape-of-the-data view: UNG2 KO gives 96.6% C>T against 74.5% in wild type.
@@ -258,7 +263,7 @@
 - **Inputs:** `results/v02_petljak_causal_ko.json`, `results/v02_zou2021_lowdf_rescue.json`.
 - **Size:** 180 × 265 mm including the legend.
 
-### Extended Data Figure 1 (was ED Fig. 3 until pass 8) — `figures/edfig1_governance.{png,pdf}` · `scripts/plot_edfig1_governance.py`
+### Repository process diagram (not in the paper) — `figures/process_governance.{png,pdf}` · `scripts/plot_process_governance.py`
 - **Design rationale (pass 4, O.J.R.: "a much more high-res, multi-track version of the audit cycle, including the sandbox phase"):**
   - Three left-to-right swim lanes:
     - a: the WEFT v1 engine/discovery, then the weft-hillclimb sandbox triage. This covers the 8 hills and their tiers, the 12-item graveyard, and the F01–F11 ideation fates.
@@ -342,70 +347,116 @@
 
 #### scripts/plot_fig1_discovery.py
 > **Fig. 1 | Exhaustive context scanning reveals long-range interactions and splits APOBEC mutagenesis into two stages.**
-> Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, beyond what each base does on its own.
-> **a)** The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. PCAWG tumours were split 50/50 by donor: interactions found in one half (275 frozen pairs) were re-tested in the other half, then in independent external tumours.
-> **b)** Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns mark the ±2 and ±4 bp reach of existing models; 237 of 244 interactions lie outside ±2 bp and 159 outside ±4 bp. The tallest APOBEC arc is the hairpin stem pair (−4,+2); the closing pair (−3,+1) touches +1, which the scan leaves out by design. A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters but that it differs between SBS2 and SBS13 (e).
-> **c)** Top: share of the 244 confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise.
+>
+> Everything in this figure comes from the exploratory weft scan plus its external replication, not from the later confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, beyond what each base does on its own.
+>
+> **a)** The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show the window that other types of model are built to describe. PCAWG tumours were split 50/50 by donor: interactions found in one half (275 frozen pairs) were re-tested in the other half, then in independent external tumours.
+>
+> **b)** Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns mark the ±2 and ±4 bp windows of other models; 237 of 244 interactions lie outside ±2 bp and 159 outside ±4 bp. The tallest APOBEC arc is the hairpin stem pair (−4,+2); the closing pair (−3,+1) touches +1, which the scan leaves out by design. A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters but that it differs between SBS2 and SBS13 (e).
+>
+> **c)** Top: share of the 244 confirmed interactions that lie outside what each type of model was built to describe. Those models estimate mutation rates or signatures rather than search for distant pairs, so the bars show complementary scope, not a fault. Bottom: how many frozen interactions re-appear in unseen data. The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise.
+>
 > **d)** APOBEC prefers a C sitting at the 3′ end of a 3-base hairpin loop (−2..0). Stem length (x axis) counts Watson–Crick pairs outward from the closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched (odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1.
-> **e)** The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = 0.95 over the 16 cells in external tumours; 0.77 in held-out PCAWG donors), so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² 1010 in all sites, 459 with every hairpin removed, and 162 (p = 1.4$\times$10$^{-10}$) in hairpin-free TCA only.
+>
+> **e)** The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, pink) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = 0.95 over the 16 cells in external tumours; 0.77 in held-out PCAWG donors), so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² 1010 in all sites, 459 with every hairpin removed, and 162 (p = 1.4$\times$10$^{-10}$) in hairpin-free TCA only.
+>
 > **f)** Summary model: hairpin recognition is shared by SBS2 and SBS13 (upstream positions), whereas which mutation results is decided later by downstream context. Mapping the outcome step onto uracil processing is the canonical model and is tested directly in Figs 4–5.
 
 #### scripts/plot_fig2_polbar.py
-> **Fig. 2 | The (+2,+3) flank interaction generalises across mutational processes and is not explained by signature mixing.**
-> Is the (+2,+3) / (−3,−2) neighbour-pair effect a general feature of many mutational processes, or an artefact of mixing signatures? The ledger (e) tests the whole 9-number interaction (M3 vs M2), the classifier (c) scores tumours on its strand-polar 'RC-odd' part, and the confirmatory data (b, c, e) are external tumours outside PCAWG and 1000 Genomes chromosome 20, independent of all model fitting.
+> **Fig. 2 | The (+2,+3) flank interaction generalises across mutational processes and is not explained by simulated signature mixing.**
+>
+> Is the (+2,+3) / (−3,−2) neighbour-pair effect a general feature of many mutational processes, or an artefact of mixing signatures? The ledger (e) tests whether adding the strand-polar 'RC-odd' part improves prediction (M3 vs M2), the classifier (c) scores tumours on that part, and the confirmatory data (b, c, e) are external tumours outside PCAWG and 1000 Genomes chromosome 20, independent of all model fitting.
+>
 > **a)** How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at (+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing single-position effects; PCAWG development set) splits exactly into two tables. In the RC-even part, strand partners always carry the same value (outlined pair: −0.16 and −0.16); in the RC-odd part they always carry opposite values (−0.29 and +0.29). The split uses no fitted weights. Bottom: the nested models; each adds one ingredient to the last.
-> **b)** Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above every simulated mixture except for SBS2, whose CI lower end (0.834) dips just below the highest draw (0.843). SBS2 donors are a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: held-out PCAWG donors.
+>
+> **b)** Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI for SBS17b and SBS13, which stays near 1 and sits above every simulated mixture. Dark grey rows are not counted as evidence: all SBS2 samples are also SBS13 samples and its CI lower end (0.834) dips below the highest draw (0.843), and SBS7a lost its signal in held-out PCAWG donors. Open circles: held-out PCAWG donors.
+>
 > **c)** Can a frozen RC-odd template tell which process made a new sample's mutations? AUC 0.83–0.96 (orange, bars = 95% CI) versus 0.49–0.53 for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss).
+>
 > **d)** Exploratory atlas of 31 signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number interaction carried by the 3 RC-odd directions; with no preference it would be about 1/3 (dashed). Filled = RC-odd term significant with donor-clustered errors (p < 0.05); dot area ~ number of mutations; orange = above 1/3, blue = below; bold = arms carried into the confirmatory test (e).
+>
 > **e)** Does adding the RC-odd term (M3 vs M2) predict held-out data better? Each dot is the gain in log-likelihood on unseen samples (log scale); signature-class and single-trinucleotide arms pass when the gain is positive in at least 4 of 5 cross-validation folds (right-hand numbers) and in a frozen-template transfer; germline cells pass above +5 nats (dashed line). SBS40 C>A is the one honest miss (3/5 folds, n = 45,222 mutations in 203 samples). A cross-signature correlation seen in the discovery split (ρ = 0.62) shrank to 0.33 in held-out PCAWG donors (one-sided permutation p = 0.11) and is not claimed.
 
 #### scripts/plot_fig3_germline.py
 > **Fig. 3 | In the germline, upstream flank effects are symmetric DNA mechanics while downstream (+2,+3) separates transversions.**
+>
 > All data here are germline: inherited variation in 1000 Genomes and HGDP, and brand-new (de novo) mutations found by sequencing parents and children (deCODE, CEPH). De novo mutations have not yet been filtered by natural selection, so they show the raw mutation process.
+>
 > **a)** The same symmetry split as Fig. 2a, applied to two places around the mutated C (red ring); both strands shown, the lower one faded. Upstream pairs (−5,−4) and (−5,−3) are tested for the RC-even part, which a fixed 3-number DNA-shape model (stacking energy ΔG, Roll, Twist) captures. The downstream pair (+2,+3) is tested for the RC-odd part, which should separate transversions (C>G, C>A) from transitions (C>T).
+>
 > **b)** How many mutations each dataset contributes (log scale). The three 1000G chromosomes come from the same people, so they replicate across the genome but not across individuals; deCODE and HGDP add new individuals. CEPH is about 22 times smaller than deCODE.
+>
 > **c)** Upstream: for each dataset, how strongly the RC-even (blue) and RC-odd (orange) parts explain the (−5,−4) and (−5,−3) pair, as a conditional χ² (RC-even has 6 degrees of freedom, RC-odd 3; the number is their ratio). Light-blue triangles: a 3-number physical model (stacking energy ΔG, Roll, Twist) on its own. Blue sits far right of orange everywhere it has power: the upstream effect is mostly symmetric DNA mechanics.
+>
 > **d)** Downstream: z-score of the RC-odd (+2,+3) term for C>G vs C>T (black circles) and C>A vs C>T (blue squares); grey diamonds compare the two transversions with each other. The shaded zone is |z| < 1.96 (not significant). Both transversions differ from C>T, but not from each other. CEPH points the same way but is underpowered (its pooled-transversion test reaches z = +2.88). Hollow row: HGDP singletons (variants seen once).
+>
 > **e)** deCODE mutations split by the parent they came from (black circles C>G vs C>T, blue squares C>A vs C>T; bars = 95% CI). Fathers contribute about four times more mutations (80,490 vs 20,269), so maternal estimates are noisier, but the (+2,+3) pattern does not differ between parents (2×2 test p = 0.83 for C>G, 0.94 for C>A).
 
 #### scripts/plot_fig4_somatic.py
-> **Fig. 4 | A lopsided APOBEC outcome triangle replicates in four cancer cohorts and is unchanged between lagging and leading strands.**
+> **Fig. 4 | A lopsided APOBEC outcome triangle replicates in four cancer cohorts and changes little between DNA strands.**
+>
 > Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split; γ measures how differently two mutation types use that downstream context (0 = no difference). The external tumours were also used in Fig. 2, so those two results are not independent of each other, and POG570 is a further independent cohort.
+>
 > **a)** SBS13 makes C>G and C>A; SBS2 makes C>T. The predicted pattern is a lopsided triangle: C>G differs strongly from C>A, whereas C>A and C>T stay close (|γ| below 0.25). Each 4×4 table is the measured (+2,+3) interaction between the two outcomes it sits between (log-odds; purple and orange cells favour opposite outcomes of the pair; PCAWG development set, exploratory run). The C>G-vs-C>A and C>G-vs-C>T tables share one strong pattern; the C>A-vs-C>T table is almost blank.
+>
 > **b)** At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected this exposure, γ should change between lagging and leading strand. OK-Seq maps tell us which strand is lagging.
-> **c)** C>G vs C>A (orange) is clearly positive in every cohort, shrinking from 0.93 to 0.64 across splits; C>A vs C>T (grey) stays inside the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC (YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA).
-> **d)** Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the ±0.30 equivalence threshold; the held-out PCAWG interval only just excludes 0 (−0.281 to −0.0006), so the claim is 'bounded', not 'zero'. Right: lagging strands still receive 1.44–1.95× more APOBEC mutations. The hollow grey row is the first POG570 run, whose strand-indexing error flattened the lagging excess and failed the test; the corrected rerun followed that failure (Extended Data Note 1).
+>
+> **c)** C>G vs C>A (orange) is clearly positive in every cohort, shrinking from 0.93 to 0.64 across splits; C>A vs C>T (grey) stays inside the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows (post hoc): POG570 sites split by motif, YTCA or RTCA (Y = C/T, R = A/G); the effect holds in both. These are sequence motifs, not proof of which APOBEC enzyme acted.
+>
+> **d)** Left: difference in γ between strands (95% CI). Top, lagging minus leading strand at replication; bottom (hollow, post hoc), transcribed minus non-transcribed strand inside genes. All corrected intervals sit inside the ±0.30 equivalence threshold, but two only just exclude 0 (held-out PCAWG, and external tumours by transcription), so the claim is 'bounded', not 'zero'. Right: lagging strands still receive 1.44–1.95× more APOBEC mutations. The pale grey row is the first POG570 run, whose strand-indexing error flattened the lagging excess and failed the test; the corrected rerun followed that failure (Supplementary Note 1).
 
 #### scripts/plot_fig5_normal_yeast.py
 > **Fig. 5 | The (+2,+3) signal is present in normal human epithelium and appears in yeast only along the uracil-excision route.**
+>
 > The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically).
+>
 > **a)** Normal tissue that carries APOBEC mutations. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on 10 donors and its exact sign-flip test gives p = 0.064, so treat it as supportive, not decisive. Wang fails the C>A-vs-C>T bound (red ×): its C>G:C>A ratio is only 1.34:1, consistent with extra non-APOBEC C>A (for example SBS18) diluting the class. Hollow = both cohorts pooled (secondary). Grey = low-burden duplex NanoSeq (Abascal 2021), exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge.
+>
 > **b)** Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty (abasic) site is copied by error-prone polymerases that insert C or A, giving C>G or C>A. Deleting UNG1 (ung1Δ) closes the lower route.
+>
 > **c)** Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 tests. Contrasts that cross the Ung1 step (orange) are positive, while C>T-vs-C>T controls with and without Ung1 sit at 0. This is consistent with the signal arising after uracil excision; it does not prove it. Taylor 2013 yeast AID/APOBEC3G and Machado 2022 human B-cell AID were not detected, but their intervals are so wide that this is 'not measurable at this sample size', not 'absent'.
+>
 > **d)** Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give 89.5% of calls (effective donors ≈ 2.8), and those same 3 donors are also in Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p for the four Fig. 3 tests (two upstream shape pairs; downstream C>G and C>A, each vs C>T); Moore passes 3/4, NanoSeq 0/4. In NanoSeq, donor-clustered errors could not be evaluated (effective clusters ≈ 1).
+>
 > **e)** Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the ±0.25 C>A-vs-C>T bound. The Machado B-cell vs non-AID contrast (a difference of differences with no single count) is omitted.
 
-#### scripts/plot_edfig1_governance.py
-> **Extended Data Fig. 1 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.**
-> How the work was actually done, with every audit request and every dropped idea; read each row left to right, and all three rows join at the merge on the right. Search and model-building were AI-assisted (Gemini Neon), every audit was by a separate read-only model (Claude Fable), and repository names (DEV, VAL_DEV, VAULT_FINAL) are kept here so the logs can be traced.
-> **a)** The WEFT v1 engine and discovery scan, then sandbox triage of new ideas. Circles are audit passes; the small squares under each are the auditor's numbered requests ('steers': 19 untagged in this row, 75 tagged in rows b–c). Square colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed (24 in all); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R. Lines above each row are separate arms of investigation (dashed = exploratory only); red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = dropped or never run; labels hanging under each row list further claims closed at that point.
-> **b)** Track 03, the biophysical repair arm. Rows b and c share one column grid: free exploration on the development set (DEV); an external, read-only audit (AUDIT 1) that must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked look at the final test set (VAULT_FINAL), after which it counts as spent; then new pre-registered data. Dots by each one-shot run are its pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show all 43 Phase 3 tests, with P3-B before (top) and after (bottom) the post-unblinding strand fix (26/43 → 27/43).
-> **c)** Track 11, the pan-signature arm, ending in the merge packet. Lanes under rows b and c show each data tier sealed (hatched), looked at once (white dot) and spent (black). Rows b and c use the same PCAWG, external-tumour (nonPCAWG) and 1000 Genomes data, so their agreement is not independent replication.
-
-#### scripts/plot_edfig2_pancancer_atlas.py
-> **Extended Data Fig. 2 | Stage-0 pan-cancer flank-interaction atlas, external replication and POLE footprint.**
-> Exploratory Stage 0 work carried over from the earlier WEFT v1 study, shown as background to the main figures; each process is compared with a matched baseline process that mutates the same central base (C-centred processes against clock-like SBS5, T-centred ones against SBS3). A pairwise interaction means that two flank positions jointly change how often the process strikes, beyond what each does on its own; positions ±1 are left out because they define the signature's own trinucleotide.
+#### scripts/plot_edfig1_pancancer_atlas.py
+> **Extended Data Fig. 1 | Pan-cancer flank-interaction atlas, external replication and POLE footprint.**
+>
+> Exploratory scan shown as background to the main figures; each process is compared with a matched baseline process that mutates the same central base (C-centred processes against clock-like SBS5, T-centred ones against SBS3). A pairwise interaction means that two flank positions jointly change how often the process strikes, beyond what each does on its own; positions ±1 are left out because they define the signature's own trinucleotide.
+>
 > **a)** One tile per process, all in tumours outside PCAWG (external whole genomes; POLE from external exomes). The horizontal line is the ±15 bp window around the mutated base (dark block, offset 0). Each arc joins two positions whose interaction survives genome-wide family-wise error control (FWER ≤ 0.05, 378 pairs tested per tile). Taller, thicker arcs = larger G² (likelihood-ratio strength), on one log scale shared by all tiles (key in the last tile). Arc colour: both positions upstream (blue), both downstream (orange), or one either side (grey). Processes differ in how many pairs they show (4 to 58), how far the arcs reach, and which side they sit on. The SBS1-vs-SBS5 control, two clock-like processes, gives no pairs at all.
-> **b)** Each dot is one pair confirmed on held-out PCAWG validation donors, placed by its interaction strength there (x) and in the external tumours (y). Strength is the interaction-only part of the Kullback–Leibler divergence (KL$_2$, nats), an effect size rather than a significance score, so it does not grow with cohort size. Points on the dashed 1:1 line would have identical strength in both cohorts; the dotted line marks the median ratio (0.89×). Open red rings: 13 pairs not significant in the external scan. Of the 244 confirmed pairs, 12 (SBS12, SBS36, SBS40) have no external scan to compare with and are not shown.
+>
+> **b)** Each dot is one pair confirmed on held-out PCAWG donors, placed by its interaction strength there (x) and in the external tumours (y). Strength is the interaction-only part of the Kullback–Leibler divergence (KL$_2$, nats), an effect size rather than a significance score, so it does not grow with cohort size. Points on the dashed 1:1 line would have identical strength in both cohorts; the dotted line marks the median ratio (0.89×). Open red rings: 13 pairs not significant in the external scan. Of the 244 confirmed pairs, 12 (SBS12, SBS36, SBS40) have no external scan to compare with and are not shown.
+>
 > **c)** POLE exonuclease-domain mutations (SBS10a) against SBS5, external exomes. Top: each single flank position tested on its own (order 1; coloured = FWER ≤ 0.05; dashed line = permutation cutoff, G² = 11.1). 17 positions on both sides of the mutated base are enriched, with the strongest at −2. Bottom: the pairwise test. All 5 significant pairs lie downstream, within +2..+6, although 91 upstream, 196 straddling and 91 downstream pairs were tested. Bilateral single-position enrichment with downstream-only pairs is the pattern that motivated the polymerase-barrier tests in Fig. 2.
 
-#### scripts/plot_edfig3_exploratory_ko.py
-> **Extended Data Fig. 3 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.**
-> Exploratory benchmarks on published human cell-line data, analysed on the development set only, not pre-registered, and not part of the confirmatory tests of Figs 2–5. Every test projects a new sample onto a template frozen from PCAWG development-set tumours (the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 4.
+#### scripts/plot_edfig2_exploratory_ko.py
+> **Extended Data Fig. 2 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.**
+>
+> Exploratory benchmarks on published human cell-line data, analysed with development-set templates only, and not part of the confirmatory tests of Figs 2–5. Every test projects a new sample onto a template frozen from PCAWG development-set tumours (the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 4.
+>
 > **a)** APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and C>A. Deleting UNG2, the enzyme that removes uracil, leaves 96.6% C>T (wild type 74.5%): without uracil excision almost no transversions are made. Numbers = TCN mutations per genotype.
+>
 > **b)** The same (+2,+3) C>G-vs-C>T test in each condition. x: how strongly the sample follows the frozen PCAWG template (z). y: how much of the (+2,+3) interaction is RC-odd after allowing for every RC-even term (conditional χ², 3 df; dashed line = p 0.05). APOBEC-active lines (orange) are high on both. The non-APOBEC control (VCN sites, grey) scores positive on x, but its signal is entirely RC-even (χ² = 0.54), so a positive projection alone is not proof of the RC-odd pattern. Low-burden knockouts (blue) sit low on both axes.
+>
 > **c)** Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair family-wise 0.05 threshold, dashed). Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; open bars are wild-type cells only.
+>
 > **d)** γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, so REV1 is not required for it. However, the knockout-minus-isogenic-wild-type difference (−0.51 to 0.59) is too wide to rule out a large drop, and its RC-odd part weakens. UNG2 knockout compared with wild type alone is not distinguishable from zero; only the comparison against wild type plus extra APOBEC3B differs. Intervals use model errors, except rows marked 'clones', which resample clones.
+>
 > **e)** Human iPSC repair knockouts (Zou 2021; 35 knockout × template tests, 13,318 matched mutations). At four matched error thresholds, the single frozen direction finds about 1.5–2.7 times as many effects as an unconstrained 9-df test of the same pair.
+>
 > **f)** Every knockout × template test. x: the unconstrained 9-df test; y: the frozen 1-df projection; dashed lines = p 0.01. Points above the horizontal line but left of the vertical one are effects found only with the frozen direction. Grey diamonds: ATP2B4, a knockout of an unrelated gene used as background; 2 of its 11 tests also cross the line (SBS18, an oxidative-damage signature present in all these cells), and OGG1 does not differ from ATP2B4 directly (z = −0.24). Hollow points: arms below 300 mutations, where the 9-df test's asymptotics are unreliable (UNG and part of ATP2B4; UNG is not among the 35).
+>
 > **g)** Is each frozen-direction hit carried by all subclones of the knockout or by one? Dots: z within each subclone; black bar: the lowest overall z left after dropping any one subclone (dashed line, z = 1.96). OGG1 (+2,+3) and the four MSH6 T-site hits stay above it whichever subclone is dropped; EXO1, MSH6 at C sites and OGG1 (−3,−2) fall below it, so they rest on fewer subclones. The ATP2B4 (+2,+3) background hit is nearly as robust (2.58 vs 2.78), which is why OGG1 is not claimed as an oxidative-repair-specific effect.
+
+#### scripts/plot_process_governance.py
+> **Repository Process Diagram | Research, audit and split timeline.**
+>
+> How the work was actually done, with every audit request and every dropped idea; read each row left to right, and all three rows join at the merge on the right. Search and model-building were AI-assisted (Gemini Neon), every audit was by a separate read-only model (Claude Fable), and repository names (DEV, VAL_DEV, VAULT_FINAL) are kept here so the logs can be traced.
+>
+> **a)** The WEFT v1 engine and discovery scan, then sandbox triage of new ideas. Circles are audit passes; the small squares under each are the auditor's numbered requests ('steers': 19 untagged in this row, 75 tagged in rows b–c). Square colour = the kind of problem raised (our own grouping); filled = BLOCKING, the next step could not go ahead until it was fixed (24 in all); outline = WORDING, a change to how a result may be described; black dot = partly waived by O.J.R. Lines above each row are separate arms of investigation (dashed = exploratory only); red × = failed on data; orange × = claim withdrawn or narrowed after an audit; grey ring = dropped or never run; labels hanging under each row list further claims closed at that point.
+>
+> **b)** Track 03, the biophysical repair arm. Rows b and c share one column grid: free exploration on the development set (DEV); an external, read-only audit (AUDIT 1) that must say GO before the validation holdout (VAL_DEV) may be opened; one locked look at VAL_DEV; one locked look at the final test set (VAULT_FINAL), after which it counts as spent; then new pre-registered data. Dots by each one-shot run are its pre-registered tests (filled = passed, open red = failed); Phase 3 boxes show all 43 Phase 3 tests, with P3-B before (top) and after (bottom) the post-unblinding strand fix (26/43 → 27/43).
+>
+> **c)** Track 11, the pan-signature arm, ending in the merge packet. Lanes under rows b and c show each data tier sealed (hatched), looked at once (white dot) and spent (black). Rows b and c use the same PCAWG, external-tumour (nonPCAWG) and 1000 Genomes data, so their agreement is not independent replication.

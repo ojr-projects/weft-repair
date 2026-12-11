@@ -37,9 +37,9 @@ o2 = p5["order2_overall"]
 N_CONF = o2["val_confirmed"]  # 244
 N_FROZEN = o2["disc_frozen"]  # 275
 BLIND = [
-    ("pmsignature\n(order-1, each flank alone)", o2["invisible_pmsignature"]),
-    ("mutation_motif\n(joint, ±2 bp)", o2["invisible_mutation_motif_pm2bp"]),
-    ("9-mer context\n(contiguous, ±4 bp)", o2["invisible_baymer_9mer_pm4bp"]),
+    ("independent flanks\n(pmsignature)", o2["invisible_pmsignature"]),
+    ("joint, within ±2 bp\n(mutation_motif)", o2["invisible_mutation_motif_pm2bp"]),
+    ("9-mer context\n(±4 bp)", o2["invisible_baymer_9mer_pm4bp"]),
 ]
 # nonPCAWG external replication of PCAWG-confirmed pairs (summed over shared cohorts)
 rep_tot = rep_ok = 0
@@ -88,23 +88,23 @@ null_ma = e6[0]["orders"]
 
 # ---------------------------------------------------------------- legend
 LEG = [
-    ("", "Everything in this figure comes from the exploratory WEFT v1.0.0 scan plus its external replication, not from the later "
+    ("", "Everything in this figure comes from the exploratory weft scan plus its external replication, not from the later "
      "confirmatory tests (Figs 3–5). A 'pairwise interaction' means two flanking bases influence where a mutation lands jointly, "
      "beyond what each base does on its own."),
-    ("a)", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show how far popular models can 'see'. "
+    ("a)", f"The scan looks at every pair (and triple) of bases within ±15 bp of each mutated base. Brackets show the window that other types of model are built to describe. "
      f"PCAWG tumours were split 50/50 by donor: interactions found in one half ({N_FROZEN} frozen pairs) were re-tested in the other half, "
      f"then in independent external tumours."),
     ("b)", f"Map of every confirmed interaction: an arc joins the two flank positions it links, thicker for a stronger effect (G² in the held-out half). "
      f"Above the line: the APOBEC signatures SBS2 (pink) and SBS13 (green). Below: clock-like SBS1 + SBS5 (black) and all other cohorts (grey). Shaded columns "
-     f"mark the ±2 and ±4 bp reach of existing models; {n_beyond2} of {N_CONF} interactions lie outside ±2 bp and {n_beyond4} outside ±4 bp. The tallest "
+     f"mark the ±2 and ±4 bp windows of other models; {n_beyond2} of {N_CONF} interactions lie outside ±2 bp and {n_beyond4} outside ±4 bp. The tallest "
      f"APOBEC arc is the hairpin stem pair (−4,+2); the closing pair (−3,+1) touches +1, which the scan leaves out by design. A (+2,+3) arc also appears in clock-like signatures, so what is specific to APOBEC is not that (+2,+3) matters "
      f"but that it differs between SBS2 and SBS13 (e)."),
-    ("c)", f"Top: share of the {N_CONF} confirmed interactions each model cannot represent by design. Bottom: how many frozen interactions re-appear in unseen data. "
+    ("c)", f"Top: share of the {N_CONF} confirmed interactions that lie outside what each type of model was built to describe. Those models estimate mutation rates or signatures rather than search for distant pairs, so the bars show complementary scope, not a fault. Bottom: how many frozen interactions re-appear in unseen data. "
      f"The built-in negative control (SBS1 vs SBS5 clock-like signatures) gives zero hits in both cohorts, so the scan is not simply finding noise."),
     ("d)", "APOBEC prefers a C sitting at the 3′ end of a 3-base hairpin loop (−2..0). Stem length (x axis) counts Watson–Crick pairs outward from the "
      "closing pair (−3,+1). One closing pair alone does nothing (≈1.0×); from two pairs on, APOBEC mutations (SBS2, SBS13) become steadily more enriched "
      "(odds ratio vs matched background; bars = 95% CI), to about 4× at ≥5 pairs in two independent cohorts. The clock-like control (SBS5) stays near 1."),
-    ("e)", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, purple) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
+    ("e)", f"The 4×4 grids show which (+2,+3) base combinations favour SBS2 (C>T, pink) over SBS13 (C>G/C>A, green), at sites with no stem pair at (−4,+2) "
      f"versus sites with a stem of ≥2 pairs. The pattern is nearly the same (r = {r_np:.2f} over the 16 cells in external tumours; {r_pc:.2f} in held-out PCAWG donors), "
      f"so the split does not need a hairpin. Caution: the 'no stem' class can still be paired at the closing pair (−3,+1). A like-for-like rerun at high APOBEC "
      f"purity (P ≥ 0.95) keeps (+2,+3) as the top pair: G² {lad[0][1][2]:.0f} in all sites, {lad[1][1][2]:.0f} with every hairpin removed, and "
@@ -147,7 +147,7 @@ def bracket(y, lo, hi, txt, col, lw=0.8):
 bracket(20.0, -2, 2, "mutation_motif (±2 bp)", C["ctrl_dark"])
 bracket(16.2, -4, 4, "9-mer models (±4 bp)", C["ctrl_dark"])
 bracket(12.4, -15, 15, "", C["ink"], lw=1.0)
-A.text(x0 + 31 * cell / 2, 10.4, "WEFT: all pairs and triples within ±15 bp (exhaustive, max-T corrected)",
+A.text(x0 + 31 * cell / 2, 10.4, "weft: all pairs and triples within ±15 bp (exhaustive, max-T corrected)",
        ha="center", va="bottom", fontsize=SMALL_PT, color=C["ink"], fontweight="bold")
 A.text(x0, 6.6, "pmsignature: each flank position on its own (no pairs)", fontsize=SMALL_PT, color=C["ctrl_dark"], va="bottom")
 # data flow
@@ -165,7 +165,7 @@ fs.arrow(A, 56, fy + 9.4, 64, fy + 9.4, ms=4)
 fs.arrow(A, 56, fy + 0.6, 64, fy + 0.6, ms=4)
 A.text(2, fy + 14.5, f"Null calibration: 100 trinucleotide-matched null screens on real sequence, order-2 FWER {null_ma['o2']['fwer_005']}/100, "
        f"mean λ = {null_ma['o2']['mean_lambda']:.3f}", fontsize=SMALL_PT, color=C["muted"], va="top")
-fs.stage_tag(A, 2, 2.2, "STAGE 0 · exploratory discovery + external replication", C["ctrl_dark"])
+fs.stage_tag(A, 2, 2.2, "Exploratory discovery + external replication", C["ctrl_dark"])
 
 # ================================================================ panel b — calibrated pair-arc map (WEFT draft 1h style)
 cv.label("b", 104, 0)
@@ -228,7 +228,7 @@ B.text(-15.6, 4.2, f"outside ±2 bp: {n_beyond2}/{N_CONF}\noutside ±4 bp: {n_be
        color=C["ink"], fontweight="bold", linespacing=1.1)
 B.text(-15.6, 8.6, "arc width ~ G²\n(held-out half)", fontsize=SMALL_PT, color=C["muted"], ha="left", va="center", linespacing=1.05)
 
-# ================================================================ panel c — blind spots + replication
+# ================================================================ panel c — complementary scope + replication
 cv.label("c", 0, 70)
 C1 = cv.ax(25, 74, 30, 21)
 vals = [b[1] / N_CONF * 100 for b in BLIND]
@@ -243,7 +243,7 @@ C1.set_yticks([])
 C1.set_xlim(0, 100)
 C1.set_xticks([0, 50, 100])
 C1.spines["left"].set_visible(False)
-C1.set_xlabel("confirmed interactions\ninvisible to model (%)", labelpad=1)
+C1.set_xlabel("confirmed interactions\nbeyond model scope (%)", labelpad=1)
 
 C2 = cv.ax(25, 110, 30, 12)
 rep = [("held-out PCAWG half", N_CONF, N_FROZEN), ("external tumours", rep_ok, rep_tot)]
@@ -298,7 +298,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 h = [Line2D([], [], color=C["sbs2"], lw=1.2, label="SBS2"), Line2D([], [], color=C["sbs13"], lw=1.2, label="SBS13"),
      Line2D([], [], color=C["ctrl"], lw=1.2, label="SBS5 (ctrl)"),
-     Line2D([], [], color=C["ink"], lw=0.8, marker="o", ms=2.4, label="PCAWG val."),
+     Line2D([], [], color=C["ink"], lw=0.8, marker="o", ms=2.4, label="held-out PCAWG"),
      Line2D([], [], color=C["ink"], lw=0.8, ls=(0, (2.2, 1.2)), marker="s", ms=2.4, mfc="white", label="external")]
 D.legend(handles=h, loc="upper left", frameon=False, fontsize=SMALL_PT, handlelength=1.8, borderaxespad=0.2, labelspacing=0.25)
 # ================================================================ panel e — hairpin-independence of (+2,+3)

@@ -1,4 +1,4 @@
-"""Extended Data Figure 2 — Stage-0 pan-cancer pairwise interaction atlas across 11
+"""Extended Data Figure 1 — Exploratory pan-cancer pairwise interaction atlas across 11
 mutational processes, external-tumour effect-size replication, and the POLE
 downstream-only footprint. Adapted (re-drawn, not copied) from panels a-c of the
 WEFT v1 atlas figure; WEFT v1 panel d (10.3-bp nucleosome wave) is deliberately
@@ -114,7 +114,7 @@ g_at = dict(zip(off1, g1))
 
 # ---- legend ------------------------------------------------------------------
 LEG = [
-    ("", "Exploratory Stage 0 work carried over from the earlier WEFT v1 study, shown as background to the main figures; each process is compared "
+    ("", "Exploratory scan shown as background to the main figures; each process is compared "
      "with a matched baseline process that mutates the same central base (C-centred processes against clock-like SBS5, T-centred ones against SBS3). "
      "A pairwise interaction means that two flank positions jointly change how often the process strikes, beyond what each does on its own; "
      "positions ±1 are left out because they define the signature's own trinucleotide."),
@@ -124,7 +124,7 @@ LEG = [
      f"one log scale shared by all tiles (key in the last tile). Arc colour: both positions upstream (blue), both downstream (orange), or one "
      "either side (grey). Processes differ in how many pairs they show (4 to 58), how far the arcs reach, and which side they sit on. The "
      "SBS1-vs-SBS5 control, two clock-like processes, gives no pairs at all."),
-    ("b)", f"Each dot is one pair confirmed on held-out PCAWG validation donors, placed by its interaction strength there (x) and in the "
+    ("b)", f"Each dot is one pair confirmed on held-out PCAWG donors, placed by its interaction strength there (x) and in the "
      f"external tumours (y). Strength is the interaction-only part of the Kullback–Leibler divergence (KL$_2$, nats), an effect size rather than a significance score, so it does not grow with "
      f"cohort size. Points on the dashed 1:1 line would have identical strength in both cohorts; the dotted line marks the median ratio "
      f"({med:.2f}×). Open red rings: {n_unrep} pairs not significant in the external scan. Of the 244 confirmed pairs, {n_noscan} "
@@ -137,14 +137,14 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=142, legend=LEG,
-               title="Extended Data Fig. 2 | Stage-0 pan-cancer flank-interaction atlas, external replication and POLE footprint.")
+               title="Extended Data Fig. 1 | Pan-cancer flank-interaction atlas, external replication and POLE footprint.")
 fig = cv.fig
 
 # ===== panel a =================================================================
 cv.label("a", 2, 2)
 cv.text(8, 2.6, "Pairwise flank interactions in external tumours, 11 mutational processes + control (±15 bp, common scale)",
         fontsize=AX_LABEL_PT, style="italic")
-fs.stage_tag(fig, cv.fx(139.5), cv.fy(4.4), "Stage 0 · exploratory", C["ctrl_dark"])
+fs.stage_tag(fig, cv.fx(139.5), cv.fy(4.4), "Exploratory", C["ctrl_dark"])
 X0, Y0, TW, TH, GX, GY = 6.0, 9.0, 41.5, 21.0, 2.3, 3.2
 HMAX = 15.0
 for idx, (title, sub, sig, mx, tcol) in enumerate(atlas):
@@ -210,7 +210,7 @@ B.set_xlim(lo, hi), B.set_ylim(lo, hi)
 B.set_aspect("equal")
 fs.despine(B)
 B.tick_params(labelsize=TICK_PT, length=2, width=0.5)
-B.set_xlabel("PCAWG validation KL$_2$ (nats)", fontsize=AX_LABEL_PT)
+B.set_xlabel("held-out PCAWG KL$_2$ (nats)", fontsize=AX_LABEL_PT)
 B.set_ylabel("external tumours KL$_2$ (nats)", fontsize=AX_LABEL_PT)
 B.text(0.04, 0.97, f"n = {len(xs)} pairs\nlog–log r = {r_log:.3f}\nmedian ratio {med:.2f}×", transform=B.transAxes,
        ha="left", va="top", fontsize=ANNOT_PT, color=C["ink"], linespacing=1.25)
@@ -219,7 +219,8 @@ B.legend(handles=[Line2D([], [], ls="none", marker="o", ms=3, mfc=C["rc_even"], 
                          label="replicated"),
                   Line2D([], [], ls="none", marker="o", ms=3.4, mfc="none", mec=C["fail"], mew=0.7,
                          label=f"not replicated ({n_unrep})")],
-         loc="lower right", frameon=False, fontsize=ANNOT_PT, handletextpad=0.2, borderaxespad=0.2)
+         loc="lower left", bbox_to_anchor=(0.62, 0.3), frameon=False, fontsize=ANNOT_PT, handletextpad=0.2,
+         borderaxespad=0)
 
 # ===== panel c =================================================================
 cx, cw = 84.0, 92.0
@@ -266,4 +267,4 @@ for lab, xc, col in ((f"0 / {n_up} upstream", -9.0, UP), (f"0 / {n_sp} straddlin
     Cb.text(xc, 2.6, lab, ha="center", va="center", fontsize=SMALL_PT, color=col)
 Cb.text(11.8, 2.6, f"5 / {n_dn} downstream", ha="center", va="center", fontsize=SMALL_PT, color=DOWN)
 
-cv.save("edfig2_pancancer_atlas")
+cv.save("edfig1_pancancer_atlas")

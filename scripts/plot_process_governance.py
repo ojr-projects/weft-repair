@@ -1,11 +1,13 @@
-"""Extended Data Figure 1 — The research and audit cycle, drawn as three swim lanes.
+"""Repository process diagram — the research and audit cycle, drawn as three swim lanes.
+
+Repository documentation only: never embedded in or cited by the manuscript (MANUSCRIPT_PROTOCOL §1.4).
 
   a  WEFT v1 engine and discovery (28–30 Nov) -> weft-hillclimb sandbox triage (3–5 Dec)
   b  Track 03 WEFT-Repair: sandbox -> AUDIT 1 (5 passes) -> VAL_DEV -> VAULT_FINAL -> Phase 3 -> AUDIT 4
   c  Track 11 WEFT-PolBar: F01 intake -> sandbox -> AUDIT 1 (3 passes) -> VAL_DEV -> VAULT_FINAL -> handoff
   All three lanes join at the unified flagship merge (8 Dec 2026).
 
-Procedural context only (Methods §4.1); not an empirical claim. Deterministic.
+Procedural context only; not an empirical claim. Deterministic.
 
 What is read from committed files (and asserted):
   * every external-audit steer (ID, [BLOCKING]/[WORDING] tag, audit pass that raised it) is parsed from
@@ -91,7 +93,7 @@ assert [len(P03[k]) for k in ["1", "1+", "2", "3", "4", "A2", "PU", "A3"]] == [1
 assert [len(P11[k]) for k in ["1", "2", "3", "A2", "PU", "A3"]] == [11, 6, 4, 4, 4, 3]
 N_TAGGED = len(S03) + len(S11) + len(SA4)
 N_BLOCK = sum(t == "BLOCKING" for _, t, _ in S03 + S11 + SA4)
-assert N_BLOCK == 24, N_BLOCK  # matches manuscript §4.1 (21 pre-unseal + 3 post-promotion)
+assert N_BLOCK == 24, N_BLOCK  # 21 pre-unseal + 3 post-promotion
 
 waiver_line = [ln for ln in open(ROOT / "docs/audit/AUDIT_LOG_TRACK03_ARCHIVE.md", encoding="utf-8")
                if ln.startswith("- **Waivers:**")][0]
@@ -208,7 +210,7 @@ LEG = [
 
 PH = 210.0
 cv = fs.Canvas(panel_h_mm=PH, legend=LEG,
-               title="Extended Data Fig. 1 | The research and audit cycle behind this paper, from the WEFT v1 engine to the unified merge.")
+               title="Repository Process Diagram | Research, audit and split timeline.")
 A = cv.blank(0, 0, 180, PH)
 
 from matplotlib.font_manager import FontProperties  # noqa: E402
@@ -813,4 +815,4 @@ key_row(KY + 5.8, [(None, "Audit:", True)] + [(lambda x, y, v=v: audit(x, y, "",
          (lambda x, y: (dot(x - 0.4, y, True, 0.9), dot(x + 0.7, y, False, 0.9)), "  test passed / failed", False),
          (lambda x, y: connector(x, y, "1", r=0.9), "off-row link", False)])
 
-cv.save("edfig1_governance")
+cv.save("process_governance")

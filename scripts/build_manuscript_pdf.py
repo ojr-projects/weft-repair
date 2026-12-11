@@ -6,16 +6,17 @@
     python3 scripts/build_manuscript_pdf.py --lint-only     # run the §2.3 + §2.4 pre-typeset lint gate only
 
 Sources of truth: ``manuscript/draft.md`` (title block, structured abstract, prose, equations,
-tables, references, Extended Data Note 1, Supplementary Tables) and ``figures/*.pdf`` (main and
+tables, references, Supplementary Note 1, Supplementary Tables) and ``figures/*.pdf`` (main and
 Extended Data figures, each carrying its canonical ``Fig. N | Title`` + ``a)``/``b)`` legend).
+``figures/process_governance.*`` is repository documentation and is never embedded.
 
 Pipeline (MANUSCRIPT_PROTOCOL §2.3 + §2.4):
-  1. Pre-typeset lint gate. §2.3: author, structured abstract <= 275 words, zero process tokens in
-     the Abstract and Results, zero body backticks / bold-for-emphasis, no duplicate figure-legend
+  1. Pre-typeset lint gate. §2.3: author, structured abstract <= 275 words, zero process tokens
+     anywhere in the manuscript, exact model versions in the closing AI declaration, zero body backticks / bold-for-emphasis, no duplicate figure-legend
      section, numbered citations in order of first appearance. §2.4: GitHub URL in Code and data
      availability, zero computer e-notation, zero raw underscores outside math/code/URLs and the
-     traceability table, monotonic Table 1, 2 / S1, S2 ... order, an "Extended Data Note 1 |"
-     header, bracketed [n] references with https://doi.org/ links, zero US spellings in the prose
+     traceability table, monotonic Table 1, 2 / S1, S2 ... order, a "Supplementary Note 1 |"
+     header, vertically centred (m-type) table columns, bracketed [n] references with https://doi.org/ links, zero US spellings in the prose
      and in the figure scripts' strings, and no process labels in main-figure text. Any failure
      aborts the build.
   2. A small dependency-free Markdown -> LaTeX converter for the exact Markdown subset used by
@@ -54,7 +55,7 @@ FIGDIR = ROOT / "figures"
 AUTHOR = "Oliver J. Rimington"
 
 MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_polbar", 3: "fig3_germline", 4: "fig4_somatic", 5: "fig5_normal_yeast"}
-ED_FIGS = {1: "edfig1_governance", 2: "edfig2_pancancer_atlas", 3: "edfig3_exploratory_ko"}
+ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko"}
 
 # Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
 
@@ -98,8 +99,11 @@ EXTRA_PREAMBLE = r"""
 """
 
 # ---------------------------------------------------------------- §2.3 lint gate
-PROCESS_TOKENS = r"pre-regist|cryptograph|single-shot|one-shot|single-pass|unseal|VAL_DEV|VAULT_FINAL|" \
-                 r"intermediate validation|post-audit|retir.*hypothesis|post-unblind|validation holdout|locked test set"
+PROCESS_TOKENS = (r"\bvaults?\b|unseal|sha-?256|cryptograph|single-shot|one-shot|single-pass|pre-regist|hill-?climb|"
+                  r"goodhart|sandbag|VAL_DEV|VAULT_FINAL|post-audit|post-unblind|adversarial audit|audit pass|\bsteers?\b|"
+                  r"intermediate validation|validation holdout|locked test|retir.*hypothesis|Extended Data Note|"
+                  r"process_governance|edfig1_governance|Google Gemini models|Anthropic Claude models")
+AI_VERSIONS = ("Gemini Neon", "Claude Fable 5.2", "Claude Opus 5.5")
 ABSTRACT_MAX_WORDS = 275
 # §2.4.5 / §2.4.8(viii): common US spellings; quoted external identifiers (reference titles, code
 # paths, URLs, matplotlib keywords) are exempt.
@@ -110,8 +114,8 @@ US_SPELLING = (r"\b(?:tumors?|colors?|colored|analyz\w*|model(?:ing|ed)|localiz\
                r"polariz\w*|visualiz\w*|prioritiz\w*|harmoniz\w*|catalogs?|"
                r"\w{3,}(?<![sS])iz(?:e|ed|es|ing|ations?)|\w+yz(?:e|ed|es|ing))\b")  # generic -ize / -yze
 MPL_KEYWORDS = {"center", "lower center", "upper center", "center left", "center right", "center_baseline"}
-DOI_EXEMPT = {12: "ISBN", 39: "jstor.org"}  # a book, and a 1979 journal article without a DOI
-MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal"
+DOI_EXEMPT = {8: "arxiv.org", 9: "arxiv.org", 16: "ISBN", 43: "jstor.org"}  # preprints, a book, a 1979 article
+MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal|Extended Data Note|Stage[ -]0"
 LABELS = ("**Motivation:**", "**Results:**", "**Conclusion:**")
 
 
@@ -182,12 +186,10 @@ def lint(md: str) -> list[str]:
         errs.append("abstract carries an 'Availability:' block")
     if words(abstract) > ABSTRACT_MAX_WORDS:
         errs.append(f"abstract has {words(abstract)} words > {ABSTRACT_MAX_WORDS}")
-    results = section(md, "## 2. Results", "## 3. Discussion")
-    for name, txt in (("Abstract", abstract), ("Results", results)):
-        for m in re.finditer(PROCESS_TOKENS, txt, re.I):
-            errs.append(f"process token '{m.group(0)}' in {name}: …{txt[max(0, m.start() - 40):m.end() + 20]}…")
-    body = section(md, "## Abstract", "## Code and data availability") + \
-        section(md, "### Extended Data Note 1", "## Supplementary material")
+    if not re.search(r"^### Supplementary Note 1 \| \S", md, re.M):
+        return errs + ["missing 'Supplementary Note 1 | Title' pipe header"]
+    note = section(md, "### Supplementary Note 1", "### Supplementary Table S1")
+    body = section(md, "## Abstract", "## Code and data availability") + note
     for ln in body.splitlines():
         if ln.startswith(("|", "#")):
             continue
@@ -198,12 +200,12 @@ def lint(md: str) -> list[str]:
             errs.append(f"bold-for-emphasis in body prose: {bold}")
     if re.search(r"^##+ .*Figure (Captions|Legends)", md, re.M | re.I):
         errs.append("duplicate '## Figure Captions/Legends' section present")
-    cited = section(md, "# ", "## References") + section(md, "## Extended Data", "## Supplementary material")
+    cited = section(md, "# ", "## References") + md[md.index("## Supplementary material"):]
     seen = cite_order(cited)
     if seen != list(range(1, len(seen) + 1)):
         errs.append(f"citations not numbered by first appearance: {seen}")
     # ---- §2.4.8 extended gate
-    refs = section(md, "## References", "## Extended Data")
+    refs = section(md, "## References", "## Supplementary material")
     if re.search(r"^\d+\. ", refs, re.M):
         errs.append("references must be bracketed '[n]' entries, not '1.'")
     entries = re.findall(r"^\[(\d+)\] (.+)$", refs, re.M)
@@ -217,6 +219,15 @@ def lint(md: str) -> list[str]:
     cda = section(md, "## Code and data availability", "## References")
     if "https://github.com/ojr-projects/" not in cda:
         errs.append("Code and data availability lacks the https://github.com/ojr-projects/<repo> URL")
+    for v in AI_VERSIONS:
+        if v not in cda:
+            errs.append(f"closing AI declaration does not name '{v}'")
+        if v in md.replace(cda, ""):
+            errs.append(f"'{v}' named outside Code and data availability")
+    # whole-paper process-free rule; literal code paths, URLs and reference titles are exempt
+    txt = strip_exempt(md.replace(refs, ""))
+    for m in re.finditer(PROCESS_TOKENS, txt, re.I):
+        errs.append(f"process token '{m.group(0)}': …{txt[max(0, m.start() - 40):m.end() + 20]}…")
     trace = md[md.index("### Supplementary Table S5"):]  # the provenance / traceability table (last block)
     prose = strip_exempt(md.replace(refs, "").replace(trace, ""))
     for m in re.finditer(r"\b\d+(?:\.\d+)?e[-+]?\d+\b", prose):
@@ -235,15 +246,16 @@ def lint(md: str) -> list[str]:
         heads = [int(k) for k in re.findall(head, md, re.M)]
         if heads != list(range(1, len(heads) + 1)):
             errs.append(f"{kind} table captions not '... N | Title' in order: {heads}")
-    if not re.search(r"^### Extended Data Note 1 \| \S", md, re.M):
-        errs.append("missing 'Extended Data Note 1 | Title' pipe header")
+    if r"\renewcommand{\tabularxcolumn}[1]{m{#1}}" not in PREAMBLE.read_text(encoding="utf-8"):
+        errs.append("preamble does not vertically centre table columns (tabularxcolumn m{#1})")
     for m in re.finditer(US_SPELLING, strip_exempt(md.replace(refs, "")), re.I):
         errs.append(f"US spelling '{m.group(0)}' in manuscript prose")
     for name, line, txt in figure_script_strings():
         for m in re.finditer(US_SPELLING, txt, re.I):
             errs.append(f"US spelling '{m.group(0)}' in {name}:{line}")
-        if name.startswith("plot_fig") and ".json" not in txt and re.search(MAIN_FIG_PROCESS, txt):
-            errs.append(f"process label in main-figure text {name}:{line}: {txt[:60]}")
+        if name.startswith(("plot_fig", "plot_edfig")) and ".json" not in txt and \
+                re.search(MAIN_FIG_PROCESS, txt):
+            errs.append(f"process label in figure text {name}:{line}: {txt[:60]}")
     return errs
 
 
@@ -287,6 +299,8 @@ def inline(s: str, cell: bool = False) -> str:
     # §2.4.3 bind short relational / numeric / unit expressions with no-break spaces
     s = re.sub(r"(?<=\S) ([=<>≤≥≈±×]) (?=\S)", "\x01\\1\x01", s)
     s = re.sub(r"(\d%?) (CI\b)", "\\1\x01\\2", s)
+    if cell:  # a long word tied to its relation would overflow a narrow column: let it break before the sign
+        s = re.sub(r"([\w−-]{12,})\x01(?=[=<>≤≥]\x01)", r"\1 ", s)
     s = esc_text(s)
     s = s.replace("\x01", "~").replace("\x02", r"\textit{").replace("\x03", "}")
     if cell:  # table cells: allow line breaks after slashes in long slash-joined names
@@ -391,6 +405,7 @@ def table(rows: list[str], small: str, cap: str) -> str:
     # §2.4.2: thin grey \busyrowsep between body rows whenever any body row wraps to > 1 line
     body_lines = [max(wrapped_lines(r[j], w[j] * TEXT_MM / n, CHAR_MM[small]) for j in range(n)) for r in body]
     busy = max(body_lines) > 1
+    assert "p{" not in spec, "body columns must be vertically centred (X -> m), never p{...}"
     hdr = " & ".join(r"\textbf{" + inline(c, cell=True) + "}" for c in head) + r" \\"
     capr = (rf"\multicolumn{{{n}}}{{@{{}}p{{\linewidth}}@{{}}}}{{\small\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000 "
             rf"{cap}}}\\[3pt]")
@@ -469,14 +484,10 @@ def convert(md: str) -> tuple[str, str, str]:
             if lvl == "section":
                 zone = "results" if txt == "2. Results" else "supp" if txt == "Supplementary material" else \
                     "back" if zone == "results" else zone
-                if txt == "Supplementary material":
+                if txt == "Supplementary material":  # Extended Data figures sit between References and here
+                    out.append(ed_figures())
                     out.append(r"\clearpage")
             i += 1
-            if txt == "Extended Data":  # the heading rides atop Extended Data Fig. 1 (\fullpagefigurebanner)
-                out.append(ed_figures())
-                continue
-            if txt.startswith("Extended Data Note"):
-                out.append(r"\clearpage")
             out.append(rf"\{lvl}*{{\texorpdfstring{{{inline(tie_last(txt))}}}{{{plain(txt)}}}}}"
                        + rf"\pdfbookmark[{0 if lvl == 'section' else 1}]{{{plain(txt)}}}{{s{bm}}}")
             continue
@@ -522,10 +533,14 @@ def convert(md: str) -> tuple[str, str, str]:
                 break
             para.append(s2)
             i += 1
-        out.append("\n".join(inline(p) for p in para) + "\n")
+        tex = "\n".join(inline(p) for p in para)
+        if tex.count(r"\texttt{") >= 3:  # path-dense paragraphs cannot justify without gaping word spaces
+            tex = r"{\raggedright " + tex + r"\par}"
+        out.append(tex + "\n")
         if zone == "results":  # main figures float right after the paragraph that first cites them
             for n in sorted(fig_mentions(" ".join(para)) - placed):
-                if n in MAIN_FIGS:
+                # never float a figure ahead of a lower-numbered one (Fig. 4 is cited in passing before Fig. 3)
+                if n in MAIN_FIGS and n == len(placed) + 1:
                     out.append(main_figure_float(n))
                     placed.add(n)
     missing = set(MAIN_FIGS) - placed

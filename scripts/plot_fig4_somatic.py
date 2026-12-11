@@ -1,5 +1,5 @@
 """Figure 4 — Somatic APOBEC causal triangle across four cancer cohorts and
-replication-fork (lagging vs leading strand) invariance across OK-Seq lineages.
+strand invariance: replication (lagging vs leading, OK-Seq lineages) and transcription (post hoc).
 Deterministic; reads only committed artefacts.
 
 Inputs
@@ -8,6 +8,7 @@ Inputs
   results/v04_vault_final_confirmatory.json               (nonPCAWG VAULT_FINAL)
   results/p3b_pog570_somatic_confirmatory_v2_strandfix.json (POG570, corrected rerun)
   results/p3b_pog570_somatic_confirmatory.json            (POG570 v1, as first executed)
+  results/p3_posthoc_ytca_and_tcr.json                    (post hoc: true YTCA/RTCA; transcription strand)
 """
 from __future__ import annotations
 
@@ -26,12 +27,18 @@ pog1 = fs.load("results/p3b_pog570_somatic_confirmatory.json")
 pf = pog["family_p3b_1_confirmatory"]
 pf1 = pog1["family_p3b_1_confirmatory"]
 lin = pog["secondary"]["rfd_per_lineage"]
-yr = pog["secondary"]["ytca_vs_rtca"]
+ph = fs.load("results/p3_posthoc_ytca_and_tcr.json")
+assert ph["epistemic_classification"] == "post_hoc_sensitivity_analysis"
+mot = ph["analysis_A_POG570_YTCA_RTCA"]["SBS13_CG_vs_CA"]
+tcr = ph["analysis_B_TCR_conditional_delta_gamma"]
+TX_ROWS = [("External tumours", tcr["nonPCAWG_WGS"]["SBS13_CG_vs_CA_primary"]["TS_minus_NTS_TOST"]),
+           ("POG570", tcr["POG570_WGS"]["SBS13_CG_vs_CA_primary"]["TS_minus_NTS_TOST"])]
+assert all(t["tost_margin"] == 0.30 and t["verdict_locked_spec"] == "bounded_within_pm_0.30" for _, t in TX_ROWS)
 assert pf["family_pass_at_005"]["H3_constitutive"] and not pf1["family_pass_at_005"]["H3_constitutive"]
 
 
 def ci_of(h):
-    return h.get("ci95_t_cons") or h.get("ci95_gamma_t")
+    return h.get("ci95_t_cons") or h.get("ci95_gamma_t") or h["ci95_t"]
 
 
 COH = [
@@ -58,6 +65,10 @@ margin = pf["H3_constitutive_RFD_TOST"]["tost_margin"]
 h1a_vals = [c[2]["H1a_causal_triangle_CG_vs_CA"]["gamma_hat"] for c in COH]
 h1b_vals = [c[2]["H1b_causal_triangle_CA_vs_CT_upper025"]["gamma_hat"] for c in COH]
 vd = val["H3_RFD_TOST_equivalence"]
+_just = [vd["ci95_gamma_dd_cons"], TX_ROWS[0][1]["ci95_normal"]]  # the two intervals that narrowly exclude 0
+assert all(-margin < lo < hi < 0 for lo, hi in _just)
+assert all(r["ci95_gamma_dd_cons"][0] < 0 < r["ci95_gamma_dd_cons"][1] for _, r, g in H3_ROWS if not g and r is not vd)
+assert TX_ROWS[1][1]["ci95_normal"][0] < 0 < TX_ROWS[1][1]["ci95_normal"][1]
 
 LEG = [
     ("", "Somatic APOBEC mutations in four tumour cohorts, each scored against the same (+2,+3) RC-odd direction frozen in the first PCAWG split; "
@@ -70,19 +81,19 @@ LEG = [
     ("b)", "At a replication fork the lagging-strand template spends longer single-stranded, so APOBEC mutates it more often. If (+2,+3) reflected "
      "this exposure, γ should change between lagging and leading strand. OK-Seq maps tell us which strand is lagging."),
     ("c)", f"C>G vs C>A (orange) is clearly positive in every cohort, shrinking from {h1a_vals[0]:.2f} to {h1a_vals[2]:.2f} across splits; C>A vs C>T (grey) stays inside "
-     "the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows: POG570 split by the base before TC "
-     "(YTCN vs RTCN, a proxy for APOBEC3A vs 3B; the script did not enforce +1 = A, so these are TCN not TCA)."),
-    ("d)", f"Left: lagging-minus-leading difference in γ (95% CI). All corrected estimates sit inside the ±{margin:.2f} equivalence threshold; "
-     f"the held-out PCAWG interval only just excludes 0 ({vd['ci95_gamma_dd_cons'][0]:.3f} to {vd['ci95_gamma_dd_cons'][1]:.4f}), so the claim is "
-     f"'bounded', not 'zero'. Right: lagging strands still receive {min(ratios):.2f}–{max(ratios):.2f}× more APOBEC mutations. The hollow grey row is the "
+     "the shaded bound, with a small positive value in the external tumours. Bars = 95% CI clustered by donor/sample. Hollow rows (post hoc): POG570 sites split "
+     "by motif, YTCA or RTCA (Y = C/T, R = A/G); the effect holds in both. These are sequence motifs, not proof of which APOBEC enzyme acted."),
+    ("d)", f"Left: difference in γ between strands (95% CI). Top, lagging minus leading strand at replication; bottom (hollow, post hoc), transcribed minus "
+     f"non-transcribed strand inside genes. All corrected intervals sit inside the ±{margin:.2f} equivalence threshold, but two only just exclude 0 "
+     f"(held-out PCAWG, and external tumours by transcription), so the claim is 'bounded', not 'zero'. Right: lagging strands still receive {min(ratios):.2f}–{max(ratios):.2f}× more APOBEC mutations. The pale grey row is the "
      "first POG570 run, whose strand-indexing error flattened the lagging excess and failed the test; the corrected rerun followed that "
-     "failure (Extended Data Note 1)."),
+     "failure (Supplementary Note 1)."),
 ]
 
 LEG = [(l, b.replace("(-0.", "(−0.").replace(" -0.", " −0.")) for l, b in LEG]
 
-cv = fs.Canvas(panel_h_mm=130, legend=LEG,
-               title="Fig. 4 | A lopsided APOBEC outcome triangle replicates in four cancer cohorts and is unchanged between lagging and leading strands.")
+cv = fs.Canvas(panel_h_mm=146, legend=LEG,
+               title="Fig. 4 | A lopsided APOBEC outcome triangle replicates in four cancer cohorts and changes little between DNA strands.")
 
 # ================================================================ panel a — causal triangle with real 4x4 tiles
 cv.label("a", 0, 0)
@@ -192,12 +203,12 @@ Bf.legend(handles=h, loc="center right", bbox_to_anchor=(1.0, 0.5), frameon=Fals
 
 # ================================================================ panel c — H1a / H1b forest
 cv.label("c", 0, 66)
-Cx = cv.ax(30, 72, 36, 50)
+Cx = cv.ax(30, 72, 36, 66)
 rows = []
 for name, sub, fam, tag in COH:
     rows.append((name, sub, fam["H1a_causal_triangle_CG_vs_CA"], fam["H1b_causal_triangle_CA_vs_CT_upper025"], False))
-rows.append(("POG570", "YTCN only", yr["YTCA_H1a"], None, True))
-rows.append(("POG570", "RTCN only", yr["RTCA_H1a"], None, True))
+rows.append(("POG570", "YTCA sites · post hoc", mot["YTCA"], None, True))
+rows.append(("POG570", "RTCA sites · post hoc", mot["RTCA"], None, True))
 yy = np.arange(len(rows))[::-1].astype(float)
 yy[-2:] -= 0.4
 Cx.axvspan(-0.25, 0.25, color=C["band"], zorder=0, lw=0)
@@ -230,7 +241,7 @@ cv.fig.legend(handles=h, loc="upper left", bbox_to_anchor=(cv.fx(8), cv.fy(65.5)
 
 # ================================================================ panel d — H3 TOST + lag/lead ratio
 cv.label("d", 76, 66)
-D = cv.ax(112, 72, 38, 50)
+D = cv.ax(112, 72, 38, 66)
 R = cv.ax(154, 72, 22, 50)
 yh = np.arange(len(H3_ROWS))[::-1].astype(float)
 yh[-1] -= 0.45
@@ -254,16 +265,27 @@ for y_, (lab, h3, ghost) in zip(yh, H3_ROWS):
            color=C["muted"] if ghost else C["ink"])
 D.text(-0.06, yh[4] + 0.62, "OK-Seq lineages:", transform=D.get_yaxis_transform(), ha="right", va="center", fontsize=4.6,
        color=C["muted"], style="italic")
+ytx = yh.min() - 2.4 - np.arange(len(TX_ROWS))
+D.axhline(yh.min() - 0.72, color=C["faint"], lw=0.5)
+D.text(-0.06, ytx[0] + 0.95, "transcription strand, post hoc:", transform=D.get_yaxis_transform(), ha="right", va="center",
+       fontsize=4.6, color=C["muted"], style="italic")
+for y_, (lab, t) in zip(ytx, TX_ROWS):
+    g = t["delta_gamma_1_minus_0"]
+    lo, hi = t["ci95_normal"]
+    D.errorbar(g, y_, xerr=[[g - lo], [hi - g]], fmt="o", ms=3.0, color=C["ink"], elinewidth=0.9, capsize=1.0, capthick=0.5,
+               mfc="white", mew=0.8)
+    D.text(-0.06, y_, lab, transform=D.get_yaxis_transform(), ha="right", va="center", fontsize=SMALL_PT, color=C["ink"])
 D.set_xlim(-0.42, 0.42)
-D.set_ylim(yh.min() - 0.6, len(H3_ROWS) - 0.15)
+y_top, y_rep = len(H3_ROWS) - 0.15, yh.min() - 0.6
+D.set_ylim(y_top - (y_top - y_rep) * 66 / 50, y_top)  # same mm per row as the bars on the right
 D.set_yticks([])
 D.spines["left"].set_visible(False)
 D.set_xticks([-0.3, 0, 0.3])
 D.set_xticklabels(["−0.3", "0", "0.3"])
-D.set_xlabel("Δγ, lagging − leading")
+D.set_xlabel("Δγ between strands")
 R.axvline(1.0, color=C["ink"], lw=0.5)
 R.set_xlim(0, 2.6)
-R.set_ylim(D.get_ylim())
+R.set_ylim(y_rep, y_top)
 R.set_yticks([])
 R.spines["left"].set_visible(False)
 R.set_xticks([0, 1, 2])

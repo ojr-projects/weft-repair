@@ -1,6 +1,6 @@
-"""Extended Data Figure 3 — Exploratory human-cell knockout benchmarks scored against frozen
+"""Extended Data Figure 2 — Exploratory human-cell knockout benchmarks scored against frozen
 PCAWG development-set templates: Petljak 2022 APOBEC/repair knockouts in cancer cell lines and
-Zou 2021 iPSC repair knockouts (low-df rescue). Exploratory, development-set only, not pre-registered.
+Zou 2021 iPSC repair knockouts (low-df rescue). Exploratory, development-set only.
 Deterministic; reads only committed artefacts.
 
 Inputs
@@ -73,7 +73,7 @@ def mm(v, nd=2):
 
 # ---- legend ------------------------------------------------------------------------------------
 LEG = [
-    ("", "Exploratory benchmarks on published human cell-line data, analysed on the development set only, not pre-registered, and not part of "
+    ("", "Exploratory benchmarks on published human cell-line data, analysed with development-set templates only, and not part of "
      "the confirmatory tests of Figs 2–5. Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
      "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 4."),
     ("a)", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
@@ -105,9 +105,9 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=178, legend=LEG,
-               title="Extended Data Fig. 3 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.")
+               title="Extended Data Fig. 2 | Exploratory human-cell knockout benchmarks scored against frozen tumour templates.")
 fig = cv.fig
-fs.stage_tag(fig, cv.fx(4), cv.fy(2.6), "Exploratory · development-set benchmark (not pre-registered)", C["ctrl_dark"],
+fs.stage_tag(fig, cv.fx(4), cv.fy(2.6), "Exploratory · development-set benchmark", C["ctrl_dark"],
              fs=ANNOT_PT)
 cv.text(176, 1.4, "Petljak 2022 · cancer cell lines, APOBEC and repair knockouts (a–d)", ha="right", fontsize=ANNOT_PT,
         color=C["muted"], style="italic")
@@ -346,4 +346,4 @@ Gx.tick_params(axis="x", length=0, pad=1.5)
 Gx.set_ylabel("z per subclone", fontsize=AX_LABEL_PT)
 Gx.text(len(hits) - 0.5, Gx.get_ylim()[1], "bar = lowest z after\ndropping one subclone", ha="right", va="top",
         fontsize=SMALL_PT - 0.8, color=C["ink"], linespacing=1.1)
-cv.save("edfig3_exploratory_ko")
+cv.save("edfig2_exploratory_ko")

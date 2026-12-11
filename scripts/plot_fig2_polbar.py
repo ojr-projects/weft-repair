@@ -115,7 +115,7 @@ def mf(v):
 
 LEG = [
     ("", "Is the (+2,+3) / (−3,−2) neighbour-pair effect a general feature of many mutational processes, or an artefact of mixing signatures? "
-     "The ledger (e) tests the whole 9-number interaction (M3 vs M2), the classifier (c) scores tumours on its strand-polar 'RC-odd' part, and the confirmatory data (b, c, e) are external tumours outside PCAWG and 1000 Genomes chromosome 20, "
+     "The ledger (e) tests whether adding the strand-polar 'RC-odd' part improves prediction (M3 vs M2), the classifier (c) scores tumours on that part, and the confirmatory data (b, c, e) are external tumours outside PCAWG and 1000 Genomes chromosome 20, "
      "independent of all model fitting."),
     ("a)", f"How the split works, on real numbers. Left: DNA has two strands, so the same pair of neighbours can be read two ways; the base pair (G,T) at "
      f"(+2,+3) is (A,C) when read from the other strand. Right: the measured (+2,+3) interaction for SBS17b T>G (4×4 log-odds after removing "
@@ -123,9 +123,9 @@ LEG = [
      f"pair: {mf(M_even[cell1])} and {mf(M_even[cell2])}); in the RC-odd part they always carry opposite values ({mf(M_odd[cell1])} and "
      f"{mf(M_odd[cell2])}). The split uses no fitted weights. Bottom: the nested models; each adds one ingredient to the last."),
     ("b)", "Anti-mixture test. If the RC-odd signal came from contamination by other signatures, it should shrink in the purest samples (ratio R well below 1). "
-     f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI, which stays near 1 and sits above "
-     f"every simulated mixture except for SBS2, whose CI lower end ({sbs2['ci'][0]:.3f}) dips just below the highest draw ({sbs2['dmax']:.3f}). SBS2 donors are "
-     "a subset of the SBS13 cohort, so SBS13/SBS2 count as one coupled breast APOBEC signal, independent of the primary SBS17b result. Open circles: held-out PCAWG donors."),
+     f"Grey bars: range of R across 32 simulated contaminated mixtures (ticks = expected value). Black: observed R with 95% CI for SBS17b and SBS13, which stays near 1 and "
+     f"sits above every simulated mixture. Dark grey rows are not counted as evidence: all SBS2 samples are also SBS13 samples and its CI lower end ({sbs2['ci'][0]:.3f}) dips "
+     f"below the highest draw ({sbs2['dmax']:.3f}), and SBS7a lost its signal in held-out PCAWG donors. Open circles: held-out PCAWG donors."),
     ("c)", f"Can a frozen RC-odd template tell which process made a new sample's mutations? AUC {auc_lo:.2f}–{auc_hi:.2f} (orange, bars = 95% CI) versus "
      f"{ctl_lo:.2f}–{ctl_hi:.2f} for control models with the RC-odd term set to zero (open circles; 0.5 = coin toss)."),
     ("d)", f"Exploratory atlas of {len(ATL)} signature × mutation-class arms (PCAWG development set, used to choose the arms later tested). x: share of each arm's 9-number "
@@ -140,7 +140,7 @@ LEG = [
 ]
 
 cv = fs.Canvas(panel_h_mm=184, legend=LEG,
-               title="Fig. 2 | The (+2,+3) flank interaction generalises across mutational processes and is not explained by signature mixing.")
+               title="Fig. 2 | The (+2,+3) flank interaction generalises across mutational processes and is not explained by simulated signature mixing.")
 fig = cv.fig
 
 # ================================================================ panel a — mechanics
@@ -246,13 +246,14 @@ B.text(1.0, len(rows) - 0.35, "full retention", fontsize=SMALL_PT, color=C["mute
 for y, r in zip(yy, rows):
     B.add_patch(Rectangle((r["dmin"], y - 0.22), r["dmax"] - r["dmin"], 0.44, fc="#D9D9D9", ec="none", zorder=1))
     B.plot([r["exp"]] * 2, [y - 0.3, y + 0.3], color=C["ctrl_dark"], lw=0.9, zorder=2)
-    col = C["ctrl_dark"] if r["diag"] else C["ink"]
+    coupled = r["arm"].startswith("SBS2 ")  # every SBS2 sample is also an SBS13 sample: not an independent anchor
+    col = C["ctrl_dark"] if r["diag"] or coupled else C["ink"]
     B.errorbar(r["R"], y, xerr=[[r["R"] - r["ci"][0]], [r["ci"][1] - r["R"]]], fmt="o", ms=3.2, color=col, elinewidth=0.9,
                capsize=1.2, capthick=0.6, zorder=4)
     if r["vd"] is not None:
         B.plot(r["vd"], y + 0.34, "o", ms=2.4, mfc="white", mec=col, mew=0.6, zorder=3)
     lab = pretty(r["arm"])
-    B.text(0.18, y, lab + ("\n(diagnostic only)" if r["diag"] else ""), ha="right", va="center", fontsize=SMALL_PT,
+    B.text(0.18, y, lab + ("\n(diagnostic only)" if r["diag"] else "\n(subset of SBS13)" if coupled else ""), ha="right", va="center", fontsize=SMALL_PT,
            color=col, linespacing=1.0)
 B.set_xlim(0.2, 1.32)
 B.set_ylim(-0.95, len(rows) - 0.1)
