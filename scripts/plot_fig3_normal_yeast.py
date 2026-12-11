@@ -1,4 +1,4 @@
-"""Figure 5 — Normal human epithelium, yeast Ung1 stage dissection, and the
+"""Figure 3 — Normal human epithelium, yeast Ung1 stage dissection, and the
 sample-size boundaries of the Phase 3 extensions. Deterministic; reads only
 committed artefacts.
 
@@ -66,30 +66,26 @@ def clipped_ci(ax, y, g, lo, hi, xl, color, marker="o", ms=3.0, mfc=None, lw=0.9
 
 # ------------------------------------------------------------------ legend
 LEG = [
-    ("", "The (+2,+3) RC-odd signal is followed outside cancer: into normal human tissue and into yeast in which the uracil-removal step can be switched off. "
-     "γ is defined as in Fig. 4 (0 = two mutation types use downstream context identically)."),
-    ("a)", f"Normal tissue that carries APOBEC mutations. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and "
-     f"the direct C>G vs C>T contrast is strongly positive in both. Lawson rests on {law_k} donors and its exact sign-flip test gives p = {law_sf:.3f}, "
-     f"so treat it as supportive, not decisive. Wang fails the C>A-vs-C>T bound (red ×): its C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A "
-     "(for example SBS18) diluting the class. Hollow = both cohorts pooled (secondary). Grey = low-burden duplex NanoSeq (Abascal 2021), "
-     "exploratory only and far too wide to read; arrowheads mark intervals cut at the panel edge."),
-    ("b)", "Why yeast helps. APOBEC turns C into uracil (U). Copying straight over U gives C>T. If the enzyme Ung1 first cuts U out, the empty "
-     "(abasic) site is copied by error-prone polymerases that insert C or A, giving C>G or C>A. Deleting UNG1 (ung1Δ) closes the lower route."),
-    ("c)", "Yeast APOBEC clones (Puzon 2026; mph1Δ background, Ung1 intact) pass all 5 tests. Contrasts that cross the Ung1 step (orange) "
-     "are positive, while C>T-vs-C>T controls with and without Ung1 sit at 0. This is consistent with the signal arising after uracil excision; it "
-     "does not prove it. Taylor 2013 yeast AID/APOBEC3G and Machado 2022 human B-cell AID were not detected, but their intervals are so wide that "
-     "this is 'not measurable at this sample size', not 'absent'."),
-    ("d)", f"Germline-style tests (Fig. 3) on all normal somatic mutations. Top: share of mutations from each donor. In Moore 2021, 3 donors give "
-     f"{mo['top3_cum_share_pct']:.1f}% of calls (effective donors ≈ {mo['k_eff_inv_herfindahl_calls']:.1f}), and those same 3 donors are also in "
-     "Wang 2023 (hatched), so Moore is not an independent replication and may carry germline leakage. Bottom: Holm-adjusted p for the four Fig. 3 tests (two upstream shape pairs; downstream C>G and C>A, each vs C>T); Moore "
-     "passes 3/4, NanoSeq 0/4. In NanoSeq, donor-clustered errors could not be evaluated (effective clusters ≈ 1)."),
-    ("e)", "Where detection stops. Each point is one γ estimate. x = mutations in the two compared classes; y = half-width of its 95% CI. Filled "
-     "points exclude 0. Below the dotted line a yeast-sized effect (γ ≈ 0.25) could be seen; the failed cohorts all sit above it. Shaded band in a: the ±0.25 C>A-vs-C>T bound. "
-     "The Machado B-cell vs non-AID contrast (a difference of differences with no single count) is omitted."),
+    ("", "Is the (+2,+3) effect seen outside cancer? Supporting evidence from normal human tissue and from yeast carrying human APOBEC, with the limits of what "
+     "these smaller datasets can show. γ is defined as in Fig. 2 (0 = two mutation types use (+2,+3) identically)."),
+    ("a)", f"Normal tissue. C>G vs C>A is positive in small-intestine crypts (Wang 2023) and bladder urothelium (Lawson 2020), and C>G vs C>T is positive in both. "
+     f"Lawson rests on {law_k} donors (exact sign-flip p = {law_sf:.3f}), so it is supportive, not decisive. Wang fails the C>A vs C>T bound (×): its "
+     f"C>G:C>A ratio is only {cg_ca:.2f}:1, consistent with extra non-APOBEC C>A such as SBS18. Hollow = pooled (secondary); "
+     "grey = duplex NanoSeq (Abascal 2021), exploratory and too imprecise to read. Arrowheads: interval cut at the panel edge."),
+    ("b)", "Why yeast helps. Uracil copied directly gives C>T. If Ung1 cuts it out, the base inserted opposite the abasic site decides the outcome: A gives C>T, T gives C>A, C gives C>G. "
+     "Deleting UNG1 (ung1Δ) closes the abasic route, leaving only direct copying; deleting MPH1 (mph1Δ) closes the error-free detour, so more sites reach error-prone copying. "
+     "C>T therefore mixes two routes, and C>G vs C>A is the clean post-excision contrast."),
+    ("c)", "Yeast APOBEC clones (Puzon 2026). C>G vs C>A, the clean contrast, is positive but imprecise; C>G vs C>T is positive but smaller than in tumours. C>T with Ung1 does not differ detectably from C>T without it. "
+     "Consistent with the effect acting after excision; a small A-insertion effect is not excluded. Yeast (Taylor 2013) and B-cell (Machado 2022) AID data are too imprecise to tell."),
+    ("d)", f"Germline-style tests (Fig. 4) on all normal somatic mutations. Top: share of mutations per donor. In Moore 2021, 3 donors give "
+     f"{mo['top3_cum_share_pct']:.1f}% of calls (effective donors ≈ {mo['k_eff_inv_herfindahl_calls']:.1f}) and are also in Wang 2023 (hatched), so Moore is not "
+     "independent. Bottom: Holm-adjusted p for four tests; Moore passes 3, NanoSeq none."),
+    ("e)", "Limits of detection. Each point is one estimate: x, informative mutations; y, half-width of its 95% CI; filled if the interval excludes 0. An effect of yeast size (γ ≈ 0.25) is "
+     "detectable only below the dotted line."),
 ]
 
 cv = fs.Canvas(panel_h_mm=128, legend=LEG,
-               title="Fig. 5 | The (+2,+3) signal is present in normal human epithelium and appears in yeast only along the uracil-excision route.")
+               title="Fig. 3 | Supporting (+2,+3) evidence in normal human epithelium and yeast, and the limits of detection.")
 
 # ================================================================ panel a — normal tissue forest (3 small multiples)
 cv.label("a", 0, 0)
@@ -146,37 +142,38 @@ B.text(20.8, 5, "3′", fontsize=SMALL_PT, va="center", ha="left")
 fs.arrow(B, 11.7, 8.2, 11.7, 15.8, ms=5)
 B.text(13, 12, "APOBEC\ndeaminates", fontsize=SMALL_PT, va="center", ha="left", color=C["muted"], linespacing=1.05)
 fs.base_cell(B, 9.2, 16.5, 5, "U", fc="#FCE8E8", ec=fs.MUT["C>T"], fs=ANNOT_PT, bold=True)
-# upper route: replicate over U -> C>T
-fs.arrow(B, 14.6, 18.0, 50, 9.0, ms=5, color=C["ink"])
-B.text(30, 10.2, "copy over U", fontsize=SMALL_PT, rotation=-14.5, ha="center", va="bottom", color=C["ink"])
-fs.box(B, 51, 5.0, 22, 8.5, "", fc="white", ec=fs.MUT["C>T"], lw=0.8)
-B.text(62, 7.3, "C>T", ha="center", va="center", fontsize=ANNOT_PT, fontweight="bold", color=fs.MUT["C>T"])
-B.text(62, 11.3, "SBS2-like", ha="center", va="center", fontsize=4.7, color=C["muted"])
-# lower route: Ung1 excision -> abasic -> TLS -> C>G / C>A
-fs.arrow(B, 14.6, 20.5, 25.5, 30.5, ms=5, color=C["rc_odd"], lw=0.9)
-B.text(17.5, 28.0, "Ung1\ncuts U out", fontsize=SMALL_PT, ha="right", va="center", color=C["rc_odd"], fontweight="bold", linespacing=1.05)
-fs.box(B, 25.8, 28.0, 12.5, 7.0, "", fc="white", ec=C["rc_odd"], lw=0.8, style=(0, (2, 1)))
-B.text(32.05, 31.5, "abasic\nsite", ha="center", va="center", fontsize=4.8, color=C["rc_odd"], linespacing=1.0)
-fs.arrow(B, 38.6, 31.5, 50.5, 26.0, ms=5, color=C["rc_odd"], lw=0.9)
-fs.arrow(B, 38.6, 31.5, 50.5, 38.0, ms=5, color=C["rc_odd"], lw=0.9)
-B.text(32.05, 36.0, "error-prone copying\ninserts C or A", fontsize=4.6, ha="center", va="top", color=C["muted"], linespacing=1.0)
-fs.box(B, 51, 21.5, 22, 8.5, "", fc="white", ec=C["ink"], lw=0.8)
-B.text(62, 23.8, "C>G", ha="center", va="center", fontsize=ANNOT_PT, fontweight="bold", color=C["ink"])
-B.text(62, 27.8, "SBS13-like", ha="center", va="center", fontsize=4.7, color=C["muted"])
-fs.box(B, 51, 33.5, 22, 8.5, "", fc="white", ec=fs.MUT["C>A"], lw=0.8)
-B.text(62, 35.8, "C>A", ha="center", va="center", fontsize=ANNOT_PT, fontweight="bold", color="#1590BA")
-B.text(62, 39.8, "SBS13-like", ha="center", va="center", fontsize=4.7, color=C["muted"])
-# ung1 delta block
-B.plot([19.5, 22.6], [23.5, 26.5], color=C["fail"], lw=1.3)
-B.plot([19.5, 22.6], [26.5, 23.5], color=C["fail"], lw=1.3)
-B.text(1, 43.5, "ung1Δ: lower route closed → U can only give C>T", fontsize=SMALL_PT, color=C["fail"], ha="left", va="center")
+# direct copying over uracil -> C>T
+fs.arrow(B, 14.6, 17.6, 55.6, 6.2, ms=5, color=C["ink"])
+B.text(31, 9.6, "copied directly", fontsize=SMALL_PT, ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.4))
+# Ung1 excision -> abasic -> insertion of A / T / C
+fs.arrow(B, 14.6, 20.5, 24.5, 28.5, ms=5, color=C["ink"], lw=0.9)
+B.text(14.8, 28.4, "Ung1\ncuts U out", fontsize=SMALL_PT, ha="right", va="center", fontweight="bold", linespacing=1.05)
+fs.box(B, 24.8, 26.0, 12.5, 8.0, "", fc="white", ec=fs.MUT["C>T"], lw=0.8, style=(0, (2, 1)))
+B.text(31.05, 30.0, "abasic\nsite", ha="center", va="center", fontsize=4.8, linespacing=1.0)
+for yc_, mut, sig, col, ins, yl in ((7.5, "C>T", "two routes", fs.MUT["C>T"], "insert A", 19.0), (22.0, "C>A", "SBS13-like", fs.MUT["C>A"], "insert T", 25.9),
+                                    (33.5, "C>G", "SBS13-like", C["ink"], "insert C (Rev1)", 32.2)):
+    fs.box(B, 56, yc_ - 3.9, 13, 7.8, "", fc="white", ec=col, lw=0.8)
+    B.text(62.5, yc_ - 1.4, mut, ha="center", va="center", fontsize=ANNOT_PT, fontweight="bold", color="#1590BA" if mut == "C>A" else col)
+    B.text(62.5, yc_ + 1.8, sig, ha="center", va="center", fontsize=4.7, color=C["muted"])
+    fs.arrow(B, 37.4, 30.0, 55.6, yc_ + (2.0 if mut == "C>T" else 0), ms=5, color=C["rc_odd"], lw=0.9)
+    B.text(45.5, yl, ins, fontsize=SMALL_PT, ha="center", va="center", color=C["rc_odd"], bbox=dict(fc="white", ec="none", pad=0.3), zorder=5)
+B.plot([69.4, 70.2, 70.2, 69.4], [19, 19, 36.5, 36.5], color=C["rc_odd"], lw=0.8)
+B.text(70.7, 27.8, "clean\npost-\nexcision", fontsize=4.7, ha="left", va="center", color=C["rc_odd"], fontweight="bold", linespacing=1.05)
+# error-free detour
+fs.arrow(B, 31.05, 34.2, 31.05, 39.6, ms=4, color=C["muted"], lw=0.8)
+B.text(31.05, 42.0, "error-free detour (Mph1):\nno mutation", fontsize=SMALL_PT, ha="center", va="center", color=C["muted"], linespacing=1.05)
+for cx_, cy_ in ((19.5, 24.5), (31.05, 36.4)):
+    B.plot([cx_ - 1.5, cx_ + 1.5], [cy_ - 1.4, cy_ + 1.4], color=C["fail"], lw=1.3, zorder=6)
+    B.plot([cx_ - 1.5, cx_ + 1.5], [cy_ + 1.4, cy_ - 1.4], color=C["fail"], lw=1.3, zorder=6)
+B.text(21.8, 22.8, "ung1Δ", fontsize=SMALL_PT, color=C["fail"], ha="left", va="center", fontweight="bold")
+B.text(33.2, 37.2, "mph1Δ", fontsize=SMALL_PT, color=C["fail"], ha="left", va="center", fontweight="bold")
 
 # ================================================================ panel c — yeast + AID forest
 cv.label("c", 0, 54)
 Cx = cv.ax(41, 60, 26, 56)
 rows_c = [
-    ("E1a", "C>G vs C>T", "mph1Δ, TCN", pc["E1a_mph1_TCN_CG_vs_CT"], "cross"),
-    ("E1b", "C>G vs C>A", "mph1Δ, TCN", pc["E1b_mph1_TCN_CG_vs_CA"], "cross"),
+    ("E1b", "C>G vs C>A", "mph1Δ · post-excision only", pc["E1b_mph1_TCN_CG_vs_CA"], "clean"),
+    ("E1a", "C>G vs C>T", "mph1Δ", pc["E1a_mph1_TCN_CG_vs_CT"], "cross"),
     ("E1e", "C>G vs ung1Δ C>T", "", pc["E1e_mph1_CG_vs_ung1_CT"], "cross"),
     ("ctrl", "mph1Δ C>T vs ung1Δ C>T", "", ps["mph1_CT_vs_ung1_CT"], "ctrl"),
     ("ctrl", "WT C>T vs ung1Δ C>T", "", ps["WT_CT_vs_ung1_CT"], "ctrl"),
@@ -191,15 +188,15 @@ Cx.axvline(0, color=C["faint"], lw=0.6)
 for y_, (tid, lab, sub, h, kind) in zip(yc, rows_c):
     g = h.get("gamma_hat", h.get("gamma_dd"))
     lo, hi = h.get("ci95_gamma_t") or h.get("ci95_gamma_dd_t")
-    col = {"cross": C["accent"], "ctrl": C["ctrl_dark"], "nd": C["sky"]}[kind]
+    col = {"clean": C["rc_odd"], "cross": C["accent"], "ctrl": C["ctrl_dark"], "nd": C["sky"]}[kind]
     clipped_ci(Cx, y_, g, lo, hi, xlc, col, marker="s" if kind == "ctrl" else "o", mfc="white" if kind == "nd" else None)
     Cx.text(-0.06, y_ + (0.12 if sub else 0), lab, transform=Cx.get_yaxis_transform(), ha="right", va="center", fontsize=4.9)
     if sub:
         Cx.text(-0.06, y_ - 0.3, sub, transform=Cx.get_yaxis_transform(), ha="right", va="center", fontsize=4.3, color=C["muted"])
     if tid != "ctrl":
         Cx.text(-0.92, y_ + 0.12, "", fontsize=4)
-for yhead, txt, col in ((9.35, "Puzon 2026 yeast APOBEC · 5/5 pass", C["accent"]), (5.85, "excision controls", C["ctrl_dark"]),
-                        (3.45, "AID systems · 0/5 pass", "#3A8FC0")):
+for yhead, txt, col in ((9.35, "Puzon 2026 yeast APOBEC", C["rc_odd"]), (5.85, "C>T with vs without Ung1", C["ctrl_dark"]),
+                        (3.45, "AID systems: inconclusive", "#3A8FC0")):
     Cx.text(-1.45, yhead, txt, transform=Cx.get_yaxis_transform(), ha="left", va="center", fontsize=4.9, fontweight="bold", color=col)
 Cx.set_xlim(*xlc)
 Cx.set_ylim(-0.7, 9.7)
@@ -252,7 +249,7 @@ D2.set_xticklabels(["up\n(−5,−4)", "up\n(−5,−3)", "down\nC>G/C>T", "down
 D2.set_ylabel("−log$_{10}$ Holm p")
 D2.set_ylim(0, 3.6)
 D2.set_xlim(-0.55, 3.55)
-h = [Rectangle((0, 0), 1, 1, color=C["rc_even"], label="Moore 2021 · 3/4"), Rectangle((0, 0), 1, 1, color=C["ctrl"], label="NanoSeq · 0/4")]
+h = [Rectangle((0, 0), 1, 1, color=C["rc_even"], label="Moore 2021"), Rectangle((0, 0), 1, 1, color=C["ctrl"], label="NanoSeq")]
 D2.legend(handles=h, loc="upper right", frameon=False, fontsize=4.6, handlelength=0.9, handleheight=0.7, borderaxespad=0.1,
           bbox_to_anchor=(1.0, 1.03))
 
@@ -310,4 +307,4 @@ h = [Line2D([], [], marker="o", ls="", color=colmap[k], ms=3, label=l)
      for k, l in (("normal", "normal tissue"), ("nano", "NanoSeq"), ("yeast", "yeast APOBEC"), ("aid", "AID (yeast, B cell)"))]
 E.legend(handles=h, loc="upper right", frameon=False, fontsize=4.4, handletextpad=0.1, borderaxespad=0.1, labelspacing=0.25)
 
-cv.save("fig5_normal_yeast")
+cv.save("fig3_normal_yeast")

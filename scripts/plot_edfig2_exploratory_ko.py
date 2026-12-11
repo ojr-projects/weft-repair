@@ -74,8 +74,8 @@ def mm(v, nd=2):
 # ---- legend ------------------------------------------------------------------------------------
 LEG = [
     ("", "Exploratory benchmarks on published human cell-line data, analysed with development-set templates only, and not part of "
-     "the confirmatory tests of Figs 2–5. Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
-     "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 4."),
+     "the main tests (Figs 2–3). Every test projects a new sample onto a template frozen from PCAWG development-set tumours "
+     "(the '1-df frozen projection': one number, so one degree of freedom), with γ defined as in Fig. 2."),
     ("a)", "APOBEC-induced mutations at TCN sites in cancer cell lines (Petljak 2022, 194 clones). Each bar is a genotype's split into C>T, C>G and "
      f"C>A. Deleting UNG2, the enzyme that removes uracil, leaves {SPEC['UNG2_KO']['frac_CT']:.1%} C>T (wild type {SPEC['WT']['frac_CT']:.1%}): "
      "without uracil excision almost no transversions are made. Numbers = TCN mutations per genotype."),
@@ -87,8 +87,8 @@ LEG = [
     ("c)", "Every downstream pair from (+2,+3) to (+6,+7) also follows its frozen template in the REV1-intact lines (bars = z; all pass a 21-pair "
      "family-wise 0.05 threshold, dashed). Numbers above the bars are z from resampling whole clones, which respects clone-to-clone variation; "
      "open bars are wild-type cells only."),
-    ("d)", "γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, so REV1 is not required for it. "
-     f"However, the knockout-minus-isogenic-wild-type difference ({mm(rev_dd['ci95_gamma_dd'][0])} to {mm(rev_dd['ci95_gamma_dd'][1])}) is too wide to rule "
+    ("d)", "γ (95% CI) per cell line and for the knockouts. REV1 knockout keeps a positive (+2,+3) effect, but its role stays open: "
+     f"the knockout-minus-isogenic-wild-type difference ({mm(rev_dd['ci95_gamma_dd'][0])} to {mm(rev_dd['ci95_gamma_dd'][1])}) is too wide to rule "
      "out a large drop, and its RC-odd part weakens. UNG2 knockout compared with wild type alone is not distinguishable from zero; only the "
      "comparison against wild type plus extra APOBEC3B differs. Intervals use model errors, except rows marked 'clones', which resample clones."),
     ("e)", f"Human iPSC repair knockouts (Zou 2021; {MA['n_bio_pairs']} knockout × template tests, 13,318 matched mutations). At four matched "

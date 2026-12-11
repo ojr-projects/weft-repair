@@ -54,8 +54,8 @@ OUT_PDF = ROOT / "manuscript" / "weft_repair_manuscript.pdf"
 FIGDIR = ROOT / "figures"
 AUTHOR = "Oliver J. Rimington"
 
-MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_polbar", 3: "fig3_germline", 4: "fig4_somatic", 5: "fig5_normal_yeast"}
-ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko"}
+MAIN_FIGS = {1: "fig1_discovery", 2: "fig2_apobec", 3: "fig3_normal_yeast", 4: "fig4_germline"}
+ED_FIGS = {1: "edfig1_pancancer_atlas", 2: "edfig2_exploratory_ko", 3: "edfig3_pansignature"}
 
 # Canonical template loads Latin Modern by OpenType filename and omits amssymb natively.
 
@@ -114,7 +114,7 @@ US_SPELLING = (r"\b(?:tumors?|colors?|colored|analyz\w*|model(?:ing|ed)|localiz\
                r"polariz\w*|visualiz\w*|prioritiz\w*|harmoniz\w*|catalogs?|"
                r"\w{3,}(?<![sS])iz(?:e|ed|es|ing|ations?)|\w+yz(?:e|ed|es|ing))\b")  # generic -ize / -yze
 MPL_KEYWORDS = {"center", "lower center", "upper center", "center left", "center right", "center_baseline"}
-DOI_EXEMPT = {8: "arxiv.org", 9: "arxiv.org", 16: "ISBN", 43: "jstor.org"}  # preprints, a book, a 1979 article
+DOI_EXEMPT = {16: "arxiv.org", 17: "arxiv.org", 25: "ISBN", 50: "jstor.org"}  # preprints, a book, a 1979 article
 MAIN_FIG_PROCESS = r"pre-regist|locked test|VAULT_FINAL|VAL_DEV|validation holdout|unseal|Extended Data Note|Stage[ -]0"
 LABELS = ("**Motivation:**", "**Results:**", "**Conclusion:**")
 
@@ -299,6 +299,7 @@ def inline(s: str, cell: bool = False) -> str:
     # §2.4.3 bind short relational / numeric / unit expressions with no-break spaces
     s = re.sub(r"(?<=\S) ([=<>≤≥≈±×]) (?=\S)", "\x01\\1\x01", s)
     s = re.sub(r"(\d%?) (CI\b)", "\\1\x01\\2", s)
+    s = re.sub(r"(?<![\w\x01])([<>≤≥≈]) (?=\d)", "\\1\x01", s)  # "(≤ 2 kb)": sign with no left operand
     if cell:  # a long word tied to its relation would overflow a narrow column: let it break before the sign
         s = re.sub(r"([\w−-]{12,})\x01(?=[=<>≤≥]\x01)", r"\1 ", s)
     s = esc_text(s)
