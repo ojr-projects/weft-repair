@@ -124,6 +124,7 @@ python scripts/p3_posthoc_ytca_and_tcr.py --synthetic-demo
 python scripts/p3_posthoc_r2_diagnostics.py --synthetic-demo
 python scripts/p3_posthoc_r3_stratification.py --synthetic-demo
 python scripts/p3_posthoc_r4_marginal_and_mirror.py --synthetic-demo
+python scripts/p3_posthoc_r5_headline_validation.py --synthetic-demo
 ```
 
 Unfrozen `DEV` and exploratory scripts accept optional environment overrides when external reference cohorts live outside the default locations:
